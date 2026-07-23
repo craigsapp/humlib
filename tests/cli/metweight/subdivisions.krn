@@ -1,0 +1,420 @@
+!!!command: metweight
+**kern
+*M4/2
+=
+8gL
+8g
+8g
+8gJ
+8gL
+8g
+8g
+8gJ
+8gL
+8g
+8g
+8gJ
+8gL
+8g
+8g
+8gJ
+=||
+*M3/2
+8gL
+8g
+8g
+8gJ
+8gL
+8g
+8g
+8gJ
+8gL
+8g
+8g
+8gJ
+=||
+*M2/2
+8gL
+8g
+8g
+8gJ
+8gL
+8g
+8g
+8gJ
+=||
+*M6/4
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+=||
+*M4/4
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+=||
+*M3/4
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+=||
+*M2/4
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+=||
+*M5/4
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+16gL
+16g
+16g
+16gJ
+=||
+*M12/8
+16gLL
+16gJ
+16gL
+16gJ
+16gL
+16gJJ
+16gLL
+16gJ
+16gL
+16gJ
+16gL
+16gJJ
+16gLL
+16gJ
+16gL
+16gJ
+16gL
+16gJJ
+16gLL
+16gJ
+16gL
+16gJ
+16gL
+16gJJ
+=||
+*M9/8
+16gLL
+16gJ
+16gL
+16gJ
+16gL
+16gJJ
+16gLL
+16gJ
+16gL
+16gJ
+16gL
+16gJJ
+16gLL
+16gJ
+16gL
+16gJ
+16gL
+16gJJ
+=||
+*M6/8
+16gLL
+16gJ
+16gL
+16gJ
+16gL
+16gJJ
+16gLL
+16gJ
+16gL
+16gJ
+16gL
+16gJJ
+=||
+*M3/8
+32gL
+32g
+32g
+32gJ
+32gL
+32g
+32g
+32gJ
+32gL
+32g
+32g
+32gJ
+==
+*-
+!!!expected:
+**kern	**metweight
+*M4/2	*
+=	=
+8gL	s
+8g	u
+8g	u
+8gJ	u
+8gL	w
+8g	u
+8g	u
+8gJ	u
+8gL	hs
+8g	u
+8g	u
+8gJ	u
+8gL	w
+8g	u
+8g	u
+8gJ	u
+=||	=||
+*M3/2	*
+8gL	s
+8g	u
+8g	u
+8gJ	u
+8gL	w
+8g	u
+8g	u
+8gJ	u
+8gL	w
+8g	u
+8g	u
+8gJ	u
+=||	=||
+*M2/2	*
+8gL	s
+8g	u
+8g	u
+8gJ	u
+8gL	hs
+8g	u
+8g	u
+8gJ	u
+=||	=||
+*M6/4	*
+16gL	s
+16g	u
+16g	u
+16gJ	u
+16gL	w
+16g	u
+16g	u
+16gJ	u
+16gL	w
+16g	u
+16g	u
+16gJ	u
+16gL	hs
+16g	u
+16g	u
+16gJ	u
+16gL	w
+16g	u
+16g	u
+16gJ	u
+16gL	w
+16g	u
+16g	u
+16gJ	u
+=||	=||
+*M4/4	*
+16gL	s
+16g	u
+16g	u
+16gJ	u
+16gL	w
+16g	u
+16g	u
+16gJ	u
+16gL	hs
+16g	u
+16g	u
+16gJ	u
+16gL	w
+16g	u
+16g	u
+16gJ	u
+=||	=||
+*M3/4	*
+16gL	s
+16g	u
+16g	u
+16gJ	u
+16gL	w
+16g	u
+16g	u
+16gJ	u
+16gL	w
+16g	u
+16g	u
+16gJ	u
+=||	=||
+*M2/4	*
+16gL	s
+16g	u
+16g	u
+16gJ	u
+16gL	hs
+16g	u
+16g	u
+16gJ	u
+=||	=||
+*M5/4	*
+16gL	s
+16g	u
+16g	u
+16gJ	u
+16gL	w
+16g	u
+16g	u
+16gJ	u
+16gL	w
+16g	u
+16g	u
+16gJ	u
+16gL	w
+16g	u
+16g	u
+16gJ	u
+16gL	w
+16g	u
+16g	u
+16gJ	u
+=||	=||
+*M12/8	*
+16gLL	s
+16gJ	u
+16gL	u
+16gJ	u
+16gL	u
+16gJJ	u
+16gLL	w
+16gJ	u
+16gL	u
+16gJ	u
+16gL	u
+16gJJ	u
+16gLL	hs
+16gJ	u
+16gL	u
+16gJ	u
+16gL	u
+16gJJ	u
+16gLL	w
+16gJ	u
+16gL	u
+16gJ	u
+16gL	u
+16gJJ	u
+=||	=||
+*M9/8	*
+16gLL	s
+16gJ	u
+16gL	u
+16gJ	u
+16gL	u
+16gJJ	u
+16gLL	w
+16gJ	u
+16gL	u
+16gJ	u
+16gL	u
+16gJJ	u
+16gLL	w
+16gJ	u
+16gL	u
+16gJ	u
+16gL	u
+16gJJ	u
+=||	=||
+*M6/8	*
+16gLL	s
+16gJ	u
+16gL	w
+16gJ	u
+16gL	w
+16gJJ	u
+16gLL	hs
+16gJ	u
+16gL	w
+16gJ	u
+16gL	w
+16gJJ	u
+=||	=||
+*M3/8	*
+32gL	s
+32g	u
+32g	u
+32gJ	u
+32gL	w
+32g	u
+32g	u
+32gJ	u
+32gL	w
+32g	u
+32g	u
+32gJ	u
+==	==
+*-	*-
