@@ -39,6 +39,7 @@ Tool_metweight::Tool_metweight(void) {
 	define("n|null=b",         "always use the null token . for unclassified positions");
 	define("t|tied=b",         "label secondary tied notes instead of giving them the null token .");
 	define("r|rests=b",        "label rests instead of giving them the null token .");
+	define("c|color=b",        "add a **color spine with a color for each weight class after every **metweight spine");
 	define("C|composite=b",    "add a **kern-comp spine (composite rhythm of all voices) below the voices and label only that spine");
 }
 
@@ -101,6 +102,7 @@ void Tool_metweight::initialize(void) {
 	m_nullQ      = getBoolean("null");
 	m_tiedQ      = getBoolean("tied");
 	m_restsQ     = getBoolean("rests");
+	m_colorQ     = getBoolean("color");
 	m_compositeQ = getBoolean("composite");
 
 	if (getBoolean("spine")) {
@@ -140,16 +142,31 @@ void Tool_metweight::processFile(HumdrumFile& infile) {
 	meterTool.process(m_restsQ ? "meter -r" : "meter");
 	meterTool.run(infile);
 
-	vector<vector<string>> results;
+	vector<vector<int>> results;
 	fillVoiceResults(results, infile, voices);
+
+	int format = FORMAT_ABBREVIATION;
+	if (m_integerQ) {
+		format = FORMAT_INTEGER;
+	} else if (m_fullQ) {
+		format = FORMAT_FULL;
+	}
 
 	// Insert each voice's spine right after its own track, processing from
 	// last to first so that earlier (not-yet-processed) voices' track
 	// numbers are not shifted by a later insertion.
 	string exinterp = m_cdataQ ? "**cdata-metweight" : "**metweight";
+	vector<string> tokens;
 	for (int i = (int)voices.size() - 1; i >= 0; i--) {
 		int track = voices[i]->getTrack();
-		infile.insertDataSpineAfter(track, results[i], ".", exinterp);
+		if (m_colorQ) {
+			// Inserted first so that the **metweight spine inserted below
+			// ends up between the voice and its **color spine.
+			formatWeights(tokens, results[i], FORMAT_COLOR);
+			infile.insertDataSpineAfter(track, tokens, ".", "**color");
+		}
+		formatWeights(tokens, results[i], format);
+		infile.insertDataSpineAfter(track, tokens, ".", exinterp);
 	}
 	infile.createLinesFromTokens();
 
@@ -238,19 +255,21 @@ void Tool_metweight::getVoices(vector<HTp>& voices, HumdrumFile& infile) {
 
 //////////////////////////////
 //
-// Tool_metweight::fillVoiceResults -- Calculate the **metweight tokens for
-//    each selected **kern spine, one value per line, for
-//    appendDataSpine()/insertDataSpineBefore() to consume.
+// Tool_metweight::fillVoiceResults -- Calculate the metric weight class of
+//    each selected **kern spine, one value per line.  Lines without a weight
+//    (non-data lines, null tokens, tie continuations) get 0 and unlabeled
+//    rests UNLABELED_REST, which are not weight classes; formatWeights()
+//    turns the classes into spine tokens.
 //
 
-void Tool_metweight::fillVoiceResults(vector<vector<string>>& results, HumdrumFile& infile,
+void Tool_metweight::fillVoiceResults(vector<vector<int>>& results, HumdrumFile& infile,
 		const vector<HTp>& voices) {
 
 	int lineCount = infile.getLineCount();
 	results.clear();
 	results.resize(voices.size());
 	for (int v = 0; v < (int)voices.size(); v++) {
-		results[v].resize(lineCount, ".");
+		results[v].resize(lineCount, 0);
 	}
 
 	for (int i = 0; i < lineCount; i++) {
@@ -258,7 +277,7 @@ void Tool_metweight::fillVoiceResults(vector<vector<string>>& results, HumdrumFi
 			continue;
 		}
 		for (int v = 0; v < (int)voices.size(); v++) {
-			results[v][i] = getWeightToken(infile, i, voices[v]->getTrack());
+			results[v][i] = getTokenWeightClass(infile, i, voices[v]->getTrack());
 		}
 	}
 }
@@ -267,48 +286,84 @@ void Tool_metweight::fillVoiceResults(vector<vector<string>>& results, HumdrumFi
 
 //////////////////////////////
 //
-// Tool_metweight::getWeightToken -- Metric weight token of the track on
-//    this line.  The sub-spines of a split spine share the metric position,
-//    so the first weight found is used.
+// Tool_metweight::formatWeights -- Convert a voice's weight classes into the
+//    tokens of one data spine.  Positions without a weight get the null
+//    token ".", and so do unclassified positions when -n is given -- except
+//    in the **color spine, where a null token would make a note or rest
+//    keep the color of the previous note instead of leaving it uncolored.
 //
 
-string Tool_metweight::getWeightToken(HumdrumFile& infile, int line, int track) {
+void Tool_metweight::formatWeights(vector<string>& tokens, const vector<int>& weightClasses,
+		int format) {
+
+	bool colorQ = (format == FORMAT_COLOR);
+	bool nullUnclassifiedQ = m_nullQ && !colorQ;
+
+	tokens.clear();
+	tokens.resize(weightClasses.size());
+	for (int i = 0; i < (int)weightClasses.size(); i++) {
+		int weightClass = weightClasses[i];
+		if (colorQ && (weightClass == UNLABELED_REST)) {
+			weightClass = WEIGHT_UNCLASSIFIED;
+		}
+		if ((weightClass <= 0) || (nullUnclassifiedQ && (weightClass == WEIGHT_UNCLASSIFIED))) {
+			tokens[i] = ".";
+		} else {
+			tokens[i] = formatWeightClass(weightClass, format);
+		}
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_metweight::getTokenWeightClass -- Metric weight class of the track
+//    on this line, or 0 if it has none.  The sub-spines of a split spine
+//    share the metric position, so the first weight found is used.
+//
+
+int Tool_metweight::getTokenWeightClass(HumdrumFile& infile, int line, int track) {
+	int trackClass = 0;
 	for (int j = 0; j < infile[line].getFieldCount(); j++) {
 		HTp token = infile.token(line, j);
 		if (token->getTrack() != track) {
 			continue;
 		}
-		string weight = getWeightToken(token);
-		if (weight != ".") {
-			return weight;
+		int weightClass = getTokenWeightClass(token);
+		if (weightClass > 0) {
+			return weightClass;
+		}
+		if (weightClass == UNLABELED_REST) {
+			trackClass = UNLABELED_REST;
 		}
 	}
-	return ".";
+	return trackClass;
 }
 
 
 
 //////////////////////////////
 //
-// Tool_metweight::getWeightToken -- Metric weight token of a **kern token,
-//    using the position Tool_meter annotated.  Null tokens, grace notes,
-//    rests and tie continuations return "."; unrecognized meters return
-//    WEIGHT_UNCLASSIFIED.
+// Tool_metweight::getTokenWeightClass -- Metric weight class of a token,
+//    using the position Tool_meter annotated.  Null tokens, grace notes
+//    and tie continuations have no weight at all (0), rests without -r
+//    are UNLABELED_REST; unrecognized meters are WEIGHT_UNCLASSIFIED.
 //
 
-string Tool_metweight::getWeightToken(HTp token) {
+int Tool_metweight::getTokenWeightClass(HTp token) {
 	if (token->isNull() || token->isGrace()) {
-		return ".";
+		return 0;
 	}
 
 	if (!m_restsQ && token->isRest()) {
-		return ".";
+		return UNLABELED_REST;
 	}
 
 	// The continuation of a tie is not a new attack, so it has no metric
 	// weight of its own (-t restores labeling it anyway).
 	if (!m_tiedQ && isTieContinuation(token)) {
-		return ".";
+		return 0;
 	}
 
 	// Tool_meter only analyzes **kern spines, so the position of a
@@ -319,10 +374,10 @@ string Tool_metweight::getWeightToken(HTp token) {
 	int bot = 0;
 	HumNum position;
 	if (!meterToken || !getMeterPosition(meterToken, top, bot, position)) {
-		return formatWeightClass(WEIGHT_UNCLASSIFIED);
+		return WEIGHT_UNCLASSIFIED;
 	}
 
-	return formatWeightClass(getWeightClass(top, bot, position));
+	return getWeightClass(top, bot, position);
 }
 
 
@@ -499,32 +554,41 @@ int Tool_metweight::getWeightClass(int top, int bot, HumNum position) {
 
 //////////////////////////////
 //
-// Tool_metweight::formatWeightClass -- Convert a weight class into the
-//    token representation selected by the -f/-i options (abbreviated
-//    strong/half-strong/weak codes by default); -n forces the null
-//    token "." for unclassified positions in all three modes.
+// Tool_metweight::formatWeightClass -- Convert a weight class into one of
+//    its token representations: the abbreviations used by the **metweight
+//    spine by default, the full labels of -f, the integer ranks of -i, or
+//    the colors of the **color spine added by -c.
 //
 
-string Tool_metweight::formatWeightClass(int weightClass) {
-	if (m_nullQ && (weightClass == WEIGHT_UNCLASSIFIED)) {
-		return ".";
-	}
-	if (m_integerQ) {
-		return to_string(weightClass);
-	} else if (m_fullQ) {
-		switch (weightClass) {
-			case WEIGHT_STRONG:      return "strong";
-			case WEIGHT_HALF_STRONG: return "half-strong";
-			case WEIGHT_WEAK:        return "weak";
-			default:                 return "unclassified";
-		}
-	} else {
-		switch (weightClass) {
-			case WEIGHT_STRONG:      return "s";
-			case WEIGHT_HALF_STRONG: return "hs";
-			case WEIGHT_WEAK:        return "w";
-			default:                 return "u";
-		}
+string Tool_metweight::formatWeightClass(int weightClass, int format) {
+	switch (format) {
+
+		case FORMAT_INTEGER:
+			return to_string(weightClass);
+
+		case FORMAT_FULL:
+			switch (weightClass) {
+				case WEIGHT_STRONG:      return "strong";
+				case WEIGHT_HALF_STRONG: return "half-strong";
+				case WEIGHT_WEAK:        return "weak";
+				default:                 return "unclassified";
+			}
+
+		case FORMAT_COLOR:
+			switch (weightClass) {
+				case WEIGHT_STRONG:      return "crimson";
+				case WEIGHT_HALF_STRONG: return "orange";
+				case WEIGHT_WEAK:        return "limegreen";
+				default:                 return "black";
+			}
+
+		default:
+			switch (weightClass) {
+				case WEIGHT_STRONG:      return "s";
+				case WEIGHT_HALF_STRONG: return "hs";
+				case WEIGHT_WEAK:        return "w";
+				default:                 return "u";
+			}
 	}
 }
 

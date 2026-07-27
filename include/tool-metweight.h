@@ -42,15 +42,18 @@ class Tool_metweight : public HumTool {
 		void        processFile      (HumdrumFile& infile);
 		void        addCompositeSpine(HumdrumFile& infile);
 		void        getVoices        (std::vector<HTp>& voices, HumdrumFile& infile);
-		void        fillVoiceResults (std::vector<std::vector<std::string>>& results,
+		void        fillVoiceResults (std::vector<std::vector<int>>& results,
 		                             HumdrumFile& infile,
 		                             const std::vector<HTp>& voices);
-		std::string getWeightToken   (HumdrumFile& infile, int line, int track);
-		std::string getWeightToken   (HTp token);
+		void        formatWeights    (std::vector<std::string>& tokens,
+		                             const std::vector<int>& weightClasses,
+		                             int format);
+		int         getTokenWeightClass(HumdrumFile& infile, int line, int track);
+		int         getTokenWeightClass(HTp token);
 		bool        isTieContinuation(HTp token);
 		bool        getMeterPosition (HTp token, int& top, int& bot, HumNum& position);
 		HTp         getMeterToken    (HTp token);
-		std::string formatWeightClass(int weightClass);
+		std::string formatWeightClass(int weightClass, int format);
 		int         getWeightClass   (int top, int bot, HumNum position);
 
 		// Metric weight classes (in order from strongest to weakest):
@@ -61,6 +64,17 @@ class Tool_metweight : public HumTool {
 			WEIGHT_UNCLASSIFIED = 4
 		};
 
+		// A rest without -r has no weight, but is uncolored in the **color spine:
+		enum { UNLABELED_REST = -1 };
+
+		// Token representations of a weight class (see formatWeightClass):
+		enum {
+			FORMAT_ABBREVIATION, // abbreviations: s/hs/w/u (default)
+			FORMAT_FULL,         // -f option: strong/half-strong/weak/unclassified
+			FORMAT_INTEGER,      // -i option: the weight class values 1/2/3/4
+			FORMAT_COLOR         // -c option: a color for each weight class
+		};
+
 	private:
 		bool m_fullQ      = false; // -f option: print full text labels instead of abbreviations
 		bool m_integerQ   = false; // -i option: print integer rank labels instead of abbreviations
@@ -69,6 +83,7 @@ class Tool_metweight : public HumTool {
 		bool m_tiedQ      = false; // -t option: label secondary tied notes instead of giving them the null token .
 		bool m_restsQ     = false; // -r option: label rests instead of giving them the null token .
 		bool m_compositeQ = false; // -C option: add a **kern-comp spine below the voices and label only that spine
+		bool m_colorQ     = false; // -c option: add a **color spine after each **metweight spine
 
 		std::string       m_kernTracks  = ""; // used with -k option
 		std::string       m_spineTracks = ""; // used with -s option
