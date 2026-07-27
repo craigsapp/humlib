@@ -1,0 +1,20 @@
+!!!command: metweight
+**kern
+*M4/4
+=1
+[4c 4e
+4c] 4f
+[4d [4f
+4d] 4f]
+==
+*-
+!!!expected:
+**kern	**metweight
+*M4/4	*
+=1	=1
+[4c 4e	s
+4c] 4f	w
+[4d [4f	hs
+4d] 4f]	.
+==	==
+*-	*-

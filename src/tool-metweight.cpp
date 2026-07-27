@@ -34,6 +34,7 @@ Tool_metweight::Tool_metweight(void) {
 	define("k|kern-tracks=s",  "process only the specified kern spines");
 	define("s|spine|spines=s", "process only the specified spines");
 	define("n|null=b",         "always use the null token . for unclassified positions");
+	define("t|tied=b",         "label secondary tied notes instead of giving them the null token .");
 }
 
 
@@ -93,6 +94,7 @@ void Tool_metweight::initialize(void) {
 	m_integerQ = getBoolean("integer");
 	m_cdataQ   = getBoolean("cdata");
 	m_nullQ    = getBoolean("null");
+	m_tiedQ    = getBoolean("tied");
 
 	if (getBoolean("spine")) {
 		m_spineTracks = getString("spine");
@@ -226,8 +228,8 @@ string Tool_metweight::getWeightToken(HumdrumFile& infile, int line, int track) 
 //////////////////////////////
 //
 // Tool_metweight::getWeightToken -- Metric weight token of a **kern token,
-//    using the position Tool_meter annotated.  Null tokens, grace notes
-//    and rests return "."; non-attacks/unrecognized meters return
+//    using the position Tool_meter annotated.  Null tokens, grace notes,
+//    rests and tie continuations return "."; unrecognized meters return
 //    WEIGHT_UNCLASSIFIED.
 //
 
@@ -236,15 +238,67 @@ string Tool_metweight::getWeightToken(HTp token) {
 		return ".";
 	}
 
-	if (!token->getValueBool("auto", "hasData")) {
+	// The continuation of a tie is not a new attack, so it has no metric
+	// weight of its own (-t restores labeling it anyway).
+	if (!m_tiedQ && isTieContinuation(token)) {
+		return ".";
+	}
+
+	int top = 0;
+	int bot = 0;
+	HumNum position;
+	if (!getMeterPosition(token, top, bot, position)) {
 		return formatWeightClass(WEIGHT_UNCLASSIFIED);
 	}
 
-	int top = token->getValueInt("auto", "numerator");
-	int bot = token->getValueInt("auto", "denominator");
-	HumNum position(token->getValue("auto", "q"));
-
 	return formatWeightClass(getWeightClass(top, bot, position));
+}
+
+
+
+//////////////////////////////
+//
+// Tool_metweight::isTieContinuation -- True if every note of the token
+//    continues a tie (a chord can also contain new attacks).
+//
+
+bool Tool_metweight::isTieContinuation(HTp token) {
+	for (const string& note : token->getSubtokens()) {
+		if (!Convert::isKernSecondaryTiedNote(note)) {
+			return false;
+		}
+	}
+	return true;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_metweight::getMeterPosition -- Time signature and position in the
+//    measure (in quarter notes) of a token.  Tool_meter only annotates
+//    attacks, so a tied note is placed relative to the attack before it.
+//
+
+bool Tool_metweight::getMeterPosition(HTp token, int& top, int& bot, HumNum& position) {
+	HTp attack = token;
+	while (attack && !attack->getValueBool("auto", "hasData")) {
+		attack = attack->getPreviousToken();
+	}
+	if (!attack) {
+		return false;
+	}
+
+	top = attack->getValueInt("auto", "numerator");
+	bot = attack->getValueInt("auto", "denominator");
+	position = HumNum(attack->getValue("auto", "q"));
+
+	if ((attack != token) && (top > 0) && (bot > 0)) {
+		position += token->getDurationFromStart() - attack->getDurationFromStart();
+		HumNum measureDuration(top * 4, bot);
+		position -= measureDuration * (position / measureDuration).getInteger();
+	}
+	return true;
 }
 
 
