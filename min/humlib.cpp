@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sat Nov  7 22:45:06 CET 2026
+// Last Modified: Sun Nov  8 19:58:47 CET 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -147574,13 +147574,10 @@ void Tool_textract::initialize(void) {
 	m_expectedLines = 0;
 
 	if (getBoolean("syllables")) {
-		HumRegex hre;
-		vector<string> pieces;
-		hre.split(pieces, getString("syllables"), "\\s*,\\s*");
-		for (string& p : pieces) {
-			if (p.empty()) {
-				continue;
-			}
+		// Comma-separated list; stoi() skips the whitespace around entries.
+		istringstream list(getString("syllables"));
+		string p;
+		while (getline(list, p, ',')) {
 			try {
 				int n = stoi(p);
 				if (n > 0) {
@@ -148814,16 +148811,23 @@ void Tool_textract::refineLines(vector<vector<SungWord>>& lines) {
 //
 // Tool_textract::detectGenreLineCount -- If the score has
 //    !!@GENRE: sonetto (spaces or tabs after the colon), return 14;
-//    otherwise 0.
+//    otherwise 0.  Only the first !!@GENRE line is checked.
 //
 
 int Tool_textract::detectGenreLineCount(HumdrumFile& infile) {
-	HumRegex hre;
+	static const string key = "!!@GENRE:";
+	// Compiled once per process, not once per file.
+	static const regex sonetto("\\s*sonetto\\b",
+			regex::ECMAScript | regex::icase);
 	for (int i=0; i<infile.getLineCount(); i++) {
 		const string& line = infile[i].getText();
-		if (hre.search(line, "^!!@GENRE:\\s*sonetto\\b", "i")) {
-			return 14;
+		if (line.compare(0, key.size(), key) != 0) {
+			continue;
 		}
+		// Match the value right after the colon.
+		bool isSonnet = regex_search(line.begin() + key.size(), line.end(),
+				sonetto, regex_constants::match_continuous);
+		return isSonnet ? 14 : 0;
 	}
 	return 0;
 }
