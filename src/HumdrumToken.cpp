@@ -237,11 +237,7 @@ bool HumdrumToken::equalChar(int index, char ch) const {
 	if (index < 0) {
 		return false;
 	}
-	if (((string)(*this))[index] == ch) {
-		return true;
-	} else {
-		return false;
-	}
+	return (*this)[index] == ch;
 }
 
 
