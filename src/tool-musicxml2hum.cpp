@@ -45,6 +45,7 @@ Tool_musicxml2hum::Tool_musicxml2hum(void) {
 
 	define("r|recip=b", "output **recip spine");
 	define("s|stems=b", "include stems in output");
+	define("d|debug=b", "debug");
 
 	VoiceDebugQ = false;
 	DebugQ = false;
@@ -54,8 +55,7 @@ Tool_musicxml2hum::Tool_musicxml2hum(void) {
 
 //////////////////////////////
 //
-// Tool_musicxml2hum::convert -- Convert a MusicXML file into
-//     Humdrum content.
+// Tool_musicxml2hum::convert -- Convert a MusicXML file into Humdrum content.
 //
 
 bool Tool_musicxml2hum::convertFile(ostream& out, const char* filename) {
@@ -119,7 +119,7 @@ bool Tool_musicxml2hum::convert(ostream& out, xml_document& doc) {
 	fillPartData(partdata, partids, partinfo, partcontent);
 
 	// for debugging:
-	//printPartInfo(partids, partinfo, partcontent, partdata);
+	// printPartInfo(partids, partinfo, partcontent, partdata);
 
 	m_maxstaff = 0;
 	// check the voice info
@@ -204,8 +204,10 @@ bool Tool_musicxml2hum::convert(ostream& out, xml_document& doc) {
 	addHeaderRecords(outfile, doc);
 	addFooterRecords(outfile, doc);
 
-	Tool_ruthfix ruthfix;
-	ruthfix.run(outfile);
+	// Tool_ruthfix ruthfix;
+	// ruthfix.run(outfile);
+
+	return status;
 
 	addMeasureOneNumber(outfile);
 
@@ -785,6 +787,7 @@ void Tool_musicxml2hum::addFooterRecords(HumdrumFile& outfile, xml_document& doc
 void Tool_musicxml2hum::initialize(void) {
 	m_recipQ = getBoolean("recip");
 	m_stemsQ = getBoolean("stems");
+	m_debugQ = getBoolean("debug");
 	m_hasOrnamentsQ = false;
 }
 
