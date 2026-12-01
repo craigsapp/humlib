@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Do.  5 Nov. 2026 17:33:51 CET
+// Last Modified: Mo. 30 Nov. 2026 12:05:06 CET
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -33452,11 +33452,7 @@ bool HumdrumLine::equalChar(int index, char ch) const {
 	if (index < 0) {
 		return false;
 	}
-	if (((string)(*this))[index] == ch) {
-		return true;
-	} else {
-		return false;
-	}
+	return (*this)[index] == ch;
 }
 
 
@@ -34657,7 +34653,7 @@ char HumdrumLine::getChar(int index) const {
 	if (index >= (int)size()) {
 		return '\0';
 	}
-	return (((string)(*this))[index]);
+	return (*this)[index];
 }
 
 
@@ -36298,11 +36294,7 @@ bool HumdrumToken::equalChar(int index, char ch) const {
 	if (index < 0) {
 		return false;
 	}
-	if (((string)(*this))[index] == ch) {
-		return true;
-	} else {
-		return false;
-	}
+	return (*this)[index] == ch;
 }
 
 

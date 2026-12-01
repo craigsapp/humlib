@@ -257,11 +257,7 @@ bool HumdrumLine::equalChar(int index, char ch) const {
 	if (index < 0) {
 		return false;
 	}
-	if (((string)(*this))[index] == ch) {
-		return true;
-	} else {
-		return false;
-	}
+	return (*this)[index] == ch;
 }
 
 
@@ -1462,7 +1458,7 @@ char HumdrumLine::getChar(int index) const {
 	if (index >= (int)size()) {
 		return '\0';
 	}
-	return (((string)(*this))[index]);
+	return (*this)[index];
 }
 
 
