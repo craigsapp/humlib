@@ -10,6 +10,7 @@
 // Description:   Convert a MusicXML file into a Humdrum file.
 //
 
+// Helper tools:
 #include "tool-autobeam.h"
 #include "tool-chord.h"
 #include "tool-musicxml2hum.h"
@@ -17,6 +18,7 @@
 #include "tool-transpose.h"
 #include "tool-tremolo.h"
 #include "tool-trillspell.h"
+#include "tool-barnum.h"
 
 #include "Convert.h"
 #include "HumGrid.h"
@@ -207,11 +209,11 @@ bool Tool_musicxml2hum::convert(ostream& out, xml_document& doc) {
 	// Tool_ruthfix ruthfix;
 	// ruthfix.run(outfile);
 
-	return status;
-
 	addMeasureOneNumber(outfile);
 
 	// Maybe implement barnum tool and apply here based on options.
+	Tool_barnum barnum;
+	barnum.run(outfile);
 
 	Tool_chord chord;
 	chord.run(outfile);
@@ -1050,6 +1052,7 @@ void Tool_musicxml2hum::printPartInfo(vector<string>& partids,
 		}
 		cout << endl;
 	}
+	cout << "Leaving part information" << endl;
 }
 
 

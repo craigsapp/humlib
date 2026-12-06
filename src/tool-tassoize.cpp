@@ -200,6 +200,18 @@ void Tool_tassoize::processFile(HumdrumFile& infile) {
 	argv.push_back("s/=/ /g");
 	shed.process(argv);
 	shed.run(infile);
+
+	// Remove explicit vertical positioning of rests.
+	// The problem that Dorico incorrectly encodes the vocal tenor clef
+	// The score is an octave too high, and rest are also encoded too high,
+	// so this filter removes their position.
+	Tool_shed restshed;
+	vector<string> restargv;
+	restargv.push_back("shed");
+	restargv.push_back("-k");
+	restargv.push_back("-es/r[a-g]+/r/g");
+	restshed.process(restargv);
+	restshed.run(infile);
 }
 
 

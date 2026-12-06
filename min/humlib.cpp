@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Do.  5 Nov. 2026 17:33:51 CET
+// Last Modified: Sun Dec  6 16:32:57 CET 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -12452,7 +12452,8 @@ int  HumGrid::getPartCount(void) {
 		return 0;
 	}
 
-	return (int)this->at(0)->back()->size();
+	int count = (int)this->at(0)->back()->size();
+	return count;
 }
 
 
@@ -12462,6 +12463,7 @@ int  HumGrid::getPartCount(void) {
 // HumGrid::getStaffCount -- Get the number of staves in a
 //    given part.  Most parts will be single staff, but grand staff
 //    parts with have two staves.  Organ may have 3 staves.
+// cerr << this->size() =  array of measures
 //
 
 int HumGrid::getStaffCount(int partindex) {
@@ -12473,8 +12475,9 @@ int HumGrid::getStaffCount(int partindex) {
 		return 0;
 	}
 
-	// return (int)this->at(0)->front()->at(partindex)->size();
-	return (int)this->at(0)->back()->at(partindex)->size();
+	// int count = (int)this->at(0)->back()->at(partindex)->size();
+	int count = (int)this->at(0)->front()->at(partindex)->size();
+	return count;
 }
 
 
@@ -119498,6 +119501,7 @@ Tool_musicxml2hum::Tool_musicxml2hum(void) {
 
 	define("r|recip=b", "output **recip spine");
 	define("s|stems=b", "include stems in output");
+	define("d|debug=b", "debug");
 
 	VoiceDebugQ = false;
 	DebugQ = false;
@@ -119507,8 +119511,7 @@ Tool_musicxml2hum::Tool_musicxml2hum(void) {
 
 //////////////////////////////
 //
-// Tool_musicxml2hum::convert -- Convert a MusicXML file into
-//     Humdrum content.
+// Tool_musicxml2hum::convert -- Convert a MusicXML file into Humdrum content.
 //
 
 bool Tool_musicxml2hum::convertFile(ostream& out, const char* filename) {
@@ -119572,7 +119575,7 @@ bool Tool_musicxml2hum::convert(ostream& out, xml_document& doc) {
 	fillPartData(partdata, partids, partinfo, partcontent);
 
 	// for debugging:
-	//printPartInfo(partids, partinfo, partcontent, partdata);
+	// printPartInfo(partids, partinfo, partcontent, partdata);
 
 	m_maxstaff = 0;
 	// check the voice info
@@ -119657,12 +119660,14 @@ bool Tool_musicxml2hum::convert(ostream& out, xml_document& doc) {
 	addHeaderRecords(outfile, doc);
 	addFooterRecords(outfile, doc);
 
-	Tool_ruthfix ruthfix;
-	ruthfix.run(outfile);
+	// Tool_ruthfix ruthfix;
+	// ruthfix.run(outfile);
 
 	addMeasureOneNumber(outfile);
 
 	// Maybe implement barnum tool and apply here based on options.
+	Tool_barnum barnum;
+	barnum.run(outfile);
 
 	Tool_chord chord;
 	chord.run(outfile);
@@ -120238,6 +120243,7 @@ void Tool_musicxml2hum::addFooterRecords(HumdrumFile& outfile, xml_document& doc
 void Tool_musicxml2hum::initialize(void) {
 	m_recipQ = getBoolean("recip");
 	m_stemsQ = getBoolean("stems");
+	m_debugQ = getBoolean("debug");
 	m_hasOrnamentsQ = false;
 }
 
@@ -120500,6 +120506,7 @@ void Tool_musicxml2hum::printPartInfo(vector<string>& partids,
 		}
 		cout << endl;
 	}
+	cout << "Leaving part information" << endl;
 }
 
 
