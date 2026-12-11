@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Tue Dec  8 18:55:16 CET 2026
+// Last Modified: Fri Dec 11 16:08:43 CET 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -12452,7 +12452,8 @@ int  HumGrid::getPartCount(void) {
 		return 0;
 	}
 
-	return (int)this->at(0)->back()->size();
+	int count = (int)this->at(0)->back()->size();
+	return count;
 }
 
 
@@ -12462,6 +12463,7 @@ int  HumGrid::getPartCount(void) {
 // HumGrid::getStaffCount -- Get the number of staves in a
 //    given part.  Most parts will be single staff, but grand staff
 //    parts with have two staves.  Organ may have 3 staves.
+// cerr << this->size() =  array of measures
 //
 
 int HumGrid::getStaffCount(int partindex) {
@@ -12473,8 +12475,9 @@ int HumGrid::getStaffCount(int partindex) {
 		return 0;
 	}
 
-	// return (int)this->at(0)->front()->at(partindex)->size();
-	return (int)this->at(0)->back()->at(partindex)->size();
+	// int count = (int)this->at(0)->back()->at(partindex)->size();
+	int count = (int)this->at(0)->front()->at(partindex)->size();
+	return count;
 }
 
 
@@ -37734,6 +37737,17 @@ bool HumdrumToken::isKeyDesignation(void) {
 	}
 	// maybe check for modal cases here
 	return true;
+}
+
+
+
+//////////////////////////////
+//
+// HumdrumToken::isUndefinedKey -- True for *?: which resets the key context.
+//
+
+bool HumdrumToken::isUndefinedKey(void) {
+	return *this == "*?:";
 }
 
 
@@ -84014,6 +84028,10 @@ bool Tool_deg::run(HumdrumFile& infile, ostream& out) {
 
 bool Tool_deg::run(HumdrumFile& infile) {
 	initialize();
+	if (!hasValidKeyOptions()) {
+		m_humdrum_text << infile;
+		return false;
+	}
 	processFile(infile);
 	return true;
 }
@@ -84055,34 +84073,39 @@ void Tool_deg::initialize(void) {
 	}
 
 	if (getBoolean("default-key")) {
-		m_defaultKey = getString("default-key");
-		if (!m_defaultKey.empty()) {
-			if (m_defaultKey[0] != '*') {
-				m_defaultKey = "*" + m_defaultKey;
-			}
-			if (m_defaultKey.find(":") == string::npos) {
-				m_defaultKey += ":";
-			}
-		}
+		m_defaultKey = normalizeKeyOption(getString("default-key"));
 	}
 
 	if (getBoolean("forced-key")) {
 		m_defaultKey.clear(); // override --default-key option
 
-		m_forcedKey = getString("forced-key");
-		if (!m_forcedKey.empty()) {
-			if (m_forcedKey[0] != '*') {
-				m_forcedKey = "*" + m_forcedKey;
-			}
-			if (m_forcedKey.find(":") == string::npos) {
-				m_forcedKey += ":";
-			}
-			Tool_deg::ScaleDegree::setForcedKey(m_forcedKey);
-		}
+		m_forcedKey = normalizeKeyOption(getString("forced-key"));
+		Tool_deg::ScaleDegree::setForcedKey(m_forcedKey);
 	}
 
 	Tool_deg::ScaleDegree::setShowTies(m_degTiesQ);
 	Tool_deg::ScaleDegree::setShowZeros(getBoolean("zeros"));
+}
+
+
+
+//////////////////////////////
+//
+// Tool_deg::hasValidKeyOptions -- Check --default-key and --forced-key and
+//    write a warning for an invalid key.
+//
+
+bool Tool_deg::hasValidKeyOptions(void) {
+	bool valid = true;
+	if (!m_defaultKey.empty() && !isValidKeyOption(m_defaultKey)) {
+		m_warning_text << "Invalid key for --default-key: " << getString("default-key") << endl;
+		valid = false;
+	}
+	if (!m_forcedKey.empty() && !isValidKeyOption(m_forcedKey)) {
+		m_warning_text << "Invalid key for --forced-key: " << getString("forced-key") << endl;
+		valid = false;
+	}
+	return valid;
 }
 
 
@@ -84647,7 +84670,7 @@ bool Tool_deg::isKeyDesignationLine(HumdrumFile& infile, int lineIndex) {
 	}
 	for (int i=0; i<infile[lineIndex].getFieldCount(); i++) {
 		HTp token = infile.token(lineIndex, i);
-		if (token->isKeyDesignation()) {
+		if (token->isKeyDesignation() || token->isUndefinedKey()) {
 			return true;
 		}
 	}
@@ -85408,9 +85431,8 @@ void Tool_deg::prepareDegSpine(vector<vector<ScaleDegree>>& degspine, HTp kernst
 			current = current->getNextToken();
 			continue;
 		}
-		if (current->isKeyDesignation()) {
+		if (current->isKeyDesignation() || current->isUndefinedKey()) {
 			getModeAndTonic(mode, b40tonic, *current);
-
 		}
 		if (current->isClef()) {
 			if (*current == "*clefX") {
@@ -85451,6 +85473,36 @@ void Tool_deg::prepareDegSpine(vector<vector<ScaleDegree>>& degspine, HTp kernst
 
 //////////////////////////////
 //
+// Tool_deg::normalizeKeyOption -- Convert option value such as "G" into "*G:".
+//
+
+string Tool_deg::normalizeKeyOption(const string& key) {
+	string output = key;
+	if (output.empty() || (output[0] != '*')) {
+		output = "*" + output;
+	}
+	if (output.find(":") == string::npos) {
+		output += ":";
+	}
+	return output;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_deg::isValidKeyOption -- True for a normalized key such as *G: or *d:dor.
+//
+
+bool Tool_deg::isValidKeyOption(const string& key) {
+	HumRegex hre;
+	return hre.search(key, "^\\*[A-Ga-g](#*|-*):(dor|phr|lyd|mix|aeo|loc|ion)?$");
+}
+
+
+
+//////////////////////////////
+//
 // Tool_deg::getModeAndTonic -- Convert key designation interpretation into a mode
 //     string and a base-40 tonic pitch (162 = middle C)
 //
@@ -85459,6 +85511,11 @@ void Tool_deg::getModeAndTonic(string& mode, int& b40tonic, const string& token)
 	string newtoken = token;
 	if (!m_forcedKey.empty()) {
 		newtoken = m_forcedKey;
+	}
+	if (newtoken == "*?:") {
+		mode = "unknown";
+		b40tonic = -1;
+		return;
 	}
 	HumRegex hre;
 	if (hre.search(newtoken, "^\\*?([A-Ga-g][-#]*):?(.*)$")) {
@@ -85776,6 +85833,9 @@ string Tool_deg::ScaleDegree::getDegToken(void) const {
 	}
 
 	if (m_unpitched) {
+		return ".";
+	}
+	if ((m_mode == m_unknown_mode) && !token->isRest()) {
 		return ".";
 	}
 
@@ -86182,7 +86242,7 @@ string Tool_deg::ScaleDegree::getManipulator(void) const {
 
 bool Tool_deg::ScaleDegree::isKeyDesignation(void) const {
 	HTp token = getLinkedKernToken();
-	if (token && token->isInterpretation() && token->isKeyDesignation()) {
+	if (token && token->isInterpretation() && (token->isKeyDesignation() || token->isUndefinedKey())) {
 		return true;
 	} else {
 		return false;
@@ -120336,6 +120396,7 @@ Tool_musicxml2hum::Tool_musicxml2hum(void) {
 
 	define("r|recip=b", "output **recip spine");
 	define("s|stems=b", "include stems in output");
+	define("d|debug=b", "debug");
 
 	VoiceDebugQ = false;
 	DebugQ = false;
@@ -120345,8 +120406,7 @@ Tool_musicxml2hum::Tool_musicxml2hum(void) {
 
 //////////////////////////////
 //
-// Tool_musicxml2hum::convert -- Convert a MusicXML file into
-//     Humdrum content.
+// Tool_musicxml2hum::convert -- Convert a MusicXML file into Humdrum content.
 //
 
 bool Tool_musicxml2hum::convertFile(ostream& out, const char* filename) {
@@ -120410,7 +120470,7 @@ bool Tool_musicxml2hum::convert(ostream& out, xml_document& doc) {
 	fillPartData(partdata, partids, partinfo, partcontent);
 
 	// for debugging:
-	//printPartInfo(partids, partinfo, partcontent, partdata);
+	// printPartInfo(partids, partinfo, partcontent, partdata);
 
 	m_maxstaff = 0;
 	// check the voice info
@@ -120495,12 +120555,14 @@ bool Tool_musicxml2hum::convert(ostream& out, xml_document& doc) {
 	addHeaderRecords(outfile, doc);
 	addFooterRecords(outfile, doc);
 
-	Tool_ruthfix ruthfix;
-	ruthfix.run(outfile);
+	// Tool_ruthfix ruthfix;
+	// ruthfix.run(outfile);
 
 	addMeasureOneNumber(outfile);
 
 	// Maybe implement barnum tool and apply here based on options.
+	Tool_barnum barnum;
+	barnum.run(outfile);
 
 	Tool_chord chord;
 	chord.run(outfile);
@@ -121076,6 +121138,7 @@ void Tool_musicxml2hum::addFooterRecords(HumdrumFile& outfile, xml_document& doc
 void Tool_musicxml2hum::initialize(void) {
 	m_recipQ = getBoolean("recip");
 	m_stemsQ = getBoolean("stems");
+	m_debugQ = getBoolean("debug");
 	m_hasOrnamentsQ = false;
 }
 
@@ -121338,6 +121401,7 @@ void Tool_musicxml2hum::printPartInfo(vector<string>& partids,
 		}
 		cout << endl;
 	}
+	cout << "Leaving part information" << endl;
 }
 
 
@@ -145428,6 +145492,18 @@ void Tool_tassoize::processFile(HumdrumFile& infile) {
 	argv.push_back("s/=/ /g");
 	shed.process(argv);
 	shed.run(infile);
+
+	// Remove explicit vertical positioning of rests.
+	// The problem that Dorico incorrectly encodes the vocal tenor clef
+	// The score is an octave too high, and rest are also encoded too high,
+	// so this filter removes their position.
+	Tool_shed restshed;
+	vector<string> restargv;
+	restargv.push_back("shed");
+	restargv.push_back("-k");
+	restargv.push_back("-es/r[a-g]+/r/g");
+	restshed.process(restargv);
+	restshed.run(infile);
 }
 
 
