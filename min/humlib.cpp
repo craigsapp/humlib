@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Tue Nov 10 17:48:57 CET 2026
+// Last Modified: Tue Dec  8 18:55:16 CET 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -63148,6 +63148,11 @@ void Tool_autocadence::printIntervalDataLineScore(HumdrumFile& infile,
 	// match.  A CVF-table "Authentic" has no strength attached.
 	bool sempliciQ = (m_authenticLabels != 0) &&
 			meetsCadenzeSempliciCriteria(infile, index);
+	// A Plagal arrival on a "9-8-5" or "Phrygian 9-8-5" cadence is merged
+	// into that label ("Plagal 9-8-5", "Plagal Phrygian 9-8-5") rather than
+	// written as a separate label.
+	bool plagalQ = isPlagalArrival(index);
+	bool plagalMergedQ = false;
 	if (!clabel.empty()) {
 		string slabel = sortUniqueChars(clabel);
 		string cadence = sempliciQ ? "Authentic" : getCadenceLabel(slabel);
@@ -63165,6 +63170,11 @@ void Tool_autocadence::printIntervalDataLineScore(HumdrumFile& infile,
 				} else {
 					infolabel = "Phrygian " + infolabel;
 				}
+			}
+			if (plagalQ && !sempliciQ &&
+					((infolabel == "9-8-5") || (infolabel == "Phrygian 9-8-5"))) {
+				infolabel = "Plagal " + infolabel;
+				plagalMergedQ = true;
 			}
 			if (sempliciQ) {
 				double strength = getCadenzeSempliciStrength(infile, index, slabel);
@@ -63193,8 +63203,9 @@ void Tool_autocadence::printIntervalDataLineScore(HumdrumFile& infile,
 		}
 	}
 
-	// Plagal is written in addition to any other cadence label on the line.
-	if (isPlagalArrival(index)) {
+	// Otherwise Plagal is written in addition to any other cadence label
+	// on the line.
+	if (plagalQ && !plagalMergedQ) {
 		if (!cadenceline.str().empty()) {
 			cadenceline << "\n";
 		}
@@ -63317,17 +63328,17 @@ void Tool_autocadence::printIntervalDataLineScore(HumdrumFile& infile,
 //
 // Tool_autocadence::getCadenceDisplayText -- Cadence label as typeset in
 //     the score: one word per line (spaces become "\\n"), with a final
-//     "\\n" when the label has more than one line, such as
-//     "Evaded\\nClausula\\nVera\\n".  -t and -i keep the spaces.
+//     "\\n", such as "Evaded\\nClausula\\nVera\\n" or "Plagal\\n".  The
+//     final "\\n" lifts the label one line, so every label, including
+//     single-word ones, must have it to sit at the same height.
+//     -t and -i keep the spaces.
 //
 
 string Tool_autocadence::getCadenceDisplayText(const string& label) {
 	string output = label;
 	HumRegex hre;
 	hre.replaceDestructive(output, "\\n", " ", "g");
-	if (output.find("\\n") != std::string::npos) {
-		output += "\\n";
-	}
+	output += "\\n";
 	return output;
 }
 
