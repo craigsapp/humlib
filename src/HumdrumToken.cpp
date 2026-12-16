@@ -1638,6 +1638,7 @@ bool HumdrumToken::isModernKeySignature(void) {
 //   *A-:
 //   *c#:
 //   *d:dor
+//   *E-:/c: (several keys, separated by a slash)
 //
 
 bool HumdrumToken::isKeyDesignation(void) {
