@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Wed Dec 16 21:29:06 CET 2026
+// Last Modified: Wed Dec 16 23:31:38 CET 2026
 // Filename:      min/humlib.h
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.h
 // Syntax:        C++11
@@ -7840,7 +7840,7 @@ class Tool_deg : public HumTool {
 		void            initialize               (void);
 
 		bool            setupSpineInfo           (HumdrumFile& infile);
-		void            prepareDegSpine          (std::vector<std::vector<ScaleDegree>>& degspine, HTp kernstart, HumdrumFile& infil, const std::map<int, std::vector<std::string>>& spineKeys, int spineIndex);
+		void            prepareDegSpine          (std::vector<std::vector<ScaleDegree>>& degspine, HTp kernstart, HumdrumFile& infile, const std::map<int, std::vector<std::string>>& spineKeys, int spineIndex);
 		std::map<int, std::vector<std::string>> getSpineKeys(HTp kernstart);
 		std::vector<std::string> getDistinctKeys (HTp kernstart);
 		std::string     getSpineKey              (const std::vector<std::string>& keys, int spineIndex);

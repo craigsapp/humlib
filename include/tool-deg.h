@@ -186,7 +186,7 @@ class Tool_deg : public HumTool {
 		void            initialize               (void);
 
 		bool            setupSpineInfo           (HumdrumFile& infile);
-		void            prepareDegSpine          (std::vector<std::vector<ScaleDegree>>& degspine, HTp kernstart, HumdrumFile& infil, const std::map<int, std::vector<std::string>>& spineKeys, int spineIndex);
+		void            prepareDegSpine          (std::vector<std::vector<ScaleDegree>>& degspine, HTp kernstart, HumdrumFile& infile, const std::map<int, std::vector<std::string>>& spineKeys, int spineIndex);
 		std::map<int, std::vector<std::string>> getSpineKeys(HTp kernstart);
 		std::vector<std::string> getDistinctKeys (HTp kernstart);
 		std::string     getSpineKey              (const std::vector<std::string>& keys, int spineIndex);
