@@ -43,6 +43,7 @@ class Tool_deg : public HumTool {
 
 				void            setLinkedKernToken       (hum::HTp token, const std::string& mode, int b40tonic, bool unpitched = false, bool resolveNull = false);
 				hum::HTp        getLinkedKernToken       (void) const;
+				hum::HTp        getResolvedKernToken     (void) const;
 				bool            isSustained              (void) const;
 				std::string     getDegToken              (void) const;
 
@@ -94,8 +95,9 @@ class Tool_deg : public HumTool {
 				// m_token: token in **kern data that links to this scale degree
 				HTp m_linkedKernToken = NULL;
 
-				// m_sustained: true if a null token was resolved to a sounding note
-				bool m_sustained = false;
+				// m_resolvedKernToken: token used for pitch analysis (sounding note
+				// of a resolved null token, else m_linkedKernToken)
+				HTp m_resolvedKernToken = NULL;
 
 				// m_unpitched: true if unpitched (because in a percussion part)
 				bool m_unpitched = false;

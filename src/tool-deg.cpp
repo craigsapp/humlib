@@ -1652,11 +1652,19 @@ Tool_deg::ScaleDegree::~ScaleDegree () {
 //    part (*clefX  for percussion clef).
 //       default value: unpitched = false
 //    Unpitched scale degrees will be output as null data tokens.
+//    If resolveNull is true, null tokens get the scale degree of the sounding note.
+//       default value: resolveNull = false
 //
 
 void Tool_deg::ScaleDegree::setLinkedKernToken(HTp token, const string& mode, int b40tonic, bool unpitched, bool resolveNull) {
-	m_linkedKernToken = resolveNull ? token->resolveNull() : token;
-	m_sustained = (m_linkedKernToken != token);
+	m_linkedKernToken = token;
+	m_resolvedKernToken = token;
+	if (resolveNull && token && token->isNullData()) {
+		HTp resolved = token->resolveNull();
+		if (resolved && resolved->isNonNullData()) {
+			m_resolvedKernToken = resolved;
+		}
+	}
 	m_unpitched = unpitched;
 	if (!unpitched) {
 		if (mode == "major") {
@@ -1702,15 +1710,15 @@ void Tool_deg::ScaleDegree::analyzeTokenScaleDegrees(void) {
 	m_alters.clear();
 	m_octaves.clear();
 
-	if (!m_linkedKernToken) {
+	if (!m_resolvedKernToken) {
 		return;
 	}
-	if (!m_linkedKernToken->isNonNullData()) {
+	if (!m_resolvedKernToken->isNonNullData()) {
 		return;
 	}
 
 	// Only processing non-null data from here.
-	m_subtokens = m_linkedKernToken->getSubtokens();
+	m_subtokens = m_resolvedKernToken->getSubtokens();
 	int subtokCount = (int)m_subtokens.size();
 
 	m_degrees.resize(subtokCount);
@@ -1867,12 +1875,24 @@ HTp Tool_deg::ScaleDegree::getLinkedKernToken(void) const {
 
 //////////////////////////////
 //
+// Tool_deg::ScaleDegree:getResolvedKernToken -- Return the **kern
+//    token used for the scale degree analysis.
+//
+
+HTp Tool_deg::ScaleDegree::getResolvedKernToken(void) const {
+	return m_resolvedKernToken;
+}
+
+
+
+//////////////////////////////
+//
 // Tool_deg::ScaleDegree:isSustained -- Returns true if the linked
 //    null token was resolved to a sounding note.
 //
 
 bool Tool_deg::ScaleDegree::isSustained(void) const {
-	return m_sustained;
+	return m_resolvedKernToken && (m_resolvedKernToken != m_linkedKernToken);
 }
 
 
@@ -1913,7 +1933,7 @@ string Tool_deg::ScaleDegree::getDegToken(void) const {
 		}
 	} else if (isLocalComment()) {
 		return "!";
-	} else if (isNullDataToken()) {
+	} else if (isNullDataToken() && !isSustained()) {
 		return ".";
 	} else if (isBarline()) {
 		return getBarline();
@@ -1943,7 +1963,7 @@ string Tool_deg::ScaleDegree::generateDegDataToken(void) const {
 		return "ERROR2 (not a data token)";
 	}
 
-	if (isNullDataToken()) {
+	if (isNullDataToken() && !isSustained()) {
 		return ".";
 	}
 
@@ -2008,7 +2028,7 @@ string Tool_deg::ScaleDegree::generateDegDataToken(void) const {
 //
 
 string Tool_deg::ScaleDegree::generateDegDataSubtoken(int index) const {
-	if (!isNonNullDataToken()) {
+	if (!isNonNullDataToken() && !isSustained()) {
 		return "ERROR5";
 	}
 	if (index < 0) {
