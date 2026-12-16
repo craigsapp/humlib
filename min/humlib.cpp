@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Wed Dec 16 21:29:05 CET 2026
+// Last Modified: Wed Dec 16 21:29:06 CET 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -145420,6 +145420,9 @@ string Tool_tandeminfo::checkForKeySignature(const string& tok) {
 
 string Tool_tandeminfo::checkForKeyDesignation(const string& tok) {
 	HumRegex hre;
+	if (tok.find('/') != string::npos) {
+		return checkForSeveralKeys(tok);
+	}
 	if (tok == "?:") {
 		return "key designation, unknown/unassigned key";
 	}
@@ -145520,6 +145523,40 @@ string Tool_tandeminfo::checkForKeyDesignation(const string& tok) {
 	}
 
 	return m_unknown;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_tandeminfo::checkForSeveralKeys -- A key designation with several
+//    keys such as E-:/c:, unknown if one of its keys is.
+//
+
+string Tool_tandeminfo::checkForSeveralKeys(const string& tok) {
+	string prefix = "key designation: ";
+	string output = "key designation with several keys:";
+	string separator = " ";
+	size_t start = 0;
+	while (start <= tok.size()) {
+		size_t end = tok.find('/', start);
+		if (end == string::npos) {
+			end = tok.size();
+		}
+		string key = tok.substr(start, end - start);
+		start = end + 1;
+		string description = "unassigned key";
+		if (key != "?:") {
+			description = checkForKeyDesignation(key);
+			if (description.compare(0, prefix.size(), prefix) != 0) {
+				return m_unknown;
+			}
+			description = description.substr(prefix.size());
+		}
+		output += separator + description;
+		separator = " / ";
+	}
+	return output;
 }
 
 

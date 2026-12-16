@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Wed Dec 16 21:29:05 CET 2026
+// Last Modified: Wed Dec 16 21:29:06 CET 2026
 // Filename:      min/humlib.h
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.h
 // Syntax:        C++11
@@ -12261,6 +12261,7 @@ class Tool_tandeminfo : public HumTool {
 		std::string getDescription         (HTp token);
 		std::string checkForKeySignature   (const std::string& tok);
 		std::string checkForKeyDesignation (const std::string& tok);
+		std::string checkForSeveralKeys    (const std::string& tok);
 		std::string checkForInstrumentInfo (const std::string& tok);
 		std::string checkForLabelInfo      (const std::string& tok);
 		std::string checkForTimeSignature  (const std::string& tok);
