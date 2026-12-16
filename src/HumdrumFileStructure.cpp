@@ -1522,6 +1522,7 @@ void HumdrumFileStructure::resolveNullTokens(void) {
 	HTp data = NULL;
 	HTp strandend;
 	for (int s=0; s<(int)m_strand1d.size(); s++) {
+		data = NULL;
 		token = getStrandStart(s);
 		strandend = getStrandEnd(s);
 		while (token != strandend) {
@@ -1530,7 +1531,13 @@ void HumdrumFileStructure::resolveNullTokens(void) {
 				continue;
 			}
 			if (data == NULL) {
+				// a null token at the strand start (e.g. after *^) continues the parent note
 				data = token;
+				for (HTp prev = token->getPreviousToken(); prev && data->isNull(); prev = prev->getPreviousToken()) {
+					if (prev->isNonNullData()) {
+						data = prev;
+					}
+				}
 				token->setNullResolution(data);
 				token = token->getNextToken();
 				continue;

@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Mi. 16 Dez. 2026 22:53:11 CET
+// Last Modified: Mi. 16 Dez. 2026 22:53:35 CET
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -32301,6 +32301,7 @@ void HumdrumFileStructure::resolveNullTokens(void) {
 	HTp data = NULL;
 	HTp strandend;
 	for (int s=0; s<(int)m_strand1d.size(); s++) {
+		data = NULL;
 		token = getStrandStart(s);
 		strandend = getStrandEnd(s);
 		while (token != strandend) {
@@ -32309,7 +32310,13 @@ void HumdrumFileStructure::resolveNullTokens(void) {
 				continue;
 			}
 			if (data == NULL) {
+				// a null token at the strand start (e.g. after *^) continues the parent note
 				data = token;
+				for (HTp prev = token->getPreviousToken(); prev && data->isNull(); prev = prev->getPreviousToken()) {
+					if (prev->isNonNullData()) {
+						data = prev;
+					}
+				}
 				token->setNullResolution(data);
 				token = token->getNextToken();
 				continue;
