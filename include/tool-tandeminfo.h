@@ -54,6 +54,7 @@ class Tool_tandeminfo : public HumTool {
 		std::string getDescription         (HTp token);
 		std::string checkForKeySignature   (const std::string& tok);
 		std::string checkForKeyDesignation (const std::string& tok);
+		std::string checkForSeveralKeys    (const std::string& tok);
 		std::string checkForInstrumentInfo (const std::string& tok);
 		std::string checkForLabelInfo      (const std::string& tok);
 		std::string checkForTimeSignature  (const std::string& tok);
