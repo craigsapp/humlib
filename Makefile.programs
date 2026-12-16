@@ -22,11 +22,11 @@
 ##
 
 # Set the environmental variable $MACOSX_DEPLOYMENT_TARGET to
-# "10.15" in Apple OS X to compile for macOS 10.15 and later
-# (minimum for C++17 std::filesystem).
+# "11.0" in Apple OS X to compile for macOS 11.0 and later
+# (minimum supported by current libc++).
 ENV =
 ifeq ($(shell uname),Darwin)
-   ENV = MACOSX_DEPLOYMENT_TARGET=10.15
+   ENV = MACOSX_DEPLOYMENT_TARGET=11.0
    #ARCH = -m32 -arch i386
 else
    # ARCH = -m32
