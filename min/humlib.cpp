@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Mi. 16 Dez. 2026 22:53:35 CET
+// Last Modified: Mi. 16 Dez. 2026 22:53:49 CET
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -85061,7 +85061,7 @@ string Tool_deg::prepareMergerLine(vector<vector<string>>& merge) {
 			if (delayed.back()) {
 				// last spine was already displayed so undelay the next spine:
 				line1.at(i) = merge.at(i);
-				line1.at(i) = after.at(i);
+				line2.at(i) = after.at(i);
 			} else {
 				// last spine was not delayed, so delay this spine:
 				line1.at(i) = before.at(i);

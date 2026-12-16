@@ -1125,7 +1125,7 @@ string Tool_deg::prepareMergerLine(vector<vector<string>>& merge) {
 			if (delayed.back()) {
 				// last spine was already displayed so undelay the next spine:
 				line1.at(i) = merge.at(i);
-				line1.at(i) = after.at(i);
+				line2.at(i) = after.at(i);
 			} else {
 				// last spine was not delayed, so delay this spine:
 				line1.at(i) = before.at(i);
