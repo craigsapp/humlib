@@ -56,7 +56,7 @@ Tool_deg::Tool_deg(void) {
 	define("t|ties=b",                                   "include scale degrees for tied notes");
 	define("s|spine-tracks|spine|spines|track|tracks=s", "process only the specified spines");
 	define("0|O|z|zero|zeros=b",                         "show rests as scale degree 0");
-	define("resolve-null=b",                             "show scale degrees for tokens without attack");
+	define("sustain|sustains=b",                         "include scale degrees for sustained notes (implies -t)");
 }
 
 
@@ -135,8 +135,9 @@ void Tool_deg::initialize(void) {
 	if (m_kernQ) {
 		m_recipQ = true;
 	}
-	m_degTiesQ = getBoolean("ties");
-	m_resolveNullQ = getBoolean("resolve-null");
+	m_sustainQ = getBoolean("sustain");
+	// sustained notes are marked like tied notes
+	m_degTiesQ = getBoolean("ties") || m_sustainQ;
 	Tool_deg::ScaleDegree::setShowOctaves(getBoolean("octave"));
 
 	if (getBoolean("spine-tracks")) {
@@ -1500,7 +1501,7 @@ void Tool_deg::prepareDegSpine(vector<vector<ScaleDegree>>& degspine, HTp kernst
 		int line = current->getLineIndex();
 		if (!current->getOwner()->hasSpines()) {
 			degspine.at(line).resize(1);
-			degspine.at(line).back().setLinkedKernToken(current, mode, b40tonic, isUnpitched, m_resolveNullQ);
+			degspine.at(line).back().setLinkedKernToken(current, mode, b40tonic, isUnpitched, m_sustainQ);
 			current = current->getNextToken();
 			continue;
 		}
@@ -1522,7 +1523,7 @@ void Tool_deg::prepareDegSpine(vector<vector<ScaleDegree>>& degspine, HTp kernst
 				break;
 			}
 			degspine.at(line).resize((int)degspine.at(line).size() + 1);
-			degspine.at(line).back().setLinkedKernToken(curr, mode, b40tonic, isUnpitched, m_resolveNullQ);
+			degspine.at(line).back().setLinkedKernToken(curr, mode, b40tonic, isUnpitched, m_sustainQ);
 			curr = curr->getNextFieldToken();
 		}
 		current = current->getNextToken();
@@ -1655,6 +1656,7 @@ Tool_deg::ScaleDegree::~ScaleDegree () {
 
 void Tool_deg::ScaleDegree::setLinkedKernToken(HTp token, const string& mode, int b40tonic, bool unpitched, bool resolveNull) {
 	m_linkedKernToken = resolveNull ? token->resolveNull() : token;
+	m_sustained = (m_linkedKernToken != token);
 	m_unpitched = unpitched;
 	if (!unpitched) {
 		if (mode == "major") {
@@ -1865,6 +1867,18 @@ HTp Tool_deg::ScaleDegree::getLinkedKernToken(void) const {
 
 //////////////////////////////
 //
+// Tool_deg::ScaleDegree:isSustained -- Returns true if the linked
+//    null token was resolved to a sounding note.
+//
+
+bool Tool_deg::ScaleDegree::isSustained(void) const {
+	return m_sustained;
+}
+
+
+
+//////////////////////////////
+//
 // Tool_deg::ScaleDegree:getDegToken -- Convert the ScaleDegre
 //     to a **deg token string (or **degree token if including an octave).
 //
@@ -2006,8 +2020,9 @@ string Tool_deg::ScaleDegree::generateDegDataSubtoken(int index) const {
 
 	string output;
 
-	// Is the note a secondary tied note? If so, then prefix the scale degree by and underscore.
-	bool tiedQ = (m_subtokens.at(index).find('_') != string::npos) || (m_subtokens.at(index).find(']') != string::npos);
+	// Prefix secondary tied notes and sustained notes (not rests) with an underscore.
+	bool sustainedNoteQ = isSustained() && (m_degrees.at(index) != 0);
+	bool tiedQ = sustainedNoteQ || (m_subtokens.at(index).find('_') != string::npos) || (m_subtokens.at(index).find(']') != string::npos);
 	if (tiedQ) {
 		output += "_";
 	}
