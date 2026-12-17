@@ -269,9 +269,6 @@ list:
 ##
 
 update:
-	git checkout $(MINDIR)/humlib.cpp
-	git checkout $(MINDIR)/humlib.h
-	git checkout $(INCDIR)/humlib.h
 	git pull
 
 
@@ -360,7 +357,7 @@ endif
 
 l: library
 lib: library
-library: makedirs min header pugixml midifile $(OBJS)
+library: makedirs header pugixml midifile $(OBJS)
 	@-rm -f $(LIBDIR)/$(LIBFILE)
 	@$(AR) r $(LIBDIR)/$(LIBFILE) $(OBJLIST)
 	@$(RANLIB) $(LIBDIR)/$(LIBFILE)

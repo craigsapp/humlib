@@ -49,7 +49,6 @@ MIDIFILE  = midifile
 
 PREFLAGS  = -Wall -Wsign-compare
 PREFLAGS += -O3
-PREFLAGS += -I$(MINDIR)
 PREFLAGS += -I$(INCDIR) -I$(INCDIR)/pugixml -I$(INCDIR)/midifile
 #PREFLAGS += -g
 PREFLAGS += -std=c++17
