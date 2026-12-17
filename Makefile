@@ -87,6 +87,10 @@ INCDIR_PUGIXML = include/pugixml
 # MINDIR: Location for the combined files humlib.cpp and (humlib.h are located.
 MINDIR = min
 
+# MINDEST: Where "make min" writes the distribution.  The GitHub action
+# overrides it to write straight into the min branch worktree.
+MINDEST = $(MINDIR)
+
 # LIBDIR: Location where library files are placed.
 LIBDIR = lib
 
@@ -375,7 +379,7 @@ $(LIBDIR)/$(LIBFILE): $(OBJS) | makedirs
 
 m: min
 min:
-	@$(MINDIR)/makeMinDistribution
+	@$(MINDIR)/makeMinDistribution -d $(MINDEST)
 
 
 
