@@ -1,0 +1,84 @@
+name: Build
+
+on:
+    push:
+        branches:
+            - master
+    pull_request: ~
+    workflow_dispatch:
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        name: ${{ matrix.name }}
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    -
+                        name: Linux (GCC)
+                        os: ubuntu-latest
+                        toolchain: make
+                        shell: bash
+                    -
+                        name: macOS (Clang)
+                        os: macos-latest
+                        toolchain: make
+                        shell: bash
+                    -
+                        name: Windows (MinGW)
+                        os: windows-latest
+                        toolchain: make
+                        # The makefile needs GNU make and a POSIX environment, which
+                        # on Windows means MSYS2 with the mingw-w64 toolchain.
+                        shell: msys2 {0}
+                    -
+                        name: Windows (MSVC x64)
+                        os: windows-latest
+                        toolchain: msvc
+                        arch: amd64
+                        shell: cmd
+                    -
+                        name: Windows (MSVC x86)
+                        os: windows-latest
+                        toolchain: msvc
+                        arch: x86
+                        shell: cmd
+        runs-on: ${{ matrix.os }}
+
+        defaults:
+            run:
+                shell: ${{ matrix.shell }}
+
+        steps:
+            -
+                name: Checkout
+                uses: actions/checkout@v7
+
+            -
+                name: Set up MSYS2
+                if: matrix.shell == 'msys2 {0}'
+                uses: msys2/setup-msys2@v2
+                with:
+                    msystem: MINGW64
+                    install: make perl mingw-w64-x86_64-gcc
+
+            -
+                name: Build library and command-line tools
+                if: matrix.toolchain == 'make'
+                run: make fast
+
+            -
+                name: Build library with MSVC
+                if: matrix.toolchain == 'msvc'
+                run: |
+                    for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" ${{ matrix.arch }} || exit /b 1
+                    perl min\makeMinDistribution -d min || exit /b 1
+                    cl /nologo /W4 /EHsc /std:c++17 /D_CRT_SECURE_NO_WARNINGS /I min /c min\humlib.cpp min\pugixml.cpp || exit /b 1
+                    lib /nologo /OUT:humlib.lib humlib.obj pugixml.obj
