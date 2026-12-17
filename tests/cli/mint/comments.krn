@@ -1,0 +1,18 @@
+!!!command: mintx
+!!!COM: Test
+**kern
+!LO:TX:t=dolce
+4c
+!! global comment
+4d
+*-
+!!!RDF**kern: i = editorial
+!!!expected:
+!!!COM: Test
+**kern	**mint
+!LO:TX:t=dolce	!
+4c	[c]
+!! global comment
+4d	+M2
+*-	*-
+!!!RDF**kern: i = editorial

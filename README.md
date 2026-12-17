@@ -141,6 +141,50 @@ by hand from the *Actions* tab.  Repository variables (*Settings* &rarr;
 | `MIN_COMMITTER_EMAIL` | the `github-actions[bot]` address | Email used for the commits on the min branch. |
 
 
+## Running the tests
+
+Regression tests for the command-line tools are in `tests/cli`.  Each test
+case is a file `tests/cli/<suite>/<case>.krn` that contains the command, the
+input data and the expected output:
+
+```
+!!!command: degx --sustain
+**kern
+*C:
+2c
+.
+*-
+!!!expected:
+**kern	**deg
+*C:	*C:
+2c	1
+.	_1
+*-	*-
+```
+
+The humlib programs are taken from `bin/`, and the input data is passed on stdin.
+The command can also be a pipeline.
+
+`make test` compiles the programs used in the tests and runs all tests:
+
+```bash
+make test
+```
+
+To run only some tests, add filters.  A filter selects the tests of the suite
+with that name (a directory in `tests/cli`) and the tests whose command uses
+the program with that name:
+
+```bash
+make test deg
+make test degx mintx
+```
+
+To add a test, write only the command and the input data and run
+`tests/cli/run-tests.sh --update`.  It adds the current output as expected
+output to the tests that have none yet, so check it before committing.
+
+
 ## Example
 
 Here is a short example program that uses the humlib library to convert

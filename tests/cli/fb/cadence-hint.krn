@@ -1,0 +1,18 @@
+!!!command: fb --hint
+**kern	**kern	**kern
+*clefF4	*clefG2	*clefG2
+*C:	*C:	*C:
+4C	4e	4g
+4F	4c	4a
+4G	4B	4g
+4C	4c	4e
+*-	*-	*-
+!!!expected:
+**kern	**hint	**kern	**kern
+*clefF4	*	*clefG2	*clefG2
+*C:	*	*C:	*C:
+4C	P12 M10	4e	4g
+4F	M10 P5	4c	4a
+4G	P8 M3	4B	4g
+4C	M10 P8	4c	4e
+*-	*-	*-	*-

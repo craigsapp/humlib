@@ -1,0 +1,16 @@
+!!!command: fb --rate 4
+**kern	**kern
+*clefF4	*clefG2
+*C:	*C:
+2C	8e
+.	8f
+.	4g
+*-	*-
+!!!expected:
+**kern	**fb	**kern
+*clefF4	*	*clefG2
+*C:	*	*C:
+2C	10	8e
+.	.	8f
+.	12	4g
+*-	*-	*-

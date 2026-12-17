@@ -1,0 +1,10 @@
+!!!command: mintx -s 2
+**kern	**text	**kern
+4c	a	4e
+4d	b	4f
+*-	*-	*-
+!!!expected:
+**kern	**text	**kern
+4c	a	4e
+4d	b	4f
+*-	*-	*-

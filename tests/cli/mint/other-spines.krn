@@ -1,0 +1,12 @@
+!!!command: mintx
+**kern	**text	**dynam	**kern
+4c	la	p	4g
+4d	le	.	4a
+4e	lu	f	4b
+*-	*-	*-	*-
+!!!expected:
+**kern	**mint	**text	**dynam	**kern	**mint
+4c	[c]	la	p	4g	[g]
+4d	+M2	le	.	4a	+M2
+4e	+M2	lu	f	4b	+M2
+*-	*-	*-	*-	*-	*-

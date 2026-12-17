@@ -1,0 +1,14 @@
+!!!command: mintx
+**kern
+4c#
+4cc
+4c#
+4ccc
+*-
+!!!expected:
+**kern	**mint
+4c#	[c#]
+4cc	+d8
+4c#	-d8
+4ccc	+d15
+*-	*-

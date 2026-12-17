@@ -1,0 +1,7 @@
+!!!command: mintx 2>/dev/null; echo "status: $?"
+**kern	**kern
+4c	4g
+4d
+*-	*-
+!!!expected:
+status: 1

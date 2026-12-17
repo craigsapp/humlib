@@ -1,0 +1,10 @@
+!!!command: mintx
+**text
+la
+le
+*-
+!!!expected:
+**text
+la
+le
+*-

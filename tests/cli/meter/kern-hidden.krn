@@ -1,0 +1,21 @@
+!!!command: meter
+**kernyy	**kern
+*M3/4	*M3/4
+4g	4g
+=1	=1
+4c	4c
+4d	4d
+4e	4e
+==	==
+*-	*-
+!!!expected:
+**kernyy	**kern	**cdata-beat
+*M3/4	*M3/4	*M3/4
+*	*	*vi:beat:
+4g	4g	3
+=1	=1	=1
+4c	4c	1
+4d	4d	2
+4e	4e	3
+==	==	==
+*-	*-	*-

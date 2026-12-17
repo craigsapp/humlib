@@ -1,0 +1,18 @@
+!!!command: mintx -d
+**kern
+4c
+4e-
+4d
+4d
+4G
+4f#
+*-
+!!!expected:
+**kern	**mint
+4c	[c]
+4e-	+3
+4d	-2
+4d	1
+4G	-5
+4f#	+7
+*-	*-

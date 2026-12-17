@@ -1,0 +1,22 @@
+!!!command: myank --lines 4-5
+**kern
+*M2/4
+=1
+8c
+8d
+8e
+8f
+=2
+8g
+8a
+8b
+8cc
+==
+*-
+!!!expected:
+**kern
+*M2/4
+=1
+8c
+8d
+*-

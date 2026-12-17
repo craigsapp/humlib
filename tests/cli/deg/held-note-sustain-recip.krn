@@ -1,0 +1,24 @@
+!!!command: degx --sustain -I -r
+**kern	**kern
+*C:	*C:
+[4f	8a
+.	8b
+4f]	8cc
+.	8dd
+4e	4ee
+4e	4ee
+*-	*-
+!!!expected:
+**recip	**deg	**deg
+*	*C:	*C:
+*clefXyy	*	*
+*stria0	*	*
+*color:#fff0	*	*
+*Xstem	*	*
+8	4	6
+8	_4	7
+8	_4	1
+8	_4	2
+4	3	3
+4	3	3
+*-	*-	*-
