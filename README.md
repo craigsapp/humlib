@@ -125,6 +125,20 @@ compiling the library and
 for compiling and linking executables for the command-line tools.
 
 
+# Updating the min branch
+
+The [min](https://github.com/craigsapp/humlib/tree/min) branch is written by the
+[Publish min distribution](https://github.com/craigsapp/humlib/blob/master/.github/workflows/publish-min.yaml)
+workflow, which runs `make min` and commits the result.  It can also be started
+by hand from the *Actions* tab.  Repository variables (*Settings* &rarr;
+*Secrets and variables* &rarr; *Actions* &rarr; *Variables* &rarr;
+*Repository variables*) adjust it, which is mostly useful in forks:
+
+| Variable            | Default            | Meaning                                |
+| ------------------- | ------------------ | -------------------------------------- |
+| `MIN_SOURCE_BRANCH` | the default branch | Branch the distribution is built from. |
+
+
 # Example
 
 Here is a short example program that uses the humlib library to convert
