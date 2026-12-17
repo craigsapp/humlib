@@ -134,9 +134,11 @@ by hand from the *Actions* tab.  Repository variables (*Settings* &rarr;
 *Secrets and variables* &rarr; *Actions* &rarr; *Variables* &rarr;
 *Repository variables*) adjust it, which is mostly useful in forks:
 
-| Variable            | Default            | Meaning                                |
-| ------------------- | ------------------ | -------------------------------------- |
-| `MIN_SOURCE_BRANCH` | the default branch | Branch the distribution is built from. |
+| Variable              | Default                           | Meaning                                       |
+| --------------------- | --------------------------------- | --------------------------------------------- |
+| `MIN_SOURCE_BRANCH`   | the default branch                | Branch the distribution is built from.        |
+| `MIN_COMMITTER_NAME`  | `github-actions[bot]`             | Name used for the commits on the min branch.  |
+| `MIN_COMMITTER_EMAIL` | the `github-actions[bot]` address | Email used for the commits on the min branch. |
 
 
 # Example
