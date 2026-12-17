@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Wed Dec 16 23:31:38 CET 2026
+// Last Modified: Do. 17 Dez. 2026 00:13:24 CET
 // Filename:      min/humlib.h
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.h
 // Syntax:        C++11
@@ -7698,8 +7698,10 @@ class Tool_deg : public HumTool {
 				ScaleDegree (void);
 				~ScaleDegree ();
 
-				void            setLinkedKernToken       (hum::HTp token, const std::string& mode, int b40tonic, bool unpitched = false);
+				void            setLinkedKernToken       (hum::HTp token, const std::string& mode, int b40tonic, bool unpitched = false, bool resolveNull = false);
 				hum::HTp        getLinkedKernToken       (void) const;
+				hum::HTp        getResolvedKernToken     (void) const;
+				bool            isSustained              (void) const;
 				std::string     getDegToken              (void) const;
 
 				hum::HumNum     getTimestamp             (void) const;
@@ -7751,6 +7753,10 @@ class Tool_deg : public HumTool {
 			private:  // ScaleDegree class
 				// m_token: token in **kern data that links to this scale degree
 				HTp m_linkedKernToken = NULL;
+
+				// m_resolvedKernToken: token used for pitch analysis (sounding note
+				// of a resolved null token, else m_linkedKernToken)
+				HTp m_resolvedKernToken = NULL;
 
 				// m_unpitched: true if unpitched (because in a percussion part)
 				bool m_unpitched = false;
@@ -7923,6 +7929,7 @@ class Tool_deg : public HumTool {
 		bool m_recipQ          = false;   // used with -r option
 		bool m_kernQ           = false;   // used with --kern option
 		bool m_degTiesQ        = false;   // used with -t option
+		bool m_sustainQ        = false;   // used with --sustain option
 		bool m_forceKeyQ       = false;   // used with -K option
 		bool m_spinePerKeyQ    = false;   // used with --spine-per-key option
 		bool m_singleSpineQ    = false;   // used with --single-spine option
