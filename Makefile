@@ -87,6 +87,10 @@ INCDIR_PUGIXML = include/pugixml
 # MINDIR: Location for the combined files humlib.cpp and (humlib.h are located.
 MINDIR = min
 
+# MINDEST: Where "make min" writes the distribution.  The GitHub action
+# overrides it to write straight into the min branch worktree.
+MINDEST = $(MINDIR)
+
 # LIBDIR: Location where library files are placed.
 LIBDIR = lib
 
@@ -161,7 +165,7 @@ endif
 ###########################################################################
 
 # targets which don't actually refer to files or should not be considered dependent files:
-.PHONY: fast examples myprograms src include dynamic cli min humlib.h pugixml.hpp pugiconfig.hpp
+.PHONY: fast examples myprograms src include dynamic cli min header humlib.h pugixml.hpp pugiconfig.hpp
 
 # vpath (short for "variable path") directive is used to specify a
 # search path for prerequisites (dependencies) of targets. This allows
@@ -269,9 +273,6 @@ list:
 ##
 
 update:
-	git checkout $(MINDIR)/humlib.cpp
-	git checkout $(MINDIR)/humlib.h
-	git checkout $(INCDIR)/humlib.h
 	git pull
 
 
@@ -360,7 +361,10 @@ endif
 
 l: library
 lib: library
-library: makedirs min pugixml midifile $(OBJS)
+library: header pugixml midifile $(LIBDIR)/$(LIBFILE)
+
+$(LIBDIR)/$(LIBFILE): $(OBJS) | makedirs
+	@echo [AR] $@
 	@-rm -f $(LIBDIR)/$(LIBFILE)
 	@$(AR) r $(LIBDIR)/$(LIBFILE) $(OBJLIST)
 	@$(RANLIB) $(LIBDIR)/$(LIBFILE)
@@ -375,7 +379,22 @@ library: makedirs min pugixml midifile $(OBJS)
 
 m: min
 min:
-	@$(MINDIR)/makeMinDistribution
+	@echo [GEN] $(MINDEST)
+	@$(MINDIR)/makeMinDistribution -d $(MINDEST)
+
+
+
+##############################
+##
+## header: Create include/humlib.h, the combined include file used by the
+##   cli programs, tests and examples.  Generated, not checked in.
+##
+
+header: $(INCDIR)/humlib.h
+
+$(INCDIR)/humlib.h: $(filter-out $(INCDIR)/humlib.h,$(wildcard $(INCDIR)/*.h))
+	@echo [GEN] $@
+	@$(MINDIR)/makeMinDistribution -H -d $(INCDIR)
 
 
 

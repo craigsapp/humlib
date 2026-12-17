@@ -11,15 +11,18 @@
 #
 
 use strict;
+use File::Copy;
 use Getopt::Long;
 
 my $TargetDirectory = "min";
 my $SourceDirectory = ".";
+my $HeaderOnly = 0;
 
 Getopt::Long::Configure("bundling");
 GetOptions (
    'd|directory=s' => \$TargetDirectory,
-   's|source=s' => \$SourceDirectory
+   's|source=s' => \$SourceDirectory,
+   'H|header-only' => \$HeaderOnly
 );
 
 $TargetDirectory = "min" if !$TargetDirectory;
@@ -30,25 +33,37 @@ my $license = getLicense("$SourceDirectory/LICENSE.txt");
 
 my $SrcDir = "src";
 my $IncDir = "include";
-my $MinDir = "min";
 
 createIncludeFile($SourceDirectory, $TargetDirectory, "humlib.h");
+
+exit(0) if $HeaderOnly;
+
 createSourceFile($SourceDirectory, $TargetDirectory, "humlib.cpp");
 
 
 # Copy XML parsing library:
 
-link("$IncDir//pugixml.hpp", "$TargetDirectory/pugixml.hpp");
-link("$IncDir//pugiconfig.hpp", "$TargetDirectory/pugiconfig.hpp");
-
-# humlib.h is included in most tools and CLI programs, so copy updated file
-# to include directory:
-link("$MinDir//humlib.h", "$IncDir/humlib.h");
+copyFile("$SourceDirectory/$IncDir/pugixml/pugixml.hpp", "$TargetDirectory/pugixml.hpp");
+copyFile("$SourceDirectory/$IncDir/pugixml/pugiconfig.hpp", "$TargetDirectory/pugiconfig.hpp");
+copyFile("$SourceDirectory/$SrcDir/pugixml/pugixml.cpp", "$TargetDirectory/pugixml.cpp");
 
 exit(0);
 
 
 ###########################################################################
+
+##############################
+##
+## copyFile -- Copy a file, replacing the target if it exists.
+##
+
+sub copyFile {
+	my ($source, $target) = @_;
+	unlink($target);
+	copy($source, $target) or die "Cannot copy $source to $target: $!";
+}
+
+
 
 ##############################
 ##
