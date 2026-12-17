@@ -379,6 +379,7 @@ $(LIBDIR)/$(LIBFILE): $(OBJS) | makedirs
 
 m: min
 min:
+	@echo [GEN] $(MINDEST)
 	@$(MINDIR)/makeMinDistribution -d $(MINDEST)
 
 
@@ -392,6 +393,7 @@ min:
 header: $(INCDIR)/humlib.h
 
 $(INCDIR)/humlib.h: $(filter-out $(INCDIR)/humlib.h,$(wildcard $(INCDIR)/*.h))
+	@echo [GEN] $@
 	@$(MINDIR)/makeMinDistribution -H -d $(INCDIR)
 
 
