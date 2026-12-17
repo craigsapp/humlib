@@ -357,7 +357,10 @@ endif
 
 l: library
 lib: library
-library: makedirs header pugixml midifile $(OBJS)
+library: header pugixml midifile $(LIBDIR)/$(LIBFILE)
+
+$(LIBDIR)/$(LIBFILE): $(OBJS) | makedirs
+	@echo [AR] $@
 	@-rm -f $(LIBDIR)/$(LIBFILE)
 	@$(AR) r $(LIBDIR)/$(LIBFILE) $(OBJLIST)
 	@$(RANLIB) $(LIBDIR)/$(LIBFILE)

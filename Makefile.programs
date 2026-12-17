@@ -105,9 +105,9 @@ all: $(PROGS)
 info:
 	@echo "Programs to compile: $(PROGS)" | fmt
 
-# Build the library only when the actual archive is absent.
+# The main makefile rebuilds it when an object file changed.
 # The leading '+' preserves GNU make's jobserver for the recursive make.
-$(LIBTARGET):
+$(LIBTARGET): FORCE
 	+$(MAKE) library
 
 # Create the output directory once. This is an order-only prerequisite,
