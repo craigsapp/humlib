@@ -37,3 +37,6 @@ Gemfile.lock
 include/humlib.h
 min/humlib.h
 min/humlib.cpp
+min/pugixml.hpp
+min/pugiconfig.hpp
+min/pugixml.cpp
