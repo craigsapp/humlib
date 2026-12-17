@@ -20,19 +20,19 @@ Viewer](https://verovio.humdrum.org).
 The library is designed to be portable with only two source-code 
 files to copy into your project:
 
-1. An include file [humlib.h](https://github.com/craigsapp/humlib/blob/master/min/humlib.h)
-2. And a source file [humlib.cpp](https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp)
+1. An include file [humlib.h](https://github.com/craigsapp/humlib/blob/min/humlib.h)
+2. And a source file [humlib.cpp](https://github.com/craigsapp/humlib/blob/min/humlib.cpp)
 
 Plus three [Pugixml](https://pugixml.org) files used for parsing/writing
 data in the XML format:
 
-1. The pugixml include file [pugixml.hpp](https://github.com/craigsapp/humlib/blob/master/min/pugixml.hpp)
-2. The pugixml configuration file [pugiconfig.hpp](https://github.com/craigsapp/humlib/blob/master/min/pugiconfig.hpp)
-3. The pugixml source file [pugixml.cpp](https://github.com/craigsapp/humlib/blob/master/min/pugixml.cpp)
+1. The pugixml include file [pugixml.hpp](https://github.com/craigsapp/humlib/blob/min/pugixml.hpp)
+2. The pugixml configuration file [pugiconfig.hpp](https://github.com/craigsapp/humlib/blob/min/pugiconfig.hpp)
+3. The pugixml source file [pugixml.cpp](https://github.com/craigsapp/humlib/blob/min/pugixml.cpp)
 
 
 All of these files can be copied from the
-[min](https://github.com/craigsapp/humlib/blob/master/min) directory
+[min](https://github.com/craigsapp/humlib/tree/min) branch
 into your project.  For example, verovio include the
 [humlib.cpp](https://github.com/rism-digital/verovio/blob/develop/src/hum/humlib.cpp)
 and
