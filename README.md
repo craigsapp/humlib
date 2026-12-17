@@ -15,7 +15,7 @@ be done when editing Humdrum files in [Verovio Humdrum
 Viewer](https://verovio.humdrum.org).
 
 
-# Using humlib as a C++ library
+## Using humlib as a C++ library
 
 The library is designed to be portable with only two source-code 
 files to copy into your project:
@@ -43,7 +43,7 @@ and independently uses the pugixml library for processing XML data
 
 
 
-# Documentation
+## Documentation
 
 Documentation for humlib source code can be found at https://humlib.humdrum.org
 
@@ -51,7 +51,7 @@ Documentation for the tools can be found at https://doc.verovio.humdrum.org/filt
 
 
 
-# Download and compiling
+## Download and compiling
 
 To download humlib with `git` in a directory where you want to store humlib:
 
@@ -87,7 +87,7 @@ make
 ```
 
 
-# Minimal downloading
+## Minimal downloading
 
 For minimal use of the library with your own project, you can download just the composite
 header and source files (and pugixml library).  These files are published on the
@@ -125,7 +125,7 @@ compiling the library and
 for compiling and linking executables for the command-line tools.
 
 
-# Updating the min branch
+## Updating the min branch
 
 The [min](https://github.com/craigsapp/humlib/tree/min) branch is written by the
 [Publish min distribution](https://github.com/craigsapp/humlib/blob/master/.github/workflows/publish-min.yaml)
@@ -141,7 +141,7 @@ by hand from the *Actions* tab.  Repository variables (*Settings* &rarr;
 | `MIN_COMMITTER_EMAIL` | the `github-actions[bot]` address | Email used for the commits on the min branch. |
 
 
-# Example
+## Example
 
 Here is a short example program that uses the humlib library to convert
 a Humdrum file into a MIDI-like listing of notes.
@@ -234,7 +234,7 @@ C4      2.2     12      6
 </td></tr></table>
 
 
-# Writing your own command-line tools with Humlib:
+## Writing your own command-line tools with Humlib:
 
 If you are using the humlib project directory to compile your own programs (or this test program), place them
 into the [cli](https://github.com/craigsapp/humlib/blob/master/cli)
