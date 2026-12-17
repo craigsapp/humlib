@@ -15,11 +15,13 @@ use Getopt::Long;
 
 my $TargetDirectory = "min";
 my $SourceDirectory = ".";
+my $HeaderOnly = 0;
 
 Getopt::Long::Configure("bundling");
 GetOptions (
    'd|directory=s' => \$TargetDirectory,
-   's|source=s' => \$SourceDirectory
+   's|source=s' => \$SourceDirectory,
+   'H|header-only' => \$HeaderOnly
 );
 
 $TargetDirectory = "min" if !$TargetDirectory;
@@ -30,9 +32,11 @@ my $license = getLicense("$SourceDirectory/LICENSE.txt");
 
 my $SrcDir = "src";
 my $IncDir = "include";
-my $MinDir = "min";
 
 createIncludeFile($SourceDirectory, $TargetDirectory, "humlib.h");
+
+exit(0) if $HeaderOnly;
+
 createSourceFile($SourceDirectory, $TargetDirectory, "humlib.cpp");
 
 
@@ -40,10 +44,6 @@ createSourceFile($SourceDirectory, $TargetDirectory, "humlib.cpp");
 
 link("$IncDir//pugixml.hpp", "$TargetDirectory/pugixml.hpp");
 link("$IncDir//pugiconfig.hpp", "$TargetDirectory/pugiconfig.hpp");
-
-# humlib.h is included in most tools and CLI programs, so copy updated file
-# to include directory:
-link("$MinDir//humlib.h", "$IncDir/humlib.h");
 
 exit(0);
 

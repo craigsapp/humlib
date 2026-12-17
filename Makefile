@@ -161,7 +161,7 @@ endif
 ###########################################################################
 
 # targets which don't actually refer to files or should not be considered dependent files:
-.PHONY: fast examples myprograms src include dynamic cli min humlib.h pugixml.hpp pugiconfig.hpp
+.PHONY: fast examples myprograms src include dynamic cli min header humlib.h pugixml.hpp pugiconfig.hpp
 
 # vpath (short for "variable path") directive is used to specify a
 # search path for prerequisites (dependencies) of targets. This allows
@@ -360,7 +360,7 @@ endif
 
 l: library
 lib: library
-library: makedirs min pugixml midifile $(OBJS)
+library: makedirs min header pugixml midifile $(OBJS)
 	@-rm -f $(LIBDIR)/$(LIBFILE)
 	@$(AR) r $(LIBDIR)/$(LIBFILE) $(OBJLIST)
 	@$(RANLIB) $(LIBDIR)/$(LIBFILE)
@@ -376,6 +376,19 @@ library: makedirs min pugixml midifile $(OBJS)
 m: min
 min:
 	@$(MINDIR)/makeMinDistribution
+
+
+
+##############################
+##
+## header: Create include/humlib.h, the combined include file used by the
+##   cli programs, tests and examples.  Generated, not checked in.
+##
+
+header: $(INCDIR)/humlib.h
+
+$(INCDIR)/humlib.h: $(filter-out $(INCDIR)/humlib.h,$(wildcard $(INCDIR)/*.h))
+	@$(MINDIR)/makeMinDistribution -H -d $(INCDIR)
 
 
 

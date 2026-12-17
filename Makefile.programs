@@ -82,12 +82,15 @@ vpath %.cpp $(wildcard $(TOOLDIR)) examples myprograms
 PROGS1 = $(notdir $(patsubst %.cpp,%,$(wildcard $(TOOLDIR)/*.cpp)))
 PROGS  = $(PROGS1) testgrid
 
+# Sources in tests, examples and myprograms, built only when named.
+EXTRAPROGS = $(notdir $(patsubst %.cpp,%,$(wildcard tests/test-*/*.cpp examples/*.cpp myprograms/*.cpp)))
+
 # The actual archive file is the shared prerequisite. Unlike the old
 # phony "library" prerequisite, GNU make builds this target at most once,
 # then releases all program link commands to run in parallel.
 LIBTARGET = $(LIBDIR)/lib$(LIBFILE).a
 
-.PHONY: all examples info
+.PHONY: all examples info FORCE
 
 
 ###########################################################################
@@ -113,9 +116,15 @@ $(LIBTARGET):
 $(TARGDIR):
 	@mkdir -p $(TARGDIR)
 
+# The main makefile regenerates it when a library header changed.
+$(INCDIR)/humlib.h: FORCE
+	+$(MAKE) header
+
+FORCE:
+
 # Every known program waits for the single completed library archive and
 # the output directory. The suffix rule below performs the link.
-$(PROGS): $(LIBTARGET) | $(TARGDIR)
+$(PROGS) $(EXTRAPROGS): $(LIBTARGET) | $(TARGDIR) $(INCDIR)/humlib.h
 
 
 ###########################################################################
