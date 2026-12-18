@@ -163,6 +163,8 @@ class Tool_myank : public HumTool {
 		int         getBarNumberForLineNumber(int lineNumber);
 		int         getStartLineNumber (void);
 		int         getEndLineNumber   (void);
+		std::string getLineRangeFromPositions(HumdrumFile& infile, const std::string& posRange);
+		HumNum      parsePosition      (const std::string& value);
 		void        printDataLine      (HLp line, bool& startLineHandled, const std::vector<int>& lastLineResolvedTokenLineIndex, const std::vector<HumNum>& lastLineDurationsFromNoteStart);
 
 	private:
@@ -185,7 +187,8 @@ class Tool_myank : public HumTool {
 		std::vector<MeasureInfo> m_measureInList;  // used with -m option
 		std::vector<std::vector<MyCoord> > m_metstates;
 
-		std::string m_lineRange;              // used with -l option
+		std::string m_lineRange;              // used with -l and -p options
+		bool m_lineRangeQ = false;            // used with -l and -p options
 		std::vector<int> m_barNumbersPerLine;      // used with -l option
 		bool m_hideStarting;                  // used with --hide-starting option
 		bool m_hideEnding;                    // used with --hide-ending option
