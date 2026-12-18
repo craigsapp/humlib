@@ -184,6 +184,9 @@ To add a test, write only the command and the input data and run
 `tests/cli/run-tests.sh --update`.  It adds the current output as expected
 output to the tests that have none yet, so check it before committing.
 
+The [Tests](https://github.com/craigsapp/humlib/blob/master/.github/workflows/tests.yaml)
+workflow runs `make test` on every push and pull request.
+
 
 ## Example
 
