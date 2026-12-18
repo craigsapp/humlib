@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Fr. 18 Dez. 2026 10:20:00 CET
+// Last Modified: Fr. 18 Dez. 2026 15:47:22 CET
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -126423,7 +126423,7 @@ int Tool_myank::getEndLineNumber(void) {
 
 string Tool_myank::getLineRangeFromPositions(HumdrumFile& infile, const string& posRange) {
 	HumRegex hre;
-	string number = "(\\d+(?:/\\d+)?|\\d*\\.\\d+)";
+	string number = "(\\d+(?:\\+\\d+/\\d+|/\\d+)?|\\d*\\.\\d+)";
 	if (!hre.search(posRange, "^\\s*" + number + "\\s*-\\s*" + number + "\\s*$")) {
 		return "";
 	}
@@ -126457,11 +126457,15 @@ string Tool_myank::getLineRangeFromPositions(HumdrumFile& infile, const string& 
 
 //////////////////////////////
 //
-// Tool_myank::parsePosition -- Parse integer, fraction or decimal position.
+// Tool_myank::parsePosition -- Parse integer, fraction (3/2), mixed (1+1/2)
+//    or decimal (1.5) position.
 //
 
 HumNum Tool_myank::parsePosition(const string& value) {
 	HumRegex hre;
+	if (hre.search(value, "^(\\d+)\\+(\\d+/\\d+)$")) {
+		return parsePosition(hre.getMatch(1)) + parsePosition(hre.getMatch(2));
+	}
 	if (hre.search(value, "^(\\d*)\\.(\\d+)$")) {
 		string fraction = hre.getMatch(2);
 		int denominator = 1;
