@@ -1493,6 +1493,19 @@ bool HumdrumFileStructure::analyzeStrands(void) {
 
 ///////////////////////////////
 //
+// HumdrumFileStructure::invalidateNullTokens -- Mark null-resolution as
+//   stale so the next resolveNullTokens() recomputes sustain links.  Call
+//   after changing tokens to/from "." (e.g. dissonant -s merges).
+//
+
+void HumdrumFileStructure::invalidateNullTokens(void) {
+	m_analyses.m_nulls_analyzed = false;
+}
+
+
+
+///////////////////////////////
+//
 // HumdrumFileStructure::resolveNullTokens --
 //
 
@@ -1509,6 +1522,7 @@ void HumdrumFileStructure::resolveNullTokens(void) {
 	HTp data = NULL;
 	HTp strandend;
 	for (int s=0; s<(int)m_strand1d.size(); s++) {
+		data = NULL;
 		token = getStrandStart(s);
 		strandend = getStrandEnd(s);
 		while (token != strandend) {
@@ -1517,7 +1531,13 @@ void HumdrumFileStructure::resolveNullTokens(void) {
 				continue;
 			}
 			if (data == NULL) {
+				// a null token at the strand start (e.g. after *^) continues the parent note
 				data = token;
+				for (HTp prev = token->getPreviousToken(); prev && data->isNull(); prev = prev->getPreviousToken()) {
+					if (prev->isNonNullData()) {
+						data = prev;
+					}
+				}
 				token->setNullResolution(data);
 				token = token->getNextToken();
 				continue;
@@ -1782,6 +1802,40 @@ std::string HumdrumFileStructure::getKernAboveSignifier(void) {
 std::string HumdrumFileStructure::getKernBelowSignifier(void) {
 	return m_signifiers.getKernBelowSignifier();
 }
+
+
+
+/////////////////////////////
+//
+// HumdrumFileStructure::getPartName --
+//
+
+string HumdrumFileStructure::getPartName(HTp sstart) {
+	cerr << "GOT Here AAA " << sstart << endl;
+	HTp current = sstart;
+
+	// Go back to the previous stafflike spine.
+	while (current && !current->isStaffLike()) {
+		current = current->getPreviousFieldToken();
+	}
+
+	while (current && !current->isData()) {
+		if (current->isInterpretation()) {
+			if (current->substr(0, 3) == "*I\"") {
+				string value =  current->substr(3);
+				cerr << "VALUE" << value << endl;
+				if (value.empty()) {
+					value = "empty";
+				}
+				return value;
+			}
+		}
+		current = current->getNextToken();
+	}
+	string value = "Unknown";
+	return value;
+}
+
 
 
 

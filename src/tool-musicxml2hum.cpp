@@ -10,6 +10,7 @@
 // Description:   Convert a MusicXML file into a Humdrum file.
 //
 
+// Helper tools:
 #include "tool-autobeam.h"
 #include "tool-chord.h"
 #include "tool-musicxml2hum.h"
@@ -17,6 +18,7 @@
 #include "tool-transpose.h"
 #include "tool-tremolo.h"
 #include "tool-trillspell.h"
+#include "tool-barnum.h"
 
 #include "Convert.h"
 #include "HumGrid.h"
@@ -45,6 +47,7 @@ Tool_musicxml2hum::Tool_musicxml2hum(void) {
 
 	define("r|recip=b", "output **recip spine");
 	define("s|stems=b", "include stems in output");
+	define("d|debug=b", "debug");
 
 	VoiceDebugQ = false;
 	DebugQ = false;
@@ -54,8 +57,7 @@ Tool_musicxml2hum::Tool_musicxml2hum(void) {
 
 //////////////////////////////
 //
-// Tool_musicxml2hum::convert -- Convert a MusicXML file into
-//     Humdrum content.
+// Tool_musicxml2hum::convert -- Convert a MusicXML file into Humdrum content.
 //
 
 bool Tool_musicxml2hum::convertFile(ostream& out, const char* filename) {
@@ -119,7 +121,7 @@ bool Tool_musicxml2hum::convert(ostream& out, xml_document& doc) {
 	fillPartData(partdata, partids, partinfo, partcontent);
 
 	// for debugging:
-	//printPartInfo(partids, partinfo, partcontent, partdata);
+	// printPartInfo(partids, partinfo, partcontent, partdata);
 
 	m_maxstaff = 0;
 	// check the voice info
@@ -204,12 +206,14 @@ bool Tool_musicxml2hum::convert(ostream& out, xml_document& doc) {
 	addHeaderRecords(outfile, doc);
 	addFooterRecords(outfile, doc);
 
-	Tool_ruthfix ruthfix;
-	ruthfix.run(outfile);
+	// Tool_ruthfix ruthfix;
+	// ruthfix.run(outfile);
 
 	addMeasureOneNumber(outfile);
 
 	// Maybe implement barnum tool and apply here based on options.
+	Tool_barnum barnum;
+	barnum.run(outfile);
 
 	Tool_chord chord;
 	chord.run(outfile);
@@ -277,7 +281,7 @@ bool Tool_musicxml2hum::convert(ostream& out, xml_document& doc) {
 
 	for (int i=0; i<(int)partdata.size(); i++) {
 		if (partdata[i].hasEditorialAccidental()) {
-			out << "!!!RDF**kern: i = editorial accidental" << endl;
+			out << "!!!RDF**kern: i = editorial accidentalZ" << endl;
 			break;
 		}
 	}
@@ -286,7 +290,128 @@ bool Tool_musicxml2hum::convert(ostream& out, xml_document& doc) {
 	prepareRdfs(partdata);
 	printRdfs(out);
 
+	checkForInformation(out, doc);
+
 	return status;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_musicx2hum::checkForInformation --
+// <identification>
+//    <creator type="arranger">Janosch Umbreit 2025/10/17</creator>
+//    <creator type="composer">Jean Conseil</creator>
+//
+//    !!!ENC: Umbreit, Joanosch
+//    !!!END: 2025/10/17
+//    !!!COM: Conseil, Jean
+//
+
+void Tool_musicxml2hum::checkForInformation(ostream& out, xml_document& doc) {
+    pugi::xml_node identification = doc.child("score-partwise").child("identification");
+    if (!identification) {
+	out << "!! NO IDENTIFICATION FOUND" << endl;
+	// No identification found
+        return;
+    }
+    for (pugi::xml_node creator : identification.children("creator")) {
+        std::string type = creator.attribute("type").value();
+	if (type == "composer") {
+        	std::string text = creator.child_value();
+
+		// Trim leading/trailing spaces
+		while (!text.empty() && std::isspace((unsigned char)text.front())) {
+			text.erase(text.begin());
+		}
+		while (!text.empty() && std::isspace((unsigned char)text.back())) {
+			text.pop_back();
+		}
+	
+		if (text.empty()) {
+			continue;
+		}
+
+		// Split into tokens
+		std::istringstream iss(text);
+		std::vector<std::string> tokens;
+		std::string t;
+		while (iss >> t) {
+			tokens.push_back(t);
+		}
+		if (tokens.empty()) {
+			continue;
+		}
+	
+		// Build "Last, First" format
+		std::string output;
+		std::string last = tokens.back();
+		tokens.pop_back();
+		output = last;
+		if (!tokens.empty()) {
+			output += ", ";
+			for (int i=0; i<(int)tokens.size(); ++i) {
+				if (i > 0) {
+					output += " ";
+				}
+				output += tokens[i];
+			}
+		}
+
+		out << "!!!COM: " << output << "\n";
+
+	} else if (type == "arranger") {
+        	std::string text = creator.child_value();
+		// trim leading/trailing spaces:
+		while (!text.empty() && std::isspace((unsigned char)text.front())) text.erase(text.begin());
+		while (!text.empty() && std::isspace((unsigned char)text.back())) text.pop_back();
+	
+		if (text.empty()) continue;
+	
+		// tokenize
+		std::istringstream ss(text);
+		std::vector<std::string> tokens;
+		std::string t;
+		while (ss >> t) {
+			tokens.push_back(t);
+		}
+		if (tokens.empty()) {
+			continue;
+		}
+
+		// check if last token is a date in form YYYY/MM/DD
+		std::string date;
+		std::string last = tokens.back();
+		if (last.size() == 10 && std::isdigit(last[0]) && 
+			std::isdigit(last[1]) && std::isdigit(last[2]) && 
+			std::isdigit(last[3]) && last[4] == '/' && std::isdigit(last[5]) && 
+			std::isdigit(last[6]) && last[7] == '/' && std::isdigit(last[8]) && 
+			std::isdigit(last[9])) {
+			date = last;
+			tokens.pop_back();
+		}
+
+		// construct name "Last, First"
+		std::string name;
+		if (!tokens.empty()) {
+			std::string lastName = tokens.back();
+			tokens.pop_back();
+			name = lastName;
+			if (!tokens.empty()) {
+				name += ", ";
+				for (int i=0; i<(int)tokens.size(); ++i) {
+					if (i) name += " ";
+					name += tokens[i];
+				}
+			}
+		}
+
+		if (!name.empty()) out << "!!!ENC: " << name << "\n";
+		if (!date.empty()) out << "!!!END: " << date << "\n";
+
+	}
+    }
 }
 
 
@@ -664,6 +789,7 @@ void Tool_musicxml2hum::addFooterRecords(HumdrumFile& outfile, xml_document& doc
 void Tool_musicxml2hum::initialize(void) {
 	m_recipQ = getBoolean("recip");
 	m_stemsQ = getBoolean("stems");
+	m_debugQ = getBoolean("debug");
 	m_hasOrnamentsQ = false;
 }
 
@@ -926,6 +1052,7 @@ void Tool_musicxml2hum::printPartInfo(vector<string>& partids,
 		}
 		cout << endl;
 	}
+	cout << "Leaving part information" << endl;
 }
 
 
@@ -2454,6 +2581,7 @@ void Tool_musicxml2hum::setEditorialAccidental(int accidental, GridSlice* slice,
 		int partindex, int staffindex, int voiceindex) {
 
 	HTp tok = slice->at(partindex)->at(staffindex)->at(voiceindex)->getToken();
+cerr << "!!TOK  " << tok << endl;
 
 	if ((accidental < 0) && (tok->find("-") == string::npos))  {
 		cerr << "Editorial error for " << tok << ": no flat to mark" << endl;
@@ -2475,15 +2603,16 @@ void Tool_musicxml2hum::setEditorialAccidental(int accidental, GridSlice* slice,
 		auto loc = newtok.find("-");
 		if (loc < newtok.size()) {
 			if (newtok[loc+1] == 'X') {
-				// replace explicit accidental with editorial accidental
-				newtok[loc+1] = 'i';
-				tok->setText(newtok);
-				m_hasEditorial = 'i';
+				// Don't replace cautionary with editorial.
+				// // replace explicit accidental with editorial accidental
+				// newtok[loc+1] = 'i';
+				// tok->setText(newtok);
+				// m_hasEditorial = 'i';
 			} else {
-				// append i after -:
-				newtok.insert(loc+1, "i");
-				tok->setText(newtok);
-				m_hasEditorial = 'i';
+				// // append i after -:
+				// newtok.insert(loc+1, "i");
+				// tok->setText(newtok);
+				// m_hasEditorial = 'i';
 			}
 		}
 		return;
@@ -2494,14 +2623,14 @@ void Tool_musicxml2hum::setEditorialAccidental(int accidental, GridSlice* slice,
 		if (loc < newtok.size()) {
 			if (newtok[loc+1] == 'X') {
 				// replace explicit accidental with editorial accidental
-				newtok[loc+1] = 'i';
-				tok->setText(newtok);
-				m_hasEditorial = 'i';
+				//newtok[loc+1] = 'i';
+				//tok->setText(newtok);
+				//m_hasEditorial = 'i';
 			} else {
 				// append i after -:
-				newtok.insert(loc+1, "i");
-				tok->setText(newtok);
-				m_hasEditorial = 'i';
+				//newtok.insert(loc+1, "i");
+				//tok->setText(newtok);
+				//m_hasEditorial = 'i';
 			}
 		}
 		return;
@@ -2512,24 +2641,24 @@ void Tool_musicxml2hum::setEditorialAccidental(int accidental, GridSlice* slice,
 		if (loc < newtok.size()) {
 			if (newtok[loc+1] == 'X') {
 				// replace explicit accidental with editorial accidental
-				newtok[loc+1] = 'i';
-				tok->setText(newtok);
-				m_hasEditorial = 'i';
+				//newtok[loc+1] = 'i';
+				//tok->setText(newtok);
+				//m_hasEditorial = 'i';
 			} else {
 				// append i after -:
-				newtok.insert(loc+1, "i");
-				tok->setText(newtok);
-				m_hasEditorial = 'i';
+				//newtok.insert(loc+1, "i");
+				//tok->setText(newtok);
+				//m_hasEditorial = 'i';
 			}
 		} else {
 			// no natural sign, so add it after any pitch classes.
-			HumRegex hre;
-			hre.search(newtok, R"(([a-gA-G]+))");
-			string diatonic = hre.getMatch(1);
-			string newacc = diatonic + "i";
-			hre.replaceDestructive(newtok, newacc, diatonic);
-			tok->setText(newtok);
-			m_hasEditorial = 'i';
+			//HumRegex hre;
+			//hre.search(newtok, R"(([a-gA-G]+))");
+			//string diatonic = hre.getMatch(1);
+			//string newacc = diatonic + "i";
+			//hre.replaceDestructive(newtok, newacc, diatonic);
+			//tok->setText(newtok);
+			//m_hasEditorial = 'i';
 		}
 		return;
 	}
@@ -3107,7 +3236,7 @@ string Tool_musicxml2hum::getFiguredBassString(xml_node fnode) {
 	if (pattr) {
 		string pval = pattr.value();
 		if (pval == "yes") {
-			editorial = "i";
+			editorial = "iZ";
 		}
 	}
 	// There is no bracket for FB in musicxml (3.0).

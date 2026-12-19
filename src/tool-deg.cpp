@@ -51,11 +51,14 @@ Tool_deg::Tool_deg(void) {
 	define("k|kern-tracks=s",                            "process only the specified kern spines");
 	define("kd|dk|key-default|default-key=s",            "default (initial) key if none specified in data");
 	define("kf|fk|key-force|force-key|forced-key=s",     "use the given key for analysing deg data (ignore modulations)");
+	define("spine-per-key=b",                            "a fixed **deg spine for every key of the piece, instead of one for each key sounding at once");
+	define("single-spine=b",                             "only one **deg spine for each **kern spine, reading the first key of *E-:/c:");
 	define("o|octave|octaves|degree=b",                  "encode octave information int **degree spines");
 	define("r|recip=b",                                  "prefix output data with **recip spine with -I option");
 	define("t|ties=b",                                   "include scale degrees for tied notes");
 	define("s|spine-tracks|spine|spines|track|tracks=s", "process only the specified spines");
 	define("0|O|z|zero|zeros=b",                         "show rests as scale degree 0");
+	define("sustain|sustains=b",                         "include scale degrees for sustained notes (implies -t)");
 }
 
 
@@ -99,6 +102,10 @@ bool Tool_deg::run(HumdrumFile& infile, ostream& out) {
 
 bool Tool_deg::run(HumdrumFile& infile) {
 	initialize();
+	if (!hasValidKeyOptions()) {
+		m_humdrum_text << infile;
+		return false;
+	}
 	processFile(infile);
 	return true;
 }
@@ -130,7 +137,11 @@ void Tool_deg::initialize(void) {
 	if (m_kernQ) {
 		m_recipQ = true;
 	}
-	m_degTiesQ = getBoolean("ties");
+	m_sustainQ = getBoolean("sustain");
+	// sustained notes are marked like tied notes
+	m_degTiesQ = getBoolean("ties") || m_sustainQ;
+	m_spinePerKeyQ = getBoolean("spine-per-key");
+	m_singleSpineQ = getBoolean("single-spine");
 	Tool_deg::ScaleDegree::setShowOctaves(getBoolean("octave"));
 
 	if (getBoolean("spine-tracks")) {
@@ -140,34 +151,39 @@ void Tool_deg::initialize(void) {
 	}
 
 	if (getBoolean("default-key")) {
-		m_defaultKey = getString("default-key");
-		if (!m_defaultKey.empty()) {
-			if (m_defaultKey[0] != '*') {
-				m_defaultKey = "*" + m_defaultKey;
-			}
-			if (m_defaultKey.find(":") == string::npos) {
-				m_defaultKey += ":";
-			}
-		}
+		m_defaultKey = normalizeKeyOption(getString("default-key"));
 	}
 
 	if (getBoolean("forced-key")) {
 		m_defaultKey.clear(); // override --default-key option
 
-		m_forcedKey = getString("forced-key");
-		if (!m_forcedKey.empty()) {
-			if (m_forcedKey[0] != '*') {
-				m_forcedKey = "*" + m_forcedKey;
-			}
-			if (m_forcedKey.find(":") == string::npos) {
-				m_forcedKey += ":";
-			}
-			Tool_deg::ScaleDegree::setForcedKey(m_forcedKey);
-		}
+		m_forcedKey = normalizeKeyOption(getString("forced-key"));
+		Tool_deg::ScaleDegree::setForcedKey(m_forcedKey);
 	}
 
 	Tool_deg::ScaleDegree::setShowTies(m_degTiesQ);
 	Tool_deg::ScaleDegree::setShowZeros(getBoolean("zeros"));
+}
+
+
+
+//////////////////////////////
+//
+// Tool_deg::hasValidKeyOptions -- Check --default-key and --forced-key and
+//    write a warning for an invalid key.
+//
+
+bool Tool_deg::hasValidKeyOptions(void) {
+	bool valid = true;
+	if (!m_defaultKey.empty() && !isValidKeyOption(m_defaultKey)) {
+		m_warning_text << "Invalid key for --default-key: " << getString("default-key") << endl;
+		valid = false;
+	}
+	if (!m_forcedKey.empty() && !isValidKeyOption(m_forcedKey)) {
+		m_warning_text << "Invalid key for --forced-key: " << getString("forced-key") << endl;
+		valid = false;
+	}
+	return valid;
 }
 
 
@@ -183,12 +199,24 @@ void Tool_deg::processFile(HumdrumFile& infile) {
 		return;
 	}
 
-	// Create storage space for scale degree analyses:
-	int kernCount = (int)m_selectedKernSpines.size();
-	m_degSpines.resize(kernCount);
-	for (int i=0; i<kernCount; i++) {
-		prepareDegSpine(m_degSpines.at(i), m_selectedKernSpines.at(i), infile);
+	// Create storage space for scale degree analyses, one or more **deg
+	// spines for each **kern spine:
+	m_degSpines.clear();
+	vector<int> insertTracks;
+	for (int i=0; i<(int)m_selectedKernSpines.size(); i++) {
+		HTp kernstart = m_selectedKernSpines.at(i);
+		map<int, vector<string>> spineKeys = getSpineKeys(kernstart);
+		size_t degSpineCount = 1;
+		for (const auto& lineKeys : spineKeys) {
+			degSpineCount = max(degSpineCount, lineKeys.second.size());
+		}
+		for (int j=0; j<(int)degSpineCount; j++) {
+			m_degSpines.resize(m_degSpines.size() + 1);
+			prepareDegSpine(m_degSpines.back(), kernstart, infile, spineKeys, j);
+			insertTracks.push_back(m_degInsertTrack.at(i));
+		}
 	}
+	m_degInsertTrack = insertTracks;
 
 	// Analyze the scale degrees in the score (for selected spines)
 	if (m_degOnlyQ) {
@@ -389,7 +417,7 @@ string Tool_deg::createOutputHumdrumLine(HumdrumFile& infile, int lineIndex) {
 		lasttrack = track;
 		track = token->getTrack();
 
-		if ((curDegIndex < (int)m_degSpines.size()) && (track == m_degInsertTrack.at(curDegIndex))) {
+		while ((curDegIndex < (int)m_degSpines.size()) && (track == m_degInsertTrack.at(curDegIndex))) {
 			// insert the next **deg spine into spineData
 			spineData.resize(spineData.size() + 1);
 			for (int j=0; j<(int)m_degSpines.at(curDegIndex).at(lineIndex).size(); j++) {
@@ -417,11 +445,11 @@ string Tool_deg::createOutputHumdrumLine(HumdrumFile& infile, int lineIndex) {
 		spineData.back().push_back(*token);
 	}
 
-	// Add the last **deg spine if necessary:
-	if (!m_degInsertTrack.empty() && m_degInsertTrack.back() == -1) {
+	// Add the **deg spines of the last **kern spine if necessary:
+	while ((curDegIndex < (int)m_degSpines.size()) && (m_degInsertTrack.at(curDegIndex) == -1)) {
 		spineData.resize(spineData.size() + 1);
-		for (int i=0; i<(int)m_degSpines.back().at(lineIndex).size(); i++) {
-			string value = m_degSpines.back().at(lineIndex).at(i).getDegToken();
+		for (int i=0; i<(int)m_degSpines.at(curDegIndex).at(lineIndex).size(); i++) {
+			string value = m_degSpines.at(curDegIndex).at(lineIndex).at(i).getDegToken();
 			checkKeyDesignationStatus(value, keyDesignationStatus);
 			checkAboveStatus(value, aboveStatus);
 			checkArrowStatus(value, arrowStatus);
@@ -732,7 +760,7 @@ bool Tool_deg::isKeyDesignationLine(HumdrumFile& infile, int lineIndex) {
 	}
 	for (int i=0; i<infile[lineIndex].getFieldCount(); i++) {
 		HTp token = infile.token(lineIndex, i);
-		if (token->isKeyDesignation()) {
+		if (isKeyChange(token)) {
 			return true;
 		}
 	}
@@ -1008,7 +1036,7 @@ string Tool_deg::printDegInterpretation(const string& interp, HumdrumFile& infil
 		HTp token = infile.token(lineIndex, i);
 		int track = token->getTrack();
 
-		if ((curDegIndex < (int)m_degSpines.size()) && (track == m_degInsertTrack.at(curDegIndex))) {
+		while ((curDegIndex < (int)m_degSpines.size()) && (track == m_degInsertTrack.at(curDegIndex))) {
 			// insert the next **deg spine into spineData
 			for (int j=0; j<(int)m_degSpines.at(curDegIndex).at(lineIndex).size(); j++) {
 				output += interp;
@@ -1020,9 +1048,9 @@ string Tool_deg::printDegInterpretation(const string& interp, HumdrumFile& infil
 		output += "\t";
 	}
 
-	// Add the last **deg spine if necessary:
-	if (!m_degInsertTrack.empty() && m_degInsertTrack.back() == -1) {
-		for (int i=0; i<(int)m_degSpines.back().at(lineIndex).size(); i++) {
+	// Add the **deg spines of the last **kern spine if necessary:
+	while ((curDegIndex < (int)m_degSpines.size()) && (m_degInsertTrack.at(curDegIndex) == -1)) {
+		for (int i=0; i<(int)m_degSpines.at(curDegIndex).at(lineIndex).size(); i++) {
 			output += interp;
 			output += "\t";
 		}
@@ -1113,7 +1141,7 @@ string Tool_deg::prepareMergerLine(vector<vector<string>>& merge) {
 			if (delayed.back()) {
 				// last spine was already displayed so undelay the next spine:
 				line1.at(i) = merge.at(i);
-				line1.at(i) = after.at(i);
+				line2.at(i) = after.at(i);
 			} else {
 				// last spine was not delayed, so delay this spine:
 				line1.at(i) = before.at(i);
@@ -1300,6 +1328,9 @@ void Tool_deg::printDegScore(HumdrumFile& infile) {
 
 		}
 
+		stringstream rhythmSpineToken;
+		vector<vector<string>> spineData;
+		bool hasAdjacentMergers = false;
 		for (int j=0; j<spineCount; j++) {
 
 			// recip spine generation:
@@ -1307,15 +1338,15 @@ void Tool_deg::printDegScore(HumdrumFile& infile) {
 				HTp token = infile.token(i, 0);
 				if (infile[i].isExclusiveInterpretation()) {
 					if (m_kernQ) {
-						m_humdrum_text << "**kern";
+						rhythmSpineToken << "**kern";
 					} else {
-						m_humdrum_text << "**recip";
+						rhythmSpineToken << "**recip";
 					}
 				} else if (infile[i].isManipulator()) {
 					if (*token == "*-") {
-						m_humdrum_text << "*-";
+						rhythmSpineToken << "*-";
 					} else {
-						m_humdrum_text << "*";
+						rhythmSpineToken << "*";
 					}
 				} else if (infile[i].isInterpretation()) {
 					HumNum timestamp = infile[i].getDurationFromStart();
@@ -1363,46 +1394,56 @@ void Tool_deg::printDegScore(HumdrumFile& infile) {
 					}
 
 					if (!timesig.empty()) {
-						m_humdrum_text << timesig;
+						rhythmSpineToken << timesig;
 						printTimeSignature = timestamp;
 					} else if (!metersig.empty()) {
-						m_humdrum_text << metersig;
+						rhythmSpineToken << metersig;
 						printMetricSignature = timestamp;
 					} else if (!clef.empty()) {
-						m_humdrum_text << clef;
+						rhythmSpineToken << clef;
 						printClef = true;
 					} else {
-						m_humdrum_text << "*";
+						rhythmSpineToken << "*";
 					}
 				} else if (infile[i].isBarline()) {
-					m_humdrum_text << token;
+					rhythmSpineToken << token;
 				} else if (infile[i].isLocalComment()) {
-					m_humdrum_text << "!";
+					rhythmSpineToken << "!";
 				} else if (infile[i].isData()) {
-					m_humdrum_text << Convert::durationToRecip(infile[i].getDuration());
+					rhythmSpineToken << Convert::durationToRecip(infile[i].getDuration());
 					if (m_kernQ) {
-						m_humdrum_text << m_kernSuffix;
+						rhythmSpineToken << m_kernSuffix;
 					}
 				}
 			}
 			// end of recip spine generation
 
-			// Print deg spines
-			int subspineCount = (int)m_degSpines.at(j).at(i).size();
-			for (int k=0; k<subspineCount; k++) {
-				if ((j == 0) && (k == 0)) {
-					if (m_recipQ) {
-						m_humdrum_text << "\t";
-					}
-				} else if ((j == 0) && (k > 0)) {
-					m_humdrum_text << "\t";
-				} else if (j > 0) {
-					m_humdrum_text << "\t";
-				}
-				m_humdrum_text << m_degSpines[j][i][k];
+			if (m_recipQ && (j == 0)) {
+				spineData.push_back(vector<string>(1, rhythmSpineToken.str()));
+			}
+			bool previousMerges = !spineData.empty() && (spineData.back().back() == "*v");
+			spineData.resize(spineData.size() + 1);
+			for (int k=0; k<(int)m_degSpines.at(j).at(i).size(); k++) {
+				spineData.back().push_back(m_degSpines[j][i][k].getDegToken());
+			}
+			if (previousMerges && (spineData.back().front() == "*v")) {
+				hasAdjacentMergers = true;
 			}
 		}
-		m_humdrum_text << endl;
+
+		if (hasAdjacentMergers) {
+			m_humdrum_text << prepareMergerLine(spineData) << endl;
+			continue;
+		}
+		string output;
+		for (int j=0; j<(int)spineData.size(); j++) {
+			for (int k=0; k<(int)spineData[j].size(); k++) {
+				output += spineData[j][k];
+				output += "\t";
+			}
+		}
+		output.pop_back();
+		m_humdrum_text << output << endl;
 	}
 }
 
@@ -1467,14 +1508,18 @@ string Tool_deg::createDegInterpretation(const string& degtok,  int refLine, boo
 //
 
 void Tool_deg::prepareDegSpine(vector<vector<ScaleDegree>>& degspine, HTp kernstart,
-		HumdrumFile& infile) {
+		HumdrumFile& infile, const map<int, vector<string>>& spineKeys, int spineIndex) {
 	string mode = "unknown";
 	int b40tonic = -1;
 
-	if (!m_defaultKey.empty()) {
-		getModeAndTonic(mode, b40tonic, m_defaultKey);
-	} else if (!m_forcedKey.empty()) {
-		getModeAndTonic(mode, b40tonic, m_forcedKey);
+	// hasKey: false where this spine has no key, which then shows no
+	// scale degrees.
+	string key = getSpineKey(spineKeys.at(kernstart->getLineIndex()), spineIndex);
+	bool hasKey = !key.empty();
+	string keyDesignation;
+
+	if (hasKey) {
+		getModeAndTonic(mode, b40tonic, key);
 	}
 
 	int lineCount = infile.getLineCount();
@@ -1489,13 +1534,23 @@ void Tool_deg::prepareDegSpine(vector<vector<ScaleDegree>>& degspine, HTp kernst
 		int line = current->getLineIndex();
 		if (!current->getOwner()->hasSpines()) {
 			degspine.at(line).resize(1);
-			degspine.at(line).back().setLinkedKernToken(current, mode, b40tonic, isUnpitched);
+			degspine.at(line).back().setLinkedKernToken(current, mode, b40tonic, isUnpitched, m_sustainQ);
 			current = current->getNextToken();
 			continue;
 		}
-		if (current->isKeyDesignation()) {
-			getModeAndTonic(mode, b40tonic, *current);
-
+		bool isKeyDesignation = isKeyChange(current);
+		if (isKeyDesignation) {
+			key = getSpineKey(spineKeys.at(line), spineIndex);
+			bool hadKey = hasKey;
+			hasKey = !key.empty();
+			if (hasKey) {
+				getModeAndTonic(mode, b40tonic, key);
+				keyDesignation = key;
+			} else {
+				mode = "unknown";
+				b40tonic = -1;
+				keyDesignation = hadKey ? "*?:" : "*";
+			}
 		}
 		if (current->isClef()) {
 			if (*current == "*clefX") {
@@ -1512,7 +1567,10 @@ void Tool_deg::prepareDegSpine(vector<vector<ScaleDegree>>& degspine, HTp kernst
 				break;
 			}
 			degspine.at(line).resize((int)degspine.at(line).size() + 1);
-			degspine.at(line).back().setLinkedKernToken(curr, mode, b40tonic, isUnpitched);
+			degspine.at(line).back().setLinkedKernToken(curr, mode, b40tonic, isUnpitched || !hasKey, m_sustainQ);
+			if (isKeyDesignation) {
+				degspine.at(line).back().setKeyDesignation(keyDesignation);
+			}
 			curr = curr->getNextFieldToken();
 		}
 		current = current->getNextToken();
@@ -1536,6 +1594,194 @@ void Tool_deg::prepareDegSpine(vector<vector<ScaleDegree>>& degspine, HTp kernst
 
 //////////////////////////////
 //
+// Tool_deg::getSpineKeys -- The key of each **deg spine of a **kern spine,
+//    at its start and at each key designation, by line index. An empty
+//    string where a **deg spine has no key.
+//
+
+map<int, vector<string>> Tool_deg::getSpineKeys(HTp kernstart) {
+	vector<string> distinctKeys;
+	if (m_spinePerKeyQ) {
+		distinctKeys = getDistinctKeys(kernstart);
+	}
+	map<int, vector<string>> spineKeys;
+	vector<string> current;
+	for (HTp token = kernstart; token; token = token->getNextToken()) {
+		vector<string> keys;
+		if (token == kernstart) {
+			// Before the first key designation: the default key, or none yet.
+			keys.push_back(m_defaultKey.empty() ? "*?:" : m_defaultKey);
+		} else if (isKeyChange(token)) {
+			keys = getKeyDesignations(*token);
+		} else {
+			continue;
+		}
+		if (!m_forcedKey.empty() || m_singleSpineQ) {
+			// The first key written, E- in *E-:/c:.
+			current = {keys.front()};
+		} else if (!distinctKeys.empty()) {
+			current.clear();
+			for (const string& key : distinctKeys) {
+				bool hasKey = find(keys.begin(), keys.end(), key) != keys.end();
+				current.push_back(hasKey ? key : "");
+			}
+		} else {
+			current = assignKeysToSpines(current, keys);
+		}
+		spineKeys[token->getLineIndex()] = current;
+	}
+	return spineKeys;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_deg::getDistinctKeys -- The keys of a **kern spine for
+//    --spine-per-key, starting with the default key.
+//
+
+vector<string> Tool_deg::getDistinctKeys(HTp kernstart) {
+	vector<string> distinctKeys;
+	if (!m_defaultKey.empty()) {
+		distinctKeys.push_back(m_defaultKey);
+	}
+	for (HTp token = kernstart; token; token = token->getNextToken()) {
+		if (!isKeyChange(token)) {
+			continue;
+		}
+		for (const string& key : getKeyDesignations(*token)) {
+			if (key == "*?:") {
+				continue;
+			}
+			if (find(distinctKeys.begin(), distinctKeys.end(), key) == distinctKeys.end()) {
+				distinctKeys.push_back(key);
+			}
+		}
+	}
+	return distinctKeys;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_deg::getSpineKey -- The key of a **deg spine, empty if it has none.
+//
+
+string Tool_deg::getSpineKey(const vector<string>& keys, int spineIndex) {
+	return spineIndex < (int)keys.size() ? keys.at(spineIndex) : "";
+}
+
+
+
+//////////////////////////////
+//
+// Tool_deg::getKeyDesignations -- Split a key designation with several
+//    keys: *E-:/c: into *E-: and *c:. ?: takes no spine there, so *C:/?:/G:
+//    reads as *C:/G:.
+//
+
+vector<string> Tool_deg::getKeyDesignations(const string& token) {
+	vector<string> keys;
+	size_t start = 1;
+	while (start <= token.size()) {
+		size_t end = token.find('/', start);
+		if (end == string::npos) {
+			end = token.size();
+		}
+		string key = "*" + token.substr(start, end - start);
+		if (key != "*?:") {
+			keys.push_back(key);
+		}
+		start = end + 1;
+	}
+	if (keys.empty()) {
+		keys.push_back("*?:");
+	}
+	return keys;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_deg::isKeyChange -- True for a key designation or *?:, also with
+//    several keys starting with ?: like *?:/G:.
+//
+
+bool Tool_deg::isKeyChange(HTp token) {
+	return token->isKeyDesignation() || token->isUndefinedKey() || (token->compare(0, 4, "*?:/") == 0);
+}
+
+
+
+//////////////////////////////
+//
+// Tool_deg::assignKeysToSpines -- The key of each **deg spine after a key
+//    designation: a key that goes on stays in its spine, the other keys
+//    take the first spines left free, from left to right as the key
+//    designation writes them. Example: *c: followed by *E-:/c: reads c in
+//    the first spine and E- in the second.
+//
+
+vector<string> Tool_deg::assignKeysToSpines(const vector<string>& previousKeys, const vector<string>& keys) {
+	vector<string> output(previousKeys.size());
+	vector<string> newKeys;
+	for (const string& key : keys) {
+		auto previous = find(previousKeys.begin(), previousKeys.end(), key);
+		int index = (int)(previous - previousKeys.begin());
+		if ((previous != previousKeys.end()) && output.at(index).empty()) {
+			output.at(index) = key;
+		} else {
+			newKeys.push_back(key);
+		}
+	}
+	for (const string& key : newKeys) {
+		auto freeSpine = find(output.begin(), output.end(), "");
+		if (freeSpine == output.end()) {
+			output.push_back(key);
+		} else {
+			*freeSpine = key;
+		}
+	}
+	return output;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_deg::normalizeKeyOption -- Convert option value such as "G" into "*G:".
+//
+
+string Tool_deg::normalizeKeyOption(const string& key) {
+	string output = key;
+	if (output.empty() || (output[0] != '*')) {
+		output = "*" + output;
+	}
+	if (output.find(":") == string::npos) {
+		output += ":";
+	}
+	return output;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_deg::isValidKeyOption -- True for a normalized key such as *G: or *d:dor.
+//
+
+bool Tool_deg::isValidKeyOption(const string& key) {
+	HumRegex hre;
+	return hre.search(key, "^\\*[A-Ga-g](#*|-*):(dor|phr|lyd|mix|aeo|loc|ion)?$");
+}
+
+
+
+//////////////////////////////
+//
 // Tool_deg::getModeAndTonic -- Convert key designation interpretation into a mode
 //     string and a base-40 tonic pitch (162 = middle C)
 //
@@ -1544,6 +1790,11 @@ void Tool_deg::getModeAndTonic(string& mode, int& b40tonic, const string& token)
 	string newtoken = token;
 	if (!m_forcedKey.empty()) {
 		newtoken = m_forcedKey;
+	}
+	if (newtoken == "*?:") {
+		mode = "unknown";
+		b40tonic = -1;
+		return;
 	}
 	HumRegex hre;
 	if (hre.search(newtoken, "^\\*?([A-Ga-g][-#]*):?(.*)$")) {
@@ -1606,10 +1857,19 @@ Tool_deg::ScaleDegree::~ScaleDegree () {
 //    part (*clefX  for percussion clef).
 //       default value: unpitched = false
 //    Unpitched scale degrees will be output as null data tokens.
+//    If resolveNull is true, null tokens get the scale degree of the sounding note.
+//       default value: resolveNull = false
 //
 
-void Tool_deg::ScaleDegree::setLinkedKernToken(HTp token, const string& mode, int b40tonic, bool unpitched) {
+void Tool_deg::ScaleDegree::setLinkedKernToken(HTp token, const string& mode, int b40tonic, bool unpitched, bool resolveNull) {
 	m_linkedKernToken = token;
+	m_resolvedKernToken = token;
+	if (resolveNull && token && token->isNullData()) {
+		HTp resolved = token->resolveNull();
+		if (resolved && resolved->isNonNullData()) {
+			m_resolvedKernToken = resolved;
+		}
+	}
 	m_unpitched = unpitched;
 	if (!unpitched) {
 		if (mode == "major") {
@@ -1655,15 +1915,15 @@ void Tool_deg::ScaleDegree::analyzeTokenScaleDegrees(void) {
 	m_alters.clear();
 	m_octaves.clear();
 
-	if (!m_linkedKernToken) {
+	if (!m_resolvedKernToken) {
 		return;
 	}
-	if (!m_linkedKernToken->isNonNullData()) {
+	if (!m_resolvedKernToken->isNonNullData()) {
 		return;
 	}
 
 	// Only processing non-null data from here.
-	m_subtokens = m_linkedKernToken->getSubtokens();
+	m_subtokens = m_resolvedKernToken->getSubtokens();
 	int subtokCount = (int)m_subtokens.size();
 
 	m_degrees.resize(subtokCount);
@@ -1820,6 +2080,30 @@ HTp Tool_deg::ScaleDegree::getLinkedKernToken(void) const {
 
 //////////////////////////////
 //
+// Tool_deg::ScaleDegree:getResolvedKernToken -- Return the **kern
+//    token used for the scale degree analysis.
+//
+
+HTp Tool_deg::ScaleDegree::getResolvedKernToken(void) const {
+	return m_resolvedKernToken;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_deg::ScaleDegree:isSustained -- Returns true if the linked
+//    null token was resolved to a sounding note.
+//
+
+bool Tool_deg::ScaleDegree::isSustained(void) const {
+	return m_resolvedKernToken && (m_resolvedKernToken != m_linkedKernToken);
+}
+
+
+
+//////////////////////////////
+//
 // Tool_deg::ScaleDegree:getDegToken -- Convert the ScaleDegre
 //     to a **deg token string (or **degree token if including an octave).
 //
@@ -1844,23 +2128,28 @@ string Tool_deg::ScaleDegree::getDegToken(void) const {
 		return getManipulator();
 	} else if (isInterpretation()) {
 		if (isKeyDesignation()) {
-			if (m_forcedKey.empty()) {
-				return *token;
-			} else{
+			if (!m_forcedKey.empty()) {
 				return "*";
+			} else if (!m_keyDesignation.empty()) {
+				return m_keyDesignation;
+			} else {
+				return *token;
 			}
 		} else {
 			return "*";
 		}
 	} else if (isLocalComment()) {
 		return "!";
-	} else if (isNullDataToken()) {
+	} else if (isNullDataToken() && !isSustained()) {
 		return ".";
 	} else if (isBarline()) {
 		return getBarline();
 	}
 
 	if (m_unpitched) {
+		return ".";
+	}
+	if ((m_mode == m_unknown_mode) && !token->isRest()) {
 		return ".";
 	}
 
@@ -1881,7 +2170,7 @@ string Tool_deg::ScaleDegree::generateDegDataToken(void) const {
 		return "ERROR2 (not a data token)";
 	}
 
-	if (isNullDataToken()) {
+	if (isNullDataToken() && !isSustained()) {
 		return ".";
 	}
 
@@ -1893,7 +2182,7 @@ string Tool_deg::ScaleDegree::generateDegDataToken(void) const {
 		return "ERROR3";
 	}
 
-	vector<string> subtokens(subtokenCount);;
+	vector<string> subtokens(subtokenCount);
 	for (int i=0; i<subtokenCount; i++) {
 		subtokens.at(i) = generateDegDataSubtoken(i);
 	}
@@ -1946,7 +2235,7 @@ string Tool_deg::ScaleDegree::generateDegDataToken(void) const {
 //
 
 string Tool_deg::ScaleDegree::generateDegDataSubtoken(int index) const {
-	if (!isNonNullDataToken()) {
+	if (!isNonNullDataToken() && !isSustained()) {
 		return "ERROR5";
 	}
 	if (index < 0) {
@@ -1958,8 +2247,9 @@ string Tool_deg::ScaleDegree::generateDegDataSubtoken(int index) const {
 
 	string output;
 
-	// Is the note a secondary tied note? If so, then prefix the scale degree by and underscore.
-	bool tiedQ = (m_subtokens.at(index).find('_') != string::npos) || (m_subtokens.at(index).find(']') != string::npos);
+	// Prefix secondary tied notes and sustained notes (not rests) with an underscore.
+	bool sustainedNoteQ = isSustained() && (m_degrees.at(index) != 0);
+	bool tiedQ = sustainedNoteQ || (m_subtokens.at(index).find('_') != string::npos) || (m_subtokens.at(index).find(']') != string::npos);
 	if (tiedQ) {
 		output += "_";
 	}
@@ -2267,7 +2557,7 @@ string Tool_deg::ScaleDegree::getManipulator(void) const {
 
 bool Tool_deg::ScaleDegree::isKeyDesignation(void) const {
 	HTp token = getLinkedKernToken();
-	if (token && token->isInterpretation() && token->isKeyDesignation()) {
+	if (token && token->isInterpretation() && isKeyChange(token)) {
 		return true;
 	} else {
 		return false;

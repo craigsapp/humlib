@@ -1,12 +1,14 @@
-cmake_minimum_required(VERSION 2.8)
+cmake_minimum_required(VERSION 3.15)
 
 project(humlib C CXX)
-set(CMAKE_CXX_STANDARD 11)
+#set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
+#set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(CheckIncludeFiles)
 
-include_directories(include)
+include_directories(include include/pugixml)
 
 
 ##############################
@@ -15,7 +17,7 @@ include_directories(include)
 ##
 
 if(APPLE)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "10.9" CACHE STRING "Minimum OS X deployment version")
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum OS X deployment version")
 endif()
 
 if(MSVC)
@@ -66,6 +68,7 @@ set(SRCS
 	src/HumdrumFileBase-net.cpp
 	src/HumdrumFileBase.cpp
 	src/HumdrumFileContent-accidental.cpp
+	src/HumdrumFileContent-closing.cpp
 	src/HumdrumFileContent-metlev.cpp
 	src/HumdrumFileContent-slur.cpp
 	src/HumdrumFileContent-tie.cpp
@@ -87,9 +90,10 @@ set(SRCS
 	src/tool-binroll.cpp
 	src/tool-chord.cpp
 	src/tool-cint.cpp
+	src/tool-closing.cpp
 	src/tool-deg.cpp
 	src/tool-dissonant.cpp
-	src/tool-esac2hum.cpp
+	src/tool-esac2humx.cpp
 	src/tool-extract.cpp
 	src/tool-fb.cpp
 	src/tool-filter.cpp
@@ -97,6 +101,7 @@ set(SRCS
 	src/tool-imitation.cpp
 	src/tool-mei2hum.cpp
 	src/tool-metlev.cpp
+	src/tool-mint.cpp
 	src/tool-msearch.cpp
 	src/tool-musicxml2hum.cpp
 	src/tool-myank.cpp
@@ -149,6 +154,7 @@ set(HDRS
 	include/tool-binroll.h
 	include/tool-chord.h
 	include/tool-cint.h
+	include/tool-closing.h
 	include/tool-deg.h
 	include/tool-dissonant.h
 	include/tool-esac2hum.h
@@ -158,6 +164,7 @@ set(HDRS
 	include/tool-imitation.h
 	include/tool-mei2hum.h
 	include/tool-metlev.h
+	include/tool-mint.h
 	include/tool-msearch.h
 	include/tool-musicxml2hum.h
 	include/tool-myank.h
@@ -172,6 +179,16 @@ set(HDRS
 )
 
 add_library(humlib STATIC ${SRCS} ${HDRS})
+
+# Create a WebAssembly-compatible executable
+if(EMSCRIPTEN)
+    add_executable(humlib-wasm main.cpp ${SRCS})
+
+    # Link the static library and set properties for Emscripten
+    target_link_libraries(humlib-wasm humlib)
+    set_target_properties(humlib-wasm PROPERTIES LINK_FLAGS "-s MODULARIZE=1 -s EXPORT_NAME=humlib -s EXPORTED_RUNTIME_METHODS=ccall,cwrap -s ENVIRONMENT=web")
+endif()
+
 
 ##############################
 ##

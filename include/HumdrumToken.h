@@ -44,7 +44,9 @@ class HumdrumToken : public std::string, public HumHash {
 		        ~HumdrumToken              ();
 
 		bool     isNull                    (void) const;
+		bool     isNullToken               (void) const { return isNull(); }
 		bool     isManipulator             (void) const;
+		bool     isSpineManipulator        (void) const { return isManipulator(); }
 
 		bool     isExclusiveInterpretation (void) const;
 		bool     isSplitInterpretation     (void) const;
@@ -109,6 +111,7 @@ class HumdrumToken : public std::string, public HumHash {
 		bool     isModernKeySignature      (void);
 		bool     isOriginalKeySignature    (void);
 		bool     isKeyDesignation          (void);
+		bool     isUndefinedKey            (void);
 		bool     isTimeSignature           (void);
 		bool     isMetricSymbol            (void);
 		bool     isMeterSymbol             (void) { return isMetricSymbol(); }
@@ -215,6 +218,8 @@ class HumdrumToken : public std::string, public HumHash {
 		HumNum   getBarlineDuration        (void);
 		HumNum   getBarlineDuration        (HumNum scale);
 
+		void     setDuration               (const HumNum& dur);
+
 		// metric-related functions:
 		HumNum   getBeat                   (HumNum scale = 1);
 
@@ -223,6 +228,7 @@ class HumdrumToken : public std::string, public HumHash {
 		bool     equalChar                 (int index, char ch) const;
 
 		HTp      resolveNull               (void);
+		HTp      resolveNullToken          (void) { return resolveNull(); }
 		void     setNullResolution         (HTp resolution);
 		int      getLineIndex              (void) const;
 		int      getLineNumber             (void) const;
@@ -365,7 +371,6 @@ class HumdrumToken : public std::string, public HumHash {
 		void     setOwner                  (HLp aLine);
 		int      getState                  (void) const;
 		void     incrementState            (void);
-		void     setDuration               (const HumNum& dur);
 		void     setStrandIndex            (int index);
 
 		bool     analyzeDuration           (void);

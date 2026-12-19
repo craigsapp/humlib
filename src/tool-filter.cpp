@@ -20,15 +20,18 @@
 #include "tool-addtempo.h"
 #include "tool-autoaccid.h"
 #include "tool-autobeam.h"
+#include "tool-autocadence.h"
 #include "tool-autostem.h"
+#include "tool-barnum.h"
 #include "tool-beat.h"
-#include "tool-bstyle.h"
 #include "tool-binroll.h"
+#include "tool-bstyle.h"
 #include "tool-chantize.h"
 #include "tool-chint.h"
 #include "tool-chooser.h"
 #include "tool-chord.h"
 #include "tool-cint.h"
+#include "tool-closing.h"
 #include "tool-cmr.h"
 #include "tool-colorgroups.h"
 #include "tool-colortriads.h"
@@ -37,6 +40,7 @@
 #include "tool-dissonant.h"
 #include "tool-double.h"
 #include "tool-extract.h"
+#include "tool-extremis.h"
 #include "tool-fb.h"
 #include "tool-flipper.h"
 #include "tool-gasparize.h"
@@ -60,6 +64,8 @@
 #include "tool-mens2kern.h"
 #include "tool-meter.h"
 #include "tool-metlev.h"
+#include "tool-metpos.h"
+#include "tool-mint.h"
 #include "tool-modori.h"
 #include "tool-msearch.h"
 #include "tool-myank.h"
@@ -68,9 +74,11 @@
 #include "tool-pbar.h"
 #include "tool-phrase.h"
 #include "tool-pline.h"
+#include "tool-pliner.h"
 #include "tool-prange.h"
 #include "tool-recip.h"
 #include "tool-restfill.h"
+#include "tool-rmask.h"
 #include "tool-rid.h"
 #include "tool-rphrase.h"
 #include "tool-sab2gs.h"
@@ -87,13 +95,16 @@
 #include "tool-tabber.h"
 #include "tool-tandeminfo.h"
 #include "tool-tassoize.h"
+#include "tool-text.h"
 #include "tool-textdur.h"
+#include "tool-textract.h"
 #include "tool-thru.h"
 #include "tool-tie.h"
 #include "tool-timebase.h"
 #include "tool-transpose.h"
 #include "tool-tremolo.h"
 #include "tool-trillspell.h"
+#include "tool-triad.h"
 #include "tool-tspos.h"
 #include "tool-vcross.h"
 #include "tool-1520ify.h"
@@ -259,8 +270,12 @@ bool Tool_filter::run(HumdrumFileSet& infiles) {
 			RUNTOOL(autoaccid, infile, commands[i].second, status);
 		} else if (commands[i].first == "autobeam") {
 			RUNTOOL(autobeam, infile, commands[i].second, status);
+		} else if (commands[i].first == "autocadence") {
+			RUNTOOL(autocadence, infile, commands[i].second, status);
 		} else if (commands[i].first == "autostem") {
 			RUNTOOL(autostem, infile, commands[i].second, status);
+		} else if (commands[i].first == "barnum") {
+			RUNTOOL(barnum, infile, commands[i].second, status);
 		} else if (commands[i].first == "bstyle") {
 			RUNTOOL(bstyle, infile, commands[i].second, status);
 		} else if (commands[i].first == "binroll") {
@@ -273,6 +288,8 @@ bool Tool_filter::run(HumdrumFileSet& infiles) {
 			RUNTOOL(chord, infile, commands[i].second, status);
 		} else if (commands[i].first == "cint") {
 			RUNTOOL(cint, infile, commands[i].second, status);
+		} else if (commands[i].first == "closing") {
+			RUNTOOL(closing, infile, commands[i].second, status);
 		} else if (commands[i].first == "cmr") {
 			RUNTOOL(cmr, infile, commands[i].second, status);
 		} else if (commands[i].first == "composite") {
@@ -281,6 +298,8 @@ bool Tool_filter::run(HumdrumFileSet& infiles) {
 			RUNTOOL(dissonant, infile, commands[i].second, status);
 		} else if (commands[i].first == "double") {
 			RUNTOOL(double, infile, commands[i].second, status);
+		} else if (commands[i].first == "extremis") {
+			RUNTOOL(extremis, infile, commands[i].second, status);
 		} else if (commands[i].first == "fb") {
 			RUNTOOL(fb, infile, commands[i].second, status);
 		} else if (commands[i].first == "flipper") {
@@ -323,6 +342,12 @@ bool Tool_filter::run(HumdrumFileSet& infiles) {
 			RUNTOOL(meter, infile, commands[i].second, status);
 		} else if (commands[i].first == "metlev") {
 			RUNTOOL(metlev, infile, commands[i].second, status);
+		} else if (commands[i].first == "metpos") {
+			RUNTOOL(metpos, infile, commands[i].second, status);
+		} else if (commands[i].first == "mint") { // humlib version of Humdrum Toolkit mint tool
+			RUNTOOL(mint, infile, commands[i].second, status);
+		} else if (commands[i].first == "mintx") { // humlib cli name
+			RUNTOOL(mint, infile, commands[i].second, status);
 		} else if (commands[i].first == "modori") {
 			RUNTOOL(modori, infile, commands[i].second, status);
 		} else if (commands[i].first == "msearch") {
@@ -337,10 +362,14 @@ bool Tool_filter::run(HumdrumFileSet& infiles) {
 			RUNTOOL(phrase, infile, commands[i].second, status);
 		} else if (commands[i].first == "pline") {
 			RUNTOOL(pline, infile, commands[i].second, status);
+		} else if (commands[i].first == "pliner") {
+			RUNTOOL(pliner, infile, commands[i].second, status);
 		} else if (commands[i].first == "prange") {
 			RUNTOOL(prange, infile, commands[i].second, status);
 		} else if (commands[i].first == "recip") {
 			RUNTOOL(recip, infile, commands[i].second, status);
+		} else if (commands[i].first == "rmask") {
+			RUNTOOL(rmask, infile, commands[i].second, status);
 		} else if (commands[i].first == "restfill") {
 			RUNTOOL(restfill, infile, commands[i].second, status);
 		} else if (commands[i].first == "rphrase") {
@@ -377,10 +406,16 @@ bool Tool_filter::run(HumdrumFileSet& infiles) {
 			RUNTOOL(tassoize, infile, commands[i].second, status);
 		} else if (commands[i].first == "tasso") {
 			RUNTOOL(tassoize, infile, commands[i].second, status);
+		} else if (commands[i].first == "text") {
+			RUNTOOL(text, infile, commands[i].second, status);
 		} else if (commands[i].first == "textdur") {
 			RUNTOOL(textdur, infile, commands[i].second, status);
+		} else if (commands[i].first == "textract") {
+			RUNTOOL(textract, infile, commands[i].second, status);
 		} else if (commands[i].first == "tie") {
 			RUNTOOL(tie, infile, commands[i].second, status);
+		} else if (commands[i].first == "triad") {
+			RUNTOOL(triad, infile, commands[i].second, status);
 		} else if (commands[i].first == "tspos") {
 			RUNTOOL(tspos, infile, commands[i].second, status);
 		} else if (commands[i].first == "transpose") {
