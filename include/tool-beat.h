@@ -36,6 +36,8 @@ class Tool_beat : public HumTool {
 		void               initialize  (void);
 		void               processFile (HumdrumFile& infile);
 		vector<string>     getTrackData(HumdrumFile& infile, int track);
+		HTp                getTrackToken(HLp line, int track);
+		int                getDisplayPriority(HTp token);
 
 	private:
 		bool        m_floatQ;               // used with -f option

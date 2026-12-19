@@ -178,17 +178,7 @@ vector<string> Tool_beat::getTrackData(HumdrumFile& infile, int track) {
 		HumNum num;
 		HLp line = infile.getLine(i);
 		if (!line->hasSpines()) continue;		
-		HTp token = nullptr;
-
-		// Get token for current track
-		for (int j = 0; j < infile[i].getFieldCount(); j++) {
-			if (track == infile.token(i, j)->getTrack()) {
-				// TODO handle spine splits
-				token = infile.token(i, j);
-				break;
-			}
-		}
-
+		HTp token = getTrackToken(line, track);
 		if (token == nullptr) continue;
 
 		// If -d isset use token or line duration (depending on --full) as num
@@ -199,11 +189,7 @@ vector<string> Tool_beat::getTrackData(HumdrumFile& infile, int track) {
 			num = token->getDurationFromStart();
 		}
 
-		// Hide output if not useful or not configured in options
 		if (num == -1) continue;
-		if (token->isRest() && !m_restQ && !m_fullQ) continue;
-		if (token->isNull() && !m_fullQ) continue;
-		if (token->isSustainedNote() && !m_tiedQ && !m_fullQ) continue;
 
 		// Use beatsize as basis for calculations
 		HumNum beatsize = Convert::recipToDuration(m_beatsize);
@@ -247,6 +233,57 @@ vector<string> Tool_beat::getTrackData(HumdrumFile& infile, int track) {
 	}
 
 	return trackData;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_beat::getTrackToken -- Select the token of a track (including
+//     spine splits) with the highest display priority, the shortest one
+//     on a tie.
+//
+
+HTp Tool_beat::getTrackToken(HLp line, int track) {
+	HTp selected = nullptr;
+	int selectedPriority = -1;
+	for (int j = 0; j < line->getFieldCount(); j++) {
+		HTp token = line->token(j);
+		if (token->getTrack() != track) {
+			continue;
+		}
+		int priority = getDisplayPriority(token);
+		if (priority < 0) {
+			continue;
+		}
+		if ((priority > selectedPriority) || ((priority == selectedPriority) &&
+				(token->getDurationToNoteEnd() < selected->getDurationToNoteEnd()))) {
+			selected = token;
+			selectedPriority = priority;
+		}
+	}
+	return selected;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_beat::getDisplayPriority -- Note attacks before sustained notes
+//     before rests before null tokens; -1 if the options hide the token.
+//
+
+int Tool_beat::getDisplayPriority(HTp token) {
+	if (token->isNull()) {
+		return m_fullQ ? 0 : -1;
+	}
+	if (token->isRest()) {
+		return (m_restQ || m_fullQ) ? 1 : -1;
+	}
+	if (token->isSustainedNote()) {
+		return (m_tiedQ || m_fullQ) ? 2 : -1;
+	}
+	return 3;
 }
 
 
