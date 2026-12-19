@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sat Dec 19 23:06:51 UTC 2026
+// Last Modified: Sat Dec 19 23:06:53 UTC 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -68592,11 +68592,17 @@ vector<string> Tool_beat::getTrackData(HumdrumFile& infile, int track) {
 			// Print floating-point beat values instead of rational numbers
 			stringstream beatStream;
 			if (m_digits) {
-				beatStream << std::setprecision(m_digits + 1) << num.getFloat();
+				beatStream << std::fixed << std::setprecision(m_digits) << num.getFloat();
+				str = beatStream.str();
+				// Remove trailing zeros, e.g. 4.00 -> 4
+				str.erase(str.find_last_not_of('0') + 1);
+				if (str.back() == '.') {
+					str.pop_back();
+				}
 			} else {
 				beatStream << num.getFloat();
+				str = beatStream.str();
 			}
-			str = beatStream.str();
 			if (m_commaQ) {
 				// Repalce . with , when using -f
 				HumRegex hre;

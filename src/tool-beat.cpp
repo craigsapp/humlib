@@ -219,11 +219,17 @@ vector<string> Tool_beat::getTrackData(HumdrumFile& infile, int track) {
 			// Print floating-point beat values instead of rational numbers
 			stringstream beatStream;
 			if (m_digits) {
-				beatStream << std::setprecision(m_digits + 1) << num.getFloat();
+				beatStream << std::fixed << std::setprecision(m_digits) << num.getFloat();
+				str = beatStream.str();
+				// Remove trailing zeros, e.g. 4.00 -> 4
+				str.erase(str.find_last_not_of('0') + 1);
+				if (str.back() == '.') {
+					str.pop_back();
+				}
 			} else {
 				beatStream << num.getFloat();
+				str = beatStream.str();
 			}
-			str = beatStream.str();
 			if (m_commaQ) {
 				// Repalce . with , when using -f
 				HumRegex hre;
