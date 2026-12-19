@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: So. 20 Dez. 2026 00:03:28 CET
+// Last Modified: Sat Dec 19 23:06:48 UTC 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -68528,10 +68528,11 @@ void Tool_beat::processFile(HumdrumFile& infile) {
 	string suffix = m_durationQ ? "dur" : "absb";
 	string exinterp = "**cdata-" + suffix;
 	
-	for (int i = 0; i < kernspines.size(); i++) {
-		if (m_selectedKernSpines[i]) {
-			vector<string> trackData = getTrackData(infile, kernspines[i]->getTrack());
-			infile.insertDataSpineAfter(kernspines[i]->getTrack(), trackData, ".", exinterp);
+	for (HTp kernspine : kernspines) {
+		int track = kernspine->getTrack();
+		if (m_selectedKernSpines[track]) {
+			vector<string> trackData = getTrackData(infile, track);
+			infile.insertDataSpineAfter(track, trackData, ".", exinterp);
 		}
 	}
 

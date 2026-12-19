@@ -153,10 +153,11 @@ void Tool_beat::processFile(HumdrumFile& infile) {
 	string suffix = m_durationQ ? "dur" : "absb";
 	string exinterp = "**cdata-" + suffix;
 	
-	for (int i = 0; i < kernspines.size(); i++) {
-		if (m_selectedKernSpines[i]) {
-			vector<string> trackData = getTrackData(infile, kernspines[i]->getTrack());
-			infile.insertDataSpineAfter(kernspines[i]->getTrack(), trackData, ".", exinterp);
+	for (HTp kernspine : kernspines) {
+		int track = kernspine->getTrack();
+		if (m_selectedKernSpines[track]) {
+			vector<string> trackData = getTrackData(infile, track);
+			infile.insertDataSpineAfter(track, trackData, ".", exinterp);
 		}
 	}
 
