@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sat Dec 19 23:06:53 UTC 2026
+// Last Modified: Sat Dec 19 23:19:38 UTC 2026
 // Filename:      min/humlib.h
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.h
 // Syntax:        C++11
@@ -6645,7 +6645,7 @@ class Tool_beat : public HumTool {
 
 	protected:
 		void               initialize  (void);
-        void               processFile (HumdrumFile& infile);
+		void               processFile (HumdrumFile& infile);
 		vector<string>     getTrackData(HumdrumFile& infile, int track);
 
 	private:

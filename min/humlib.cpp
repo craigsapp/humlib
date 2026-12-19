@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sat Dec 19 23:06:53 UTC 2026
+// Last Modified: Sat Dec 19 23:19:38 UTC 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -68479,10 +68479,6 @@ void Tool_beat::initialize(void) {
 		m_digits = 15;
 	}
 
-	if (m_fullQ) {
-
-	}
-
 	if (getBoolean("spine-tracks")) {
 		m_spineTracks = getString("spine-tracks");
 	} else if (getBoolean("kern-tracks")) {
@@ -68604,7 +68600,7 @@ vector<string> Tool_beat::getTrackData(HumdrumFile& infile, int track) {
 				str = beatStream.str();
 			}
 			if (m_commaQ) {
-				// Repalce . with , when using -f
+				// Replace . with , when using -f
 				HumRegex hre;
 				hre.replaceDestructive(str, ",", "\\.");
 			}

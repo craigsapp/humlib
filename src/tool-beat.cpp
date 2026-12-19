@@ -1,6 +1,6 @@
 //
 // Programmer:    Wolfgang Drescher <drescher.wolfgang@gmail.com>
-// Creation Date: Fri Dez 13 08:08:00 UTC 2024
+// Creation Date: Fri Dec 13 08:08:00 UTC 2024
 // Filename:      tool-beat.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/src/tool-beat.cpp
 // Syntax:        C++11; humlib
@@ -104,10 +104,6 @@ void Tool_beat::initialize(void) {
 	}
 	if (m_digits > 15) {
 		m_digits = 15;
-	}
-
-	if (m_fullQ) {
-
 	}
 
 	if (getBoolean("spine-tracks")) {
@@ -231,7 +227,7 @@ vector<string> Tool_beat::getTrackData(HumdrumFile& infile, int track) {
 				str = beatStream.str();
 			}
 			if (m_commaQ) {
-				// Repalce . with , when using -f
+				// Replace . with , when using -f
 				HumRegex hre;
 				hre.replaceDestructive(str, ",", "\\.");
 			}

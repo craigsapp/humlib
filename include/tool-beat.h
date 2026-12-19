@@ -1,6 +1,6 @@
 //
 // Programmer:    Wolfgang Drescher <drescher.wolfgang@gmail.com>
-// Creation Date: Fri Dez 13 08:08:00 UTC 2024
+// Creation Date: Fri Dec 13 08:08:00 UTC 2024
 // Filename:      tool-beat.h
 // URL:           https://github.com/craigsapp/humlib/blob/master/include/tool-beat.h
 // Syntax:        C++11; humlib
@@ -34,7 +34,7 @@ class Tool_beat : public HumTool {
 
 	protected:
 		void               initialize  (void);
-        void               processFile (HumdrumFile& infile);
+		void               processFile (HumdrumFile& infile);
 		vector<string>     getTrackData(HumdrumFile& infile, int track);
 
 	private:
