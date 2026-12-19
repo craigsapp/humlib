@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sat Dec 19 23:31:21 UTC 2026
+// Last Modified: Sat Dec 19 23:42:53 UTC 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -68402,11 +68402,11 @@ void Tool_barnum::initialize(void) {
 Tool_beat::Tool_beat(void) {
 	define("s|spine-tracks|spine|spines|track|tracks=s", "process only the specified spines");
 	define("k|kern-tracks=s",                            "process only the specified kern spines");
-	define("d|duration|dur=b",                           "display duration for each slice");
+	define("d|duration|dur=b",                           "display durations instead of beat positions");
 	define("u|beatsize|rhythm=s:4",                      "beatsize (recip rhythmic value); default=4");
 	define("f|float=b",                                  "floating-point beat values instead of rational numbers");
-	define("D|digits=i:0",                               "number of digits after decimal point");
-	define("c|comma=b",                                  "display decimal points as commas");
+	define("D|digits=i:0",                               "number of digits after decimal point (with -f)");
+	define("c|comma=b",                                  "display decimal points as commas (with -f)");
 	define("t|tied|ties=b",                              "show beats of tied notes");
 	define("r|rest=b",                                   "show beats of rests");
 	define("full=b",                                     "show numbers on each slice");
