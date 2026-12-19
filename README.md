@@ -2,6 +2,7 @@ humlib
 ==========
 
 [![AppVeyor Build Status](https://ci.appveyor.com/api/projects/status/e08c7i6tl17j3ip2?svg=true)](https://ci.appveyor.com/project/craigsapp/humlib)
+[![Tests](https://github.com/craigsapp/humlib/actions/workflows/tests.yaml/badge.svg)](https://github.com/craigsapp/humlib/actions/workflows/tests.yaml)
 
 The humlib repository consists of a set of C++ classes for parsing
 [Humdrum](http://www.humdrum.org) data files, used for digital
