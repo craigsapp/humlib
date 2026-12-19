@@ -13,6 +13,8 @@
 #include "Convert.h"
 #include "HumRegex.h"
 
+#include <iomanip>
+
 using namespace std;
 
 namespace hum {
