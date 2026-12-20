@@ -194,13 +194,10 @@ string Tool_mint::getIntervalToken(HTp token) {
 	if (token->isRest()) {
 		return "r";
 	}
-	if (!token->isNoteAttack()) {
-		// sustained note (tied continuation): no new interval to report
-		return ".";
-	}
 
 	int currPitch = getRepresentativeBase40Pitch(token);
-	if (currPitch == 0) {
+	if (currPitch <= 0) {
+		// tied continuation: no new interval to report
 		return ".";
 	}
 
@@ -247,11 +244,10 @@ string Tool_mint::getIntervalToken(HTp token) {
 HTp Tool_mint::getPreviousAttackToken(HTp token) {
 	HTp current = token->getPreviousToken();
 	while (current) {
-		if (!current->isData() || current->isNull() || current->isRest() || !current->isNoteAttack()) {
-			current = current->getPreviousToken();
-			continue;
+		if (current->isData() && !current->isNull() && getRepresentativeBase40Pitch(current) > 0) {
+			return current;
 		}
-		return current;
+		current = current->getPreviousToken();
 	}
 	return NULL;
 }
@@ -262,14 +258,15 @@ HTp Tool_mint::getPreviousAttackToken(HTp token) {
 //
 // Tool_mint::getRepresentativeBase40Pitch -- Return the base-40 pitch that
 //    represents a (possibly chordal) **kern token: the highest pitch by
-//    default, or the lowest pitch if the -l option was given.
+//    default, or the lowest pitch if the -l option was given.  The pitch
+//    is negative if that note is a tied continuation.
 //
 
 int Tool_mint::getRepresentativeBase40Pitch(HTp token) {
 	vector<int> pitches = m_lowestQ ? token->getBase40PitchesSortLH() : token->getBase40PitchesSortHL();
 	for (int i = 0; i < (int)pitches.size(); i++) {
 		if (pitches[i] != 0) {
-			return abs(pitches[i]);
+			return pitches[i];
 		}
 	}
 	return 0;
