@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sun Dec 20 11:23:04 UTC 2026
+// Last Modified: So. 20 Dez. 2026 14:34:14 CET
 // Filename:      min/humlib.h
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.h
 // Syntax:        C++11
@@ -6629,6 +6629,39 @@ class Tool_barnum : public HumTool {
    	bool m_debugQ;
    	bool m_allQ;
 
+};
+
+
+class Tool_beat : public HumTool {
+
+	public:
+		     Tool_beat (void);
+		     ~Tool_beat() {};
+
+		bool run           (HumdrumFileSet& infiles);
+		bool run           (HumdrumFile& infile);
+		bool run           (const string& indata, ostream& out);
+		bool run           (HumdrumFile& infile, ostream& out);
+
+	protected:
+		void               initialize  (void);
+		void               processFile (HumdrumFile& infile);
+		vector<string>     getTrackData(HumdrumFile& infile, int track);
+		HTp                getTrackToken(HLp line, int track);
+		int                getDisplayPriority(HTp token);
+
+	private:
+		bool        m_floatQ;               // used with -f option
+		int         m_digits = 0;           // used with -D option
+		bool        m_commaQ;               // used with -c option
+		bool        m_durationQ;            // used with -d option
+		bool        m_restQ;                // used with -r option
+		bool        m_tiedQ;                // used with -t option
+		bool        m_fullQ;                // used with --full option
+		string      m_beatsize;             // used with -u option
+		string      m_spineTracks = "";     // used with -s option
+		string      m_kernTracks = "";      // used with -k option
+		vector<bool> m_selectedKernSpines;  // used with -k and -s option
 };
 
 
