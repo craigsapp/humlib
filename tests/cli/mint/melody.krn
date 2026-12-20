@@ -1,18 +1,36 @@
 !!!command: mintx
 **kern
+*clefG2
+*M4/4
+=1
 4c
-4d
 4e
-4c
-4c
-2g
+4g
+4cc
+=2
+4b
+4a
+4f
+4d
+=3
+1c
+==
 *-
 !!!expected:
 **kern	**mint
+*clefG2	*
+*M4/4	*
+=1	=1
 4c	[c]
-4d	+M2
-4e	+M2
-4c	-M3
-4c	P1
-2g	+P5
+4e	+M3
+4g	+m3
+4cc	+P4
+=2	=2
+4b	-m2
+4a	-M2
+4f	-M3
+4d	-m3
+=3	=3
+1c	-M2
+==	==
 *-	*-
