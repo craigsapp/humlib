@@ -72,7 +72,7 @@ jobs:
             -
                 name: Build library and command-line tools
                 if: matrix.toolchain == 'make'
-                run: make fast
+                run: make fast DEBUG=0
 
             -
                 name: Build library with MSVC

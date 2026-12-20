@@ -120,10 +120,18 @@ AR        = ar
 # RANLIB: Name of the ranlib program used to create library files:
 RANLIB    = ranlib
 
+# DEBUG: Set to 0 to compile without debugging information, which is faster
+# and makes the library and the programs much smaller.
+DEBUG = 1
+
 # PREFLAGS: Compiler options placed before filenames
-PREFLAGS = -c -g -I$(INCDIR) -I$(INCDIR_PUGIXML) -I$(INCDIR_MIDIFILE)
+PREFLAGS = -c -I$(INCDIR) -I$(INCDIR_PUGIXML) -I$(INCDIR_MIDIFILE)
 # Add warnings to PREFLAGS:
 PREFLAGS += -Wall
+
+ifneq ($(DEBUG),0)
+  PREFLAGS += -g
+endif
 
 # MacOS specific warnings
 ifeq ($(shell uname -s),Darwin)
