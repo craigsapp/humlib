@@ -256,23 +256,26 @@ void Tool_meter::analyzePickupMeasures(HTp sstart) {
 	}
 
 	vector<bool> pickup(barandtime.size(), false);
+	HumRegex hre;
 	for (int i=0; i<(int)barandtime.size() - 1; i++) {
 		if (tsigdur.at(i) == bardur.at(i)) {
 			// actual and expected are the same
+			continue;
+		}
+		// A short measure after a double or repeat barline is a pickup,
+		// unless the previous measure is short as well (endings).
+		HTp barline = barandtime.at(i).at(0);
+		bool isShort = bardur.at(i) < tsigdur.at(i);
+		bool afterSectionBarline = barline->isBarline() && hre.search(barline, "\\|\\||!|:\\||\\|:");
+		bool afterCompleteMeasure = (i > 0) && (bardur.at(i-1) == tsigdur.at(i-1));
+		if (isShort && afterSectionBarline && afterCompleteMeasure) {
+			pickup.at(i) = true;
 			continue;
 		}
 		if (tsigdur.at(i) == tsigdur.at(i+1)) {
 			if (bardur.at(i) + bardur.at(i+1) == tsigdur.at(i)) {
 				pickup.at(i+1) = true;
 				i++;
-				continue;
-			}
-		}
-		if (bardur.at(i) < tsigdur.at(i)) {
-			HumRegex hre;
-			HTp barlineToken = barandtime.at(i).at(0);
-			if (barlineToken->isBarline() && hre.search(barlineToken, "\\|\\||:?\\|?!\\|?:?")) {
-				pickup.at(i) = true;
 				continue;
 			}
 		}
