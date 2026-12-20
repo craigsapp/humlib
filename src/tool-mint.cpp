@@ -254,6 +254,10 @@ string Tool_mint::getMintToken(HTp token) {
 	if (token->isSplitInterpretation() || token->isExchangeInterpretation() || token->isTerminateInterpretation()) {
 		return *token;
 	}
+	if (token->isLabel() || token->isExpansionList()) {
+		// thru labels have to be present in every spine
+		return *token;
+	}
 	return "*";
 }
 
