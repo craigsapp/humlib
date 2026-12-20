@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sun Dec 20 09:48:09 UTC 2026
+// Last Modified: Sun Dec 20 10:59:48 UTC 2026
 // Filename:      min/humlib.h
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.h
 // Syntax:        C++11
@@ -10055,13 +10055,16 @@ class Tool_mint : public HumTool {
 		bool run     (HumdrumFile& infile, std::ostream& out);
 
 	protected:
-		void                     initialize             (void);
-		void                     processFile            (HumdrumFile& infile);
-		std::vector<std::string> getTrackData           (HTp kernstart, int lineCount);
-		std::string              getIntervalToken       (HTp token);
-		std::string              getIntervalQuality     (int base40interval);
-		HTp                      getPreviousAttackToken (HTp token);
-		int                      getRepresentativeBase40Pitch(HTp token);
+		void        initialize             (void);
+		void        processFile            (HumdrumFile& infile);
+		void        printLine              (HumdrumLine& line);
+		void        printFields            (const std::vector<std::string>& fields);
+		void        addFollowingTokens     (std::vector<std::string>& fields, const std::vector<HTp>& subspines, bool deferredQ);
+		std::string getMintToken           (HTp token);
+		std::string getIntervalToken       (HTp token);
+		std::string getIntervalQuality     (int base40interval);
+		HTp         getPreviousAttackToken (HTp token);
+		int         getRepresentativeBase40Pitch(HTp token);
 
 	private:
 		bool m_absoluteQ = false; // -a option: hide direction of the interval

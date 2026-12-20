@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sun Dec 20 09:48:09 UTC 2026
+// Last Modified: Sun Dec 20 10:59:48 UTC 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -115874,7 +115874,7 @@ void Tool_mint::initialize(void) {
 
 //////////////////////////////
 //
-// Tool_mint::processFile -- Insert a **mint spine after every processed
+// Tool_mint::processFile -- Add a **mint spine after every processed
 //    **kern spine, containing the melodic interval between the current
 //    note and the previous note attack in the same voice.
 //
@@ -115885,10 +115885,9 @@ void Tool_mint::processFile(HumdrumFile& infile) {
 	m_selectedKernSpines.resize(maxTrack + 1); // +1 since track=0 is not used
 	fill(m_selectedKernSpines.begin(), m_selectedKernSpines.end(), true);
 
-	vector<HTp> kernspines = infile.getKernSpineStartList();
-
 	// Calculate which input spines to process based on -k or -s option:
 	if (!m_kernTracks.empty()) {
+		vector<HTp> kernspines = infile.getKernSpineStartList();
 		vector<int> ktracks = Convert::extractIntegerList(m_kernTracks, maxTrack);
 		fill(m_selectedKernSpines.begin(), m_selectedKernSpines.end(), false);
 		for (int i = 0; i < (int)ktracks.size(); i++) {
@@ -115904,46 +115903,125 @@ void Tool_mint::processFile(HumdrumFile& infile) {
 		infile.makeBooleanTrackList(m_selectedKernSpines, m_spines);
 	}
 
-	string exinterp = m_cdataQ ? "**cdata-mint" : "**mint";
-	int lineCount = infile.getLineCount();
-
-	// Insert each voice's spine right after its own track, processing from
-	// last to first so that earlier (not-yet-processed) voices' track
-	// numbers are not shifted by a later insertion.
-	for (int i = (int)kernspines.size() - 1; i >= 0; i--) {
-		int track = kernspines[i]->getTrack();
-		if (!m_selectedKernSpines.at(track)) {
-			continue;
-		}
-		vector<string> trackData = getTrackData(kernspines[i], lineCount);
-		infile.insertDataSpineAfter(track, trackData, ".", exinterp);
+	for (int i = 0; i < infile.getLineCount(); i++) {
+		printLine(infile[i]);
 	}
-	infile.createLinesFromTokens();
-
-	// Enables usage in verovio (`!!!filter: mint`)
-	m_humdrum_text << infile;
 }
 
 
 
 //////////////////////////////
 //
-// Tool_mint::getTrackData -- Calculate the **mint spine data for a single
-//    **kern spine, one entry per line of the file (empty for non-data
-//    lines, which are filled in automatically by appendDataSpine/
-//    insertDataSpineBefore).
+// Tool_mint::printLine -- Print the line with a **mint token after every
+//    token of a processed **kern spine.  Mergers of the **mint subspines
+//    are printed on a line of their own, since they must not be adjacent
+//    to those of the **kern spine.
 //
 
-vector<string> Tool_mint::getTrackData(HTp kernstart, int lineCount) {
-	vector<string> trackData(lineCount);
-	HTp current = kernstart;
-	while (current) {
-		if (current->isData()) {
-			trackData[current->getLineIndex()] = getIntervalToken(current);
-		}
-		current = current->getNextToken();
+void Tool_mint::printLine(HumdrumLine& line) {
+	if (!line.hasSpines()) {
+		m_humdrum_text << line << '\n';
+		return;
 	}
-	return trackData;
+
+	vector<string> fields;
+	vector<string> mintMergers;
+	bool mintMergerQ = false;
+
+	int i = 0;
+	while (i < line.getFieldCount()) {
+		int track = line.token(i)->getTrack();
+		vector<HTp> subspines;
+		while ((i < line.getFieldCount()) && (line.token(i)->getTrack() == track)) {
+			subspines.push_back(line.token(i++));
+		}
+
+		for (HTp token : subspines) {
+			fields.push_back(*token);
+		}
+		addFollowingTokens(mintMergers, subspines, false);
+		if (!subspines[0]->isKern() || !m_selectedKernSpines.at(track)) {
+			continue;
+		}
+		for (HTp token : subspines) {
+			fields.push_back(getMintToken(token));
+			mintMergerQ = mintMergerQ || token->isMergeInterpretation();
+		}
+		addFollowingTokens(mintMergers, subspines, true);
+	}
+
+	printFields(fields);
+	if (mintMergerQ) {
+		printFields(mintMergers);
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_mint::printFields --
+//
+
+void Tool_mint::printFields(const vector<string>& fields) {
+	for (int i = 0; i < (int)fields.size(); i++) {
+		m_humdrum_text << (i > 0 ? "\t" : "") << fields[i];
+	}
+	m_humdrum_text << '\n';
+}
+
+
+
+//////////////////////////////
+//
+// Tool_mint::addFollowingTokens -- Add the tokens that follow the given
+//    subspine tokens of a track on the line for the **mint mergers: null
+//    interpretations for the **kern spine, and the mergers for its **mint
+//    spine (deferredQ).
+//
+
+void Tool_mint::addFollowingTokens(vector<string>& fields, const vector<HTp>& subspines, bool deferredQ) {
+	for (int i = 0; i < (int)subspines.size(); i++) {
+		HTp token = subspines[i];
+		bool mergeQ = token->isMergeInterpretation();
+		if (deferredQ && mergeQ) {
+			fields.push_back(*token);
+		} else if (token->isSplitInterpretation()) {
+			fields.insert(fields.end(), 2, "*");
+		} else if (token->isTerminateInterpretation()) {
+			continue;
+		} else if (mergeQ && (i > 0) && subspines[i-1]->isMergeInterpretation()) {
+			continue; // merged into the previous subspine
+		} else {
+			fields.push_back("*");
+		}
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_mint::getMintToken -- Return the **mint token for a **kern token.
+//
+
+string Tool_mint::getMintToken(HTp token) {
+	if (token->isData()) {
+		return getIntervalToken(token);
+	}
+	if (token->isBarline()) {
+		return *token;
+	}
+	if (token->isCommentLocal()) {
+		return "!";
+	}
+	if (token->isExclusiveInterpretation()) {
+		return m_cdataQ ? "**cdata-mint" : "**mint";
+	}
+	if (token->isSplitInterpretation() || token->isExchangeInterpretation() || token->isTerminateInterpretation()) {
+		return *token;
+	}
+	return "*";
 }
 
 
