@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sun Dec 20 16:39:56 UTC 2026
+// Last Modified: Sun Dec 20 21:18:10 UTC 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -114406,7 +114406,7 @@ void Tool_meter::processFile(HumdrumFile& infile) {
 
 void Tool_meter::analyzePickupMeasures(HumdrumFile& infile) {
 	vector<HTp> sstarts;
-	infile.getKernSpineStartList(sstarts);
+	infile.getKernLikeSpineStartList(sstarts);
 	for (int i=0; i<(int)sstarts.size(); i++) {
 		analyzePickupMeasures(sstarts[i]);
 	}
@@ -114467,9 +114467,20 @@ void Tool_meter::analyzePickupMeasures(HTp sstart) {
 	}
 
 	vector<bool> pickup(barandtime.size(), false);
+	HumRegex hre;
 	for (int i=0; i<(int)barandtime.size() - 1; i++) {
 		if (tsigdur.at(i) == bardur.at(i)) {
 			// actual and expected are the same
+			continue;
+		}
+		// A short measure after a double or repeat barline is a pickup,
+		// unless the previous measure is short as well (endings).
+		HTp barline = barandtime.at(i).at(0);
+		bool isShort = bardur.at(i) < tsigdur.at(i);
+		bool afterSectionBarline = barline->isBarline() && hre.search(barline, "\\|\\||!|:\\||\\|:");
+		bool afterCompleteMeasure = (i > 0) && (bardur.at(i-1) == tsigdur.at(i-1));
+		if (isShort && afterSectionBarline && afterCompleteMeasure) {
+			pickup.at(i) = true;
 			continue;
 		}
 		if (tsigdur.at(i) == tsigdur.at(i+1)) {
@@ -114625,7 +114636,7 @@ void Tool_meter::printLabelLine(HumdrumLine& line) {
 	bool printLabels = true;
 	for (int i=0; i<line.getFieldCount(); i++) {
 		HTp token = line.token(i);
-		if (token->isKern()) {
+		if (isAnalyzedSpine(token)) {
 			i = printKernAndAnalysisSpine(line, i, printLabels, forceInterpretation);
 		} else {
 			m_humdrum_text << "*";
@@ -114648,7 +114659,7 @@ void Tool_meter::printHumdrumLine(HumdrumLine& line, bool printLabels) {
 
 	for (int i=0; i<line.getFieldCount(); i++) {
 		HTp token = line.token(i);
-		if (token->isKern()) {
+		if (isAnalyzedSpine(token)) {
 			i = printKernAndAnalysisSpine(line, i, printLabels);
 		} else {
 			m_humdrum_text << token;
@@ -114658,6 +114669,17 @@ void Tool_meter::printHumdrumLine(HumdrumLine& line, bool printLabels) {
 		}
 	}
 	m_humdrum_text << "\n";
+}
+
+
+
+//////////////////////////////
+//
+// Tool_meter::isAnalyzedSpine -- Kern-like spines, except hidden ones (**kernyy).
+//
+
+bool Tool_meter::isAnalyzedSpine(HTp token) {
+	return token->isKernLike() && !token->isDataType("**kernyy");
 }
 
 
@@ -114822,6 +114844,9 @@ int Tool_meter::printKernAndAnalysisSpine(HumdrumLine& line, int index, bool pri
 				meter = "*-";
 			} else if (token->isTimeSignature()) {
 				analysis = *token;
+				numerator = *token;
+				denominator = *token;
+				meter = *token;
 			} else {
 				analysis = "*";
 				numerator = "*";
@@ -114954,7 +114979,7 @@ void Tool_meter::processLine(HumdrumLine& line, vector<HumNum>& curNum,
 	if (line.isBarline()) {
 		for (int i=0; i<fieldCount; i++) {
 			HTp token = line.token(i);
-			if (!token->isKern()) {
+			if (!isAnalyzedSpine(token)) {
 				continue;
 			}
 			if (hre.search(token, "-")) {
@@ -114972,7 +114997,7 @@ void Tool_meter::processLine(HumdrumLine& line, vector<HumNum>& curNum,
 		// check for time signatures
 		for (int i=0; i<fieldCount; i++) {
 			HTp token = line.token(i);
-			if (!token->isKern()) {
+			if (!isAnalyzedSpine(token)) {
 				continue;
 			}
 			if (hre.search(token, "^\\*M(\\d+)/(\\d+)")) {
@@ -114995,7 +115020,7 @@ void Tool_meter::processLine(HumdrumLine& line, vector<HumNum>& curNum,
 		// check for time signatures
 		for (int i=0; i<fieldCount; i++) {
 			HTp token = line.token(i);
-			if (!token->isKern()) {
+			if (!isAnalyzedSpine(token)) {
 				continue;
 			}
 			if (token->isNull()) {
