@@ -57,6 +57,7 @@ class Tool_meter : public HumTool {
 		void     analyzePickupMeasures(HTp sstart);
 		HumNum   getTimeSigDuration(HTp tsig);
 		void     markPickupContent (HTp stok, HTp etok);
+		bool     isAnalyzedSpine   (HTp token);
 
 	private:
 
