@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sun Feb 16 13:22:15 PST 2025
-// Last Modified: Sat Apr 19 06:52:08 CEST 2025
+// Last Modified: Tue Sep  8 18:40:00 CEST 2026
 // Filename:      tool-autocadence.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/src/tool-autocadence.cpp
 // Syntax:        C++11; humlib
@@ -72,179 +72,36 @@ Abandoned Cadential Voice Functions (also lowercase letters):
 	z - Abandoned Tenorizans
 
 
-First entry, which is an unornamented clausula vera:
+Example, an unornamented clausula vera:
 
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_-2:2, 8",T,C
+"^7_1:-2, 6_-2:2, 8",T,C
 
-(?:R_1|7_1|[\-]?._[\-]?[^1]):1 == means 7 in 7_1:-2 is a suspension.
-
+Since only starting points that got a suspension label from the dissonant filter
+are used, we know that the "7" above was the dissonant part of a suspension.
 
 7_1:-2 = slice interval is a seventh with the lower voice staying on the
 same pitch, and the upper voice going down a second (so the next harmonic
 interval will be 6.
 
-A "D" after a harmonic interval indicates a fourth above the lowest
-note in the score (considering all parts).
-
 With dissonance analysis, instead look for a suspension where the
 "s" and "g" (patient and agent) dissonance types form a seventh,
 and then the two-voice pattern from those two voices goes on to be
 7_1:-2, 6_-2:2, 8.
-
-Note maximum module length is 6 in the list below.
-
-At the end of the list there are a few patterns with no labels and
-one with only one label. I believe that was to fix cases of
-over-triggering in CRIM. In those cases, the blanks were supposed
-to overwrite any labels that might have been assigned. I left those
-in for now, but I don't think they will be necessary in Humdrum
-since we have proper dissonance detection.
-
-Ngram,LowerCVF,UpperCVF
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_-2:2, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:2, 8_1:-3, 6_-2:2, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:1, 6_-2:2, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:2, 8_1:-3, 6_1:1, 6_-2:2, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:-2, 5_-2:3, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:2, 8_1:-3, 6_1:-2, 5_-2:3, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:-2, 5_1:2, 6_-2:2, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:-2, 5_1:2, 6_1:1, 6_-2:2, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:1, 6_1:-2, 5_-2:3, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:1, 6_1:-2, 5_1:2, 6_-2:2, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:2, 7_1:2, 8_1:-3, 6_-2:2, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:2, 7_1:2, 8_1:-3, 6_1:-2, 5_-2:3, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:2, 7_1:-2, 6_1:-2, 5_-2:3, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:3, 8_1:-3, 6_-2:2, 8",T,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-3, 5_1:2, 6_-2:2, 8",T,C
-"^6_1:2, 7_1:-2, 6_-2:2, 8",T,C
-"^8_1:-2, 7_1:-2, 6_-2:2, 8",T,C
-"^(?:[\-]?.|R)_1:[\-]?., -7_-2:1, -6_2:-2, -8",C,T
-"^(?:[\-]?.|R)_1:[\-]?., -7_-2:1, -6_-2:1, -5_3:-2, -8",C,T
-"^(?:[\-]?.|R)_1:[\-]?., -7_-2:1, -6_-2:1, -5_2:1, -6_2:-2, -8",C,T
-"^(?:[\-]?.|R)_1:[\-]?., -7_-2:1, -6_1:1, -6_-2:1, -5_3:-2, -8",C,T
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_2:-2, (?:1|8)",C,T
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_-2:1, 4D?_3:-2, (?:1|8)",C,T
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_1:1, 3_-2:1, 4D?_3:-2, (?:1|8)",C,T
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_-2:1, 4D?_2:1, 3_2:-2, (?:1|8)",C,T
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_1:1, 3_-2:1, 4D?_2:1, 3_2:-2, (?:1|8)",C,T
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_1:1, 3_2:-2, (?:1|8)",C,T
-"^3_2:1, 2_-2:1, 3_2:-2, (?:1|8)",C,T
-"^8_-2:1, 2_-2:1, 3_2:-2, (?:1|8)",C,T
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_-2:-2, 3",c,T
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_-2:2, (?:1|-8)",T,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_1:-2, -4D?_-2:3, (?:1|-8)",T,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_1:1, -3_1:-2, -4D?_-2:3, (?:1|-8)",T,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_1:-2, -4D?_1:2, -3_-2:2, (?:1|-8)",T,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_2:2, 6",t,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:1, 6_1:-2, 5_1:2, 6_2:2, 6",t,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_2:2, -3",t,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_1:-2, -4D?_1:2, -3_2:2, -3",t,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_-2:R, R",T,y
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_2:2, 3",C,t
-"^3_2:1, 2_-2:1, 3_2:2, 3",C,t
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_1:1, 3_-2:1, 4D?_2:1, 3_2:2, 3",C,t
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_-2:1, 4D?_2:1, 3_1:1, 3_2:2, 3",C,t
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_R:-2, R",z,c
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_R:-2, R",z,c
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_R:R, R",z,y
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_1:1, -3_R:R, R",z,y
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_2:R, R",C,z
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_R:R, R",y,z
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_R:2, R",z,C
-"^(?:R_1|7_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:1, 6_R:2, R",z,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_R:2, R",z,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_1:1, -3_R:2, R",z,C
-"^(?:[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_R:2, R",x,C
-"^(?:R_1|4_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_R:-2, R",x,c
-"^3_1:2, 4D_1:-2, 3_R:2, R",x,C
-"^5_1:-2, 4D_1:-2, 3_R:2, R",x,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_-2:2, 5",T,A
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_-2:2, 5",T,A
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_-2:2, 5",T,A
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:-2, 2_-2:3, 5",T,A
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_-2:3, 5",T,A
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_-2:2, 5",T,A
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_1:1, 3_-2:2, 5",T,A
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_2:-2, -5",A,T
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_-2:1, -2_3:-2, -5",A,T
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_-2:1, -2_2:1, -3_2:-2, -5",A,T
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_1:1, -3_-2:1, -2_3:-2, -5",A,T
-"^(?:[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_-2:-2, 3",T,a
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_-5:2, 8",B,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:1, 3_-5:2, 8",B,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:1, 3_8:2, (?:4|-5)",L,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:-2, 2_-5:3, 8",B,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:-2, 2_8:3, (?:4|-5)",L,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_-5:3, 8",B,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_8:3, (?:4|-5)",L,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_-5:2, 8",B,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_8:2, (?:4|-5)",L,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_4:2, (?:1|8)",B,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_1:2, 3_-5:2, 8",B,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_1:2, 3_8:2, (?:4|-5)",L,C
-"^3_1:2, 4D_1:-2, 3_(?:4|-5):2, (?:1|8)",B,C
-"^5_1:-2, 4D_1:-2, 3_(?:4|-5):2, (?:1|8)",B,C
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_2:-5, -8",C,B
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_2:4, 1",C,B
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_2:4, -8",C,B
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_-2:1, -2_3:-5, -8",C,B
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_-2:1, -2_3:4, (?:1|-8)",C,B
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_1:1, -3_-2:1, -2_3:-5, -8",C,B
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_1:1, -3_-2:1, -2_3:4, (?:1|-8)",C,B
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_-2:1, -2_2:1, -3_2:(?:-5|4), -8",C,B
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_-2:1, -2_2:1, -3_2:4, (?:1|-8)",C,B
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_2:2, 3",b,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:1, 3_2:2, 3",b,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:-2, 2_2:2, 3",b,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_2:2, 3",b,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_2:2, 3",b,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:2, 4D_1:2, 5_1:-3, 3_2:2, 3",b,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_4:2, (?:8|1)",B,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_8:2, (?:4|-5)",L,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_-3:2, 6",u,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:1, 3_-3:2, 6",u,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:-2, 2_-3:3, 6",u,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_-3:3, 6",u,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_-3:2, 6",u,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_1:2, 3_-3:2, 6",u,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_-2:1, 4D_-2:2, 6",u,C
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_2:-3, -6",C,u
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_-2:1, -2_3:-3, -6",C,u
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_1:1, -3_-2:1, -2_3:-3, -6",C,u
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_-2:1, -2_2:1, -3_2:-3, -6",C,u
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 2_1:-2, 8_(?:5|-4):2, 5",P,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 2_1:-2, 1_-4:2, 5",P,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 2_1:-2, 8_1:1, 8_(?:5|-4):2, 5",P,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_(?:5|-4):2, 3",p,C
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]):1, 4D_1:-2, 3_(?:4|-5):(?:4|-5), 3",B,c
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_(?:4|-5):4, -3",c,B
-"^(?:[\-]?.|R)_1:[\-]?., -4D_-2:1, -3_-2:(?:4|-5), (?:-6|3)",c,B
-"^(?:R_1|4D?_1|[\-]?._[\-]?[^1]), 4D_1:-2, 3_1:-2, 2_1:2, 3_1:1, 3_-5:2, 8",B,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_-2:4, 3",T,c
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_(?:-5|4):2, 4D?",Q,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 7_1:-2, 6_1:1, 6_(?:-5|4):2, 4D?",Q,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_-5:2, 4D?",Q,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, -2_1:-2, -3_4:2, -5",Q,C
-"^(?:[\-]?.|R)_1:[\-]?., 2_-2:1, 3_2:(?:-5|4), 5",C,Q
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 2_1:-2, 8_-2:2, 3",s,
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 2_1:-2, (?:1|8)_-3:2, 4D?",S,C
-"^(?:R_1|[\-]?._[\-]?[^1]):1, 2_1:-2, (?:1|8)_1:1, (?:1|8)_-3:2, 4D?",S,C
-"^[^R]_1, 7_1:-2, 6_-2:4, 3",c,T
-"^[^R]_1, 2_1:-2, (?:1|8)_-3:2, 4D?",,
-"^[^R]_1:, 4D_1:-2, 3_1:-2, 2_1:2, 3_-3:2, 6",,
-"^[^R]_1:[\-]?., 7_1:-2, 6_-2:2, 8",,
-"^(?:[\-]?.|R)_1:[\-]?., 7_1:-2, 6_R:-2, R",,
-
- */
+*/
 
 #include "tool-autocadence.h"
 #include "tool-dissonant.h"
+#include "tool-extremis.h"
+#include "tool-metpos.h"
+#include "tool-pliner.h"
 #include "Convert.h"
 #include "HumRegex.h"
-#include "tool-dissonant.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <cstdio>
+#include <iterator>
 
 using namespace std;
 
@@ -276,6 +133,8 @@ Tool_autocadence::Tool_autocadence(void) {
 	define("color=s:dodgerblue",         "Color cadence formula notes with given color");
 	define("count|match-count=b",        "Return number of cadence formulas that match");
 	define("i|info=b",                   "Show only information not score");
+	define("t|cadence-table=b",          "Show a table of the counts of each cadence label");
+	define("a|authentic-labels=i:1",     "Authentic strength labels (default 1): 0=skip semplici/plagal, 1=text, 2=text+attenuated, 3=decimal, 4=decimal+attenuated");
 
 	define("M|analytic-markup|markup=b", "Show melodic interval to last note");
 	define("L|last-melody=b",            "Show melodic interval to last note");
@@ -291,6 +150,9 @@ Tool_autocadence::Tool_autocadence(void) {
 //
 
 bool Tool_autocadence::run(HumdrumFileSet& infiles) {
+	// Input may continue in later file sets (command-line stream), so
+	// accumulate -t counts and print the table once in finally().
+	m_deferTableQ = true;
 	bool status = true;
 	for (int i=0; i<infiles.getCount(); i++) {
 		status &= run(infiles[i]);
@@ -353,6 +215,11 @@ void Tool_autocadence::initialize(void) {
 	m_showFormulaIndexQ        =  getBoolean("show-formula-index");
 	m_repeatQ                  =  getBoolean("repeat");
 	m_infoQ                    =  getBoolean("info");
+	m_tableQ                   =  getBoolean("cadence-table");
+	m_authenticLabels          =  getInteger("authentic-labels");
+	if ((m_authenticLabels < 0) || (m_authenticLabels > 4)) {
+		m_authenticLabels = 1;
+	}
 	m_lowestQ                  =  getBoolean("lowest");
 	m_showSuspensionsQ         = !getBoolean("do-not-show-suspensions");
 	m_markupQ                  =  getBoolean("analytic-markup");
@@ -369,10 +236,28 @@ void Tool_autocadence::initialize(void) {
 		m_triadQ   = true;
 	}
 
-	prepareCadenceDefinitions();
-	prepareCadenceLabels();
-	prepareCvfNames();
-	prepareDissonanceNames();
+	// The cadence tables (including the compiled regexes) do not depend on
+	// the options, so build them only once rather than for every input file.
+	if (m_definitions.empty()) {
+		prepareCadenceDefinitions();
+		prepareCadenceLabels();
+		prepareCvfNames();
+		prepareDissonanceNames();
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::finally -- Print the cadence-type table (-t) after
+//     all input files from a file set/stream have been processed.
+//
+
+void Tool_autocadence::finally(void) {
+	if (m_tableQ && m_deferTableQ) {
+		printCadenceTable();
+	}
 }
 
 
@@ -384,15 +269,16 @@ void Tool_autocadence::initialize(void) {
 
 void Tool_autocadence::processFile(HumdrumFile& infile) {
 	m_info.str("");
-	m_barnum = infile.getMeasureNumbers();
+	if (!m_deferTableQ) {
+		m_cadenceTypeCounts.clear();
+	}
+	prepareMeasureNumbers(infile);
 	m_root.resize(infile.getLineCount());
 
 	fillInLastMelodicInterval(infile);
-	if (m_triadQ || m_infoQ) {
-		fillInMajorMinor(infile);
-	}
+	fillInMajorMinor(infile);
 
-	// fill m_pitches and m_lowestPitch
+	// fill m_pitches and m_lowestPitch and m_lowestPitchIndex
 	preparePitchInfo(infile);
 	if (m_printRawDiatonicPitchesQ) {
 		printExtractedPitchInfo(infile);
@@ -401,6 +287,10 @@ void Tool_autocadence::processFile(HumdrumFile& infile) {
 
 	// identify dissonances
 	prepareDissonances(infile);
+
+	// Closing rests must be marked before interval pairings are built,
+	// so a simultaneous close-to-rest counts as an observation.
+	infile.analyzeClosingRests();
 
 	// fill m_intervals
 	prepareIntervalInfo(infile);
@@ -428,13 +318,36 @@ void Tool_autocadence::processFile(HumdrumFile& infile) {
 		}
 	}
 
+	m_plagalArrival.clear();
+	if (m_authenticLabels != 0) {
+		prepareCadenzeSempliciAnalyses(infile);
+		// Uses the extremis bass line prepared above.
+		preparePlagalCadences(infile);
+	}
+
+	// -i: info lines of earlier input files (all output is printed after
+	// the last file, so they must survive this file's score output).
+	string previousInfo = m_infoQ ? m_humdrum_text.str() : "";
+
 	// markup score with matches and CVF
 	markupScore(infile);
 	printScore(infile);
+	if (m_tableQ) {
+		// Cadence-type counts are collected while printing the score.
+		if (m_deferTableQ) {
+			// Counts accumulate across all input files; the table is
+			// printed once in finally().
+			m_humdrum_text.str("");
+		} else {
+			// Single-file use (such as !!!filter: autocadence -t).
+			printCadenceTable();
+		}
+		return;
+	}
 
 	if (m_infoQ) {
 		m_humdrum_text.str("");
-		m_humdrum_text << m_info.str();
+		m_humdrum_text << previousInfo << m_info.str();
 	}
 
 }
@@ -442,39 +355,108 @@ void Tool_autocadence::processFile(HumdrumFile& infile) {
 
 //////////////////////////////
 //
-// Tool_autocadence::fillInMajorMinor --
+// Tool_autocadence::prepareMeasureNumbers -- Measure number of each line
+//     (for -i).  A barline without a number (some scores number only the
+//     first barline) is counted as the previous measure number plus one.
+//     Lines before the first barline are -1.
+//
+
+void Tool_autocadence::prepareMeasureNumbers(HumdrumFile& infile) {
+	m_barnum.assign(infile.getLineCount(), -1);
+	int current = -1;
+	for (int i=0; i<infile.getLineCount(); i++) {
+		if (infile[i].isBarline()) {
+			int number = infile.getMeasureNumber(i);
+			if (number >= 0) {
+				current = number;
+			} else {
+				current = (current < 0) ? 1 : current + 1;
+			}
+		}
+		m_barnum[i] = current;
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::fillInMajorMinor -- Set up the triad analysis of the
+//     file.  --root and -q print every line, so all lines are analyzed now.
+//     Otherwise each line is analyzed when first read with getTriadRoot()
+//     or getTriadQuality(), since only a few places need it (Plagal
+//     candidates and the Cadenze Semplici major-sonority test).
 //
 
 void Tool_autocadence::fillInMajorMinor(HumdrumFile& infile) {
+	m_root.assign(infile.getLineCount(), "");
+	m_quality.assign(infile.getLineCount(), "");
+	m_triadDone.assign(infile.getLineCount(), false);
 
-	m_root.resize(infile.getLineCount());
-	m_quality.resize(infile.getLineCount());
-	vector<string> inversion(infile.getLineCount());
+	m_triadOptions.clear();
+	m_triadOptions["pitches"] = false; // show list of pitches
+	m_triadOptions["class"] = false; // show list of unique pitch classes
+	m_triadOptions["rest"] = false;  // include rest
+	m_triadOptions["low"] = false;   // sort pitches from low to high
+	m_triadOptions["partial"] = true; // include incomplete triads (major/minor thirds)
 
-	map<string, bool> options;
-	options["pitches"] = false; // show list of pitches
-	options["class"] = false; // show list of unique pitch classes
-	options["rest"] = false;  // include rest
-	options["low"] = false;   // sort pitches from low to high
-
-
-	for (int i=0; i<infile.getLineCount(); i++) {
-		std::string value = infile[i].getTriadicQuality(infile, i,
-	 	                              m_quality[i], m_root[i], inversion[i], options);
-		if (m_root[i].empty()) {
-			m_root[i] = ".";
-		}
-		if ((m_quality[i] == "m") || //minor
-		   (m_quality[i] == "-m")) { //incomplete minor
-			infile[i].setValue("auto", "quality", m_quality[i]);
-			infile[i].setValue("auto", "root", m_root[i]);
-			infile[i].setValue("auto", "inversion", inversion[i]);
-		} else if (!m_quality[i].empty()) {
-			infile[i].setValue("auto", "quality", m_quality[i]);
-			infile[i].setValue("auto", "root", m_root[i]);
-			infile[i].setValue("auto", "inversion", inversion[i]);
+	if (m_triadQ) {
+		for (int i=0; i<infile.getLineCount(); i++) {
+			prepareTriad(infile, i);
 		}
 	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::prepareTriad -- Analyze the triad on a line, if not
+//     done yet.
+//
+
+void Tool_autocadence::prepareTriad(HumdrumFile& infile, int line) {
+	if (m_triadDone.at(line)) {
+		return;
+	}
+	m_triadDone[line] = true;
+	string inversion;
+	infile[line].getTriadicQuality(infile, line, m_quality[line], m_root[line],
+			inversion, m_triadOptions);
+	if (m_root[line].empty()) {
+		m_root[line] = ".";
+	}
+	if (!m_quality[line].empty()) {
+		infile[line].setValue("auto", "quality", m_quality[line]);
+		infile[line].setValue("auto", "root", m_root[line]);
+		infile[line].setValue("auto", "inversion", inversion);
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::getTriadRoot -- The --root observation for a line,
+//     such as "F" (major), "g" (minor) or "." (none).
+//
+
+const string& Tool_autocadence::getTriadRoot(HumdrumFile& infile, int line) {
+	prepareTriad(infile, line);
+	return m_root[line];
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::getTriadQuality -- The triad quality for a line,
+//     such as "M", "m", "-m" or "" (none).
+//
+
+const string& Tool_autocadence::getTriadQuality(HumdrumFile& infile, int line) {
+	prepareTriad(infile, line);
+	return m_quality[line];
 }
 
 
@@ -578,10 +560,11 @@ void Tool_autocadence::printScore(HumdrumFile& infile) {
 string Tool_autocadence::getTriadData(HumdrumFile& infile, int line) {
 	string output;
 	if (m_rootQ) {
-		if (m_root[line].empty()) {
+		const string& root = getTriadRoot(infile, line);
+		if (root.empty()) {
 			output += ".";
 		} else {
-			output += m_root[line];
+			output += root;
 		}
 	}
 	return output;
@@ -736,8 +719,8 @@ void Tool_autocadence::addMatchToScore(HumdrumFile& infile, int matchIndex) {
 	int nindex = coord.at(2);
 	auto& info = m_sequences.at(vindex).at(pindex).at(nindex);
 	// get<0> is the sequence string.
-	HTp startL = get<1>(info);  // starting token of cadence formula, lower voice
-	HTp startU = get<2>(info);  // starting token of cadence formula, upper voice
+	HTp startL = std::get<1>(info);  // starting token of cadence formula, lower voice
+	HTp startU = std::get<2>(info);  // starting token of cadence formula, upper voice
 
 	if (startL == NULL) {
 		cerr << "WARNING: startL is NULL" << endl;
@@ -749,7 +732,7 @@ void Tool_autocadence::addMatchToScore(HumdrumFile& infile, int matchIndex) {
 	}
 
 	int lindex = startL->getLineIndex();
-	vector<int>& dindexes = get<3>(info);
+	vector<int>& dindexes = std::get<3>(info);
 	if (dindexes.empty()) {
 		cerr << "WARNING: dindexes is empty" << endl;
 		return;
@@ -767,6 +750,13 @@ void Tool_autocadence::addMatchToScore(HumdrumFile& infile, int matchIndex) {
 	int status = getCadenceEndSliceNotes(endL, endU, count, infile, lindex, vindex, pindex);
 	if (!status) {
 		cerr << "Problem extracting slide end for cadence" << endl;
+		return;
+	}
+
+	// No cadence formula across a section boundary.
+	int firstLine = std::min(lindex, startU->getLineIndex());
+	int lastLine  = std::max(endL->getLineIndex(), endU->getLineIndex());
+	if (hasSectionBreakBetween(infile, firstLine, lastLine)) {
 		return;
 	}
 
@@ -799,6 +789,33 @@ void Tool_autocadence::addMatchToScore(HumdrumFile& infile, int matchIndex) {
 		valueU += to_string(dindex);
 	}
 	endU->setValue("auto", "cvf", valueU);
+
+	bool altizansL   = (funcL == "A") || (funcL == "a");
+	bool altizansU   = (funcU == "A") || (funcU == "a");
+	bool tenorizansL = (funcL == "T") || (funcL == "t") || (funcL == "z");
+	bool tenorizansU = (funcU == "T") || (funcU == "t") || (funcU == "z");
+	if (altizansL || altizansU) {
+		// Altizans present: Phrygian only via initial +6/-6; skip tenorizans test.
+		int semis = getSignedSemitoneHarmonic(startL, startU);
+		if ((semis == 6) || (semis == -6)) {
+			if (altizansL) {
+				endL->setValue("auto", "phrygian", "true");
+			}
+			if (altizansU) {
+				endU->setValue("auto", "phrygian", "true");
+			}
+		}
+	} else if (tenorizansL || tenorizansU) {
+		int semis = getSignedSemitoneHarmonic(startL, startU);
+		if ((semis == 11) || (semis == 1) || (semis == -1) || (semis == -11)) {
+			if (tenorizansL) {
+				endL->setValue("auto", "phrygian", "true");
+			}
+			if (tenorizansU) {
+				endU->setValue("auto", "phrygian", "true");
+			}
+		}
+	}
 
 	if (m_colorQ) {
 		colorNotes(startL, endL);
@@ -964,7 +981,7 @@ bool Tool_autocadence::getCadenceEndSliceNotes(HTp& endL, HTp& endU, int count,
 			lineIndex++;
 			continue;
 		}
-		string& interval = get<0>(m_intervals.at(lineIndex).at(vindex).at(pindex));
+		string& interval = std::get<0>(m_intervals.at(lineIndex).at(vindex).at(pindex));
 		if (!interval.empty()) {
 			counter++;
 			if (counter == count) {
@@ -1065,7 +1082,7 @@ void Tool_autocadence::printMatchCount(void) {
 	int subcount = 0;
 	for (int i=0; i<(int)m_matches.size(); i++) {
 		auto& info = m_sequences.at(m_matches[i][0]).at(m_matches[i][1]).at(m_matches[i][2]);
-		vector<int>& matches = get<3>(info);
+		vector<int>& matches = std::get<3>(info);
 		subcount += (int)matches.size() - 1;
 	}
 
@@ -1074,6 +1091,38 @@ void Tool_autocadence::printMatchCount(void) {
 		m_humdrum_text << "(" << subcount << ")";
 	}
 	m_humdrum_text << endl;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::printCadenceTable -- Print cadence-label counts
+//      (summed over all input files when reading a file set/stream) as a
+//      Humdrum table (**count, **cadence), sorted by count descending.
+//      Only labels that occur at least once are listed.
+//
+
+void Tool_autocadence::printCadenceTable(void) {
+	vector<pair<string, int>> rows(m_cadenceTypeCounts.begin(),
+			m_cadenceTypeCounts.end());
+	sort(rows.begin(), rows.end(),
+			[](const pair<string, int>& a, const pair<string, int>& b) {
+				if (a.second != b.second) {
+					return a.second > b.second;
+				}
+				return a.first < b.first;
+			});
+
+	m_humdrum_text.str("");
+	m_humdrum_text << "**count\t**cadence" << endl;
+	// *cdata tells kernify (run by verovio on staffless input) to render
+	// these spines as text (**cdata-*) instead of hiding them (**xcdata-*).
+	m_humdrum_text << "*cdata\t*cdata" << endl;
+	for (int i=0; i<(int)rows.size(); i++) {
+		m_humdrum_text << rows[i].second << "\t" << rows[i].first << endl;
+	}
+	m_humdrum_text << "*-\t*-" << endl;
 }
 
 
@@ -1095,18 +1144,23 @@ void Tool_autocadence::printMatchCount(void) {
 //
 
 void Tool_autocadence::searchIntervalSequences(void) {
-	HumRegex hre;
 	m_matches.clear();
 	for (int i=0; i<(int)m_sequences.size(); i++) {
 		for (int j=0; j<(int)m_sequences[i].size(); j++) {
 			for (int k=0; k<(int)m_sequences[i][j].size(); k++) {
-				string& feature = get<0>(m_sequences.at(i).at(j).at(k));
+				string& feature = std::get<0>(m_sequences.at(i).at(j).at(k));
 				for (int m=0; m<(int)m_definitions.size(); m++) {
-					if (hre.search(feature, m_definitions.at(m).m_regex)) {
-						vector<int>& matches = get<3>(m_sequences.at(i).at(j).at(k));
+					CadenceDefinition& def = m_definitions.at(m);
+					std::regex_constants::match_flag_type flags = std::regex_constants::match_default;
+					if (!def.m_regex.empty() && (def.m_regex[0] == '^')) {
+						flags = std::regex_constants::match_continuous;
+					}
+					if (regex_search(feature, def.m_compiled, flags)) {
+						vector<int>& matches = std::get<3>(m_sequences.at(i).at(j).at(k));
 						// cerr << "FOUND MATCH: " << m << endl;
 						matches.push_back(m);
 						m_matches.emplace_back(vector<int>{i, j, k});
+						break;
 					}
 				}
 			}
@@ -1131,7 +1185,7 @@ void Tool_autocadence::prepareDefinitionList(set<int>& list) {
 		int& pindex = m_matches.at(i).at(1);
 		int& nindex = m_matches.at(i).at(2);
 		auto& info  = m_sequences.at(vindex).at(pindex).at(nindex);
-		vector<int>& matches = get<3>(info);
+		vector<int>& matches = std::get<3>(info);
 		for (int m=0; m<(int)matches.size(); m++) {
 			int dindex = matches.at(m);
 			list.insert(dindex);
@@ -1171,7 +1225,7 @@ void Tool_autocadence::printSequenceMatches(void) {
 		int& pindex = m_matches.at(i).at(1);
 		int& nindex = m_matches.at(i).at(2);
 		auto& info = m_sequences.at(vindex).at(pindex).at(nindex);
-		vector<int>& matches = get<3>(info);
+		vector<int>& matches = std::get<3>(info);
 		if (matches.empty()) {
 			continue;
 		}
@@ -1197,7 +1251,7 @@ void Tool_autocadence::printSequenceMatches(void) {
 		}
 
 		m_humdrum_text << "\t";
-		string& sequence = get<0>(info);
+		string& sequence = std::get<0>(info);
 		m_humdrum_text << sequence << endl;
 	}
 }
@@ -1213,8 +1267,8 @@ void Tool_autocadence::printSequenceMatches2(void) {
 			}
 			m_humdrum_text << "# Matches for voices " << (i+1) << " TO " << (i+1+j+1) << endl;
 			for (int k=0; k<(int)m_sequences.at(i).at(j).size(); k++) {
-				string& sequence = get<0>(m_sequences.at(i).at(j).at(k));
-				vector<int>& matches = get<3>(m_sequences.at(i).at(j).at(k));
+				string& sequence = std::get<0>(m_sequences.at(i).at(j).at(k));
+				vector<int>& matches = std::get<3>(m_sequences.at(i).at(j).at(k));
 				if (matches.empty()) {
 					continue;
 				}
@@ -1263,7 +1317,7 @@ void Tool_autocadence::printSequenceInfo(void) {
 			m_humdrum_text << endl;
 			m_humdrum_text << "# Sequences for voices " << (i+1) << " TO " << (i+1+j+1) << endl;
 			for (int k=0; k<(int)m_sequences[i][j].size(); k++) {
-				string& sequence = get<0>(m_sequences[i][j][k]);
+				string& sequence = std::get<0>(m_sequences[i][j][k]);
 				m_humdrum_text << sequence << endl;
 			}
 		}
@@ -1333,12 +1387,18 @@ void Tool_autocadence::prepareSinglePairSequences(HumdrumFile& infile, int vinde
 		if (!infile[i].isData()) {
 			continue;
 		}
-		string interval = get<0>(m_intervals.at(i).at(vindex).at(pindex));
+		string interval = std::get<0>(m_intervals.at(i).at(vindex).at(pindex));
 		if (interval.empty()) {
 			continue;
 		}
-		HTp lower = get<1>(m_intervals.at(i).at(vindex).at(pindex));
-		HTp upper = get<2>(m_intervals.at(i).at(vindex).at(pindex));
+		HTp lower = std::get<1>(m_intervals.at(i).at(vindex).at(pindex));
+		HTp upper = std::get<2>(m_intervals.at(i).at(vindex).at(pindex));
+		// Cadence formulas now start at the suspension itself.  Require a
+		// patient/agent pair (s/S against g/G), or a suspension without
+		// agent (m/M) against any other sounding voice.
+		if (!isCadentialSuspensionPair(lower, upper)) {
+			continue;
+		}
 		string sequence = generateSequenceString(infile, i, vindex, pindex);
 // cerr << "ADDING SEQUENCE: " << sequence << endl;
 		m_sequences.at(vindex).at(pindex).emplace_back(sequence, lower, upper, vector<int>{});
@@ -1366,7 +1426,7 @@ void Tool_autocadence::prepareSinglePairSequences(HumdrumFile& infile, int vinde
 string Tool_autocadence::generateSequenceString(HumdrumFile& infile, int lindex, int vindex, int pindex) {
 	vector<string> pieces;
 	for (int i=lindex; i<infile.getLineCount(); i++) {
-		string interval = get<0>(m_intervals.at(i).at(vindex).at(pindex));
+		string interval = std::get<0>(m_intervals.at(i).at(vindex).at(pindex));
 		if (interval.empty()) {
 			continue;
 		}
@@ -1575,7 +1635,7 @@ void Tool_autocadence::printIntervalDataLine(HumdrumFile& infile, int index, int
 			int vindex = m_trackToVoiceIndex.at(track);
 			int tcount = kcount - vindex - 1;
 			for (int j=0; j<tcount; j++) {
-				string value = get<0>(m_intervals.at(index).at(vindex).at(j));
+				string value = std::get<0>(m_intervals.at(index).at(vindex).at(j));
 				if (value == "") {
 					value = ".";
 				}
@@ -1639,7 +1699,7 @@ void Tool_autocadence::printIntervalDataLineScore(HumdrumFile& infile,
 			int vindex = m_trackToVoiceIndex.at(track);
 			int tcount = kcount - vindex - 1;
 			for (int j=0; j<tcount; j++) {
-				string value = get<0>(m_intervals.at(index).at(vindex).at(j));
+				string value = std::get<0>(m_intervals.at(index).at(vindex).at(j));
 				if (value == "") {
 					value = ".";
 				}
@@ -1667,10 +1727,17 @@ void Tool_autocadence::printIntervalDataLineScore(HumdrumFile& infile,
 				labelline << "!LO:TX:a:B:cvf";
 				labelline << ":color=" << m_color;
 				labelline << ":t=" << label;
+				// Full multi-label annotations stay on the note; the cadence
+				// combo only uses each voice's first CVF letter.
+				string firstLabel = label;
+				size_t comma = label.find(',');
+				if (comma != string::npos) {
+					firstLabel = label.substr(0, comma);
+				}
 				if (clabel.empty()) {
-					clabel += label;
+					clabel += firstLabel;
 				} else {
-					clabel += "," + label;
+					clabel += "," + firstLabel;
 				}
 				if (m_popupQ) {
 				 	string fname = getFunctionNames(label);
@@ -1687,40 +1754,78 @@ void Tool_autocadence::printIntervalDataLineScore(HumdrumFile& infile,
 			}
 		}
 	}
+	// Cadenze Semplici (every hard criterion passes) are labeled "Authentic"
+	// with a strength, overriding any CVF-based label and not requiring a CVF
+	// match.  A CVF-table "Authentic" has no strength attached.
+	bool sempliciQ = (m_authenticLabels != 0) &&
+			meetsCadenzeSempliciCriteria(infile, index);
+	// A Plagal arrival on a "9-8-5" or "Phrygian 9-8-5" cadence is merged
+	// into that label ("Plagal 9-8-5", "Plagal Phrygian 9-8-5") rather than
+	// written as a separate label.
+	bool plagalQ = isPlagalArrival(index);
+	bool plagalMergedQ = false;
 	if (!clabel.empty()) {
 		string slabel = sortUniqueChars(clabel);
-		string cadence = m_cadenceLabels[slabel];
-		string infolabel = cadence;
-		if (cadence.empty()) {
-			cadence = "UNKNOWN";
-			infolabel = cadence;
-		} else {
-			HumRegex hre;
-			hre.replaceDestructive(cadence, "\\n", " ", "g");
-			if (cadence.find("\\n") != std::string::npos) {
-				cadence += "\\n";
+		string cadence = sempliciQ ? "Authentic" : getCadenceLabel(slabel);
+		// Empty string = suppressor entry in m_cadenceLabels: no cadence annotation.
+		if (!cadence.empty()) {
+			string infolabel = cadence;
+			// A bassizans (B or b) at the arrival rules out a Phrygian label.
+			bool bassizansQ = (slabel.find_first_of("Bb") != string::npos);
+			bool isPhrygian = !bassizansQ && getPhrygian(infile, index);
+			if (isPhrygian) {
+				if (infolabel.compare(0, 7, "Evaded ") == 0) {
+					infolabel.insert(7, "Phrygian ");
+				} else if (infolabel.compare(0, 10, "Abandoned ") == 0) {
+					infolabel.insert(10, "Phrygian ");
+				} else {
+					infolabel = "Phrygian " + infolabel;
+				}
+			}
+			if (plagalQ && !sempliciQ &&
+					((infolabel == "9-8-5") || (infolabel == "Phrygian 9-8-5"))) {
+				infolabel = "Plagal " + infolabel;
+				plagalMergedQ = true;
+			}
+			if (sempliciQ) {
+				double strength = getCadenzeSempliciStrength(infile, index, slabel);
+				infolabel = writeCadenzeSempliciLine(cadenceline, infolabel, strength);
+			} else {
+				cadenceline << "!!LO:TX:a:B:rj:color=red:cadence:t=";
+				cadenceline << getCadenceDisplayText(infolabel);
+			}
+			// A hidden (comment-only) Cadenze Semplici returns an empty label and
+			// is left out of -t and -i.
+			if (m_tableQ && !infolabel.empty()) {
+				m_cadenceTypeCounts[infolabel]++;
+			}
+			if (m_infoQ && !infolabel.empty()) {
+				m_info << "cvf=" << slabel << "\tcadence=" << infolabel << "\\nZZZ" << "\tM=" << m_barnum.at(index) << "\tfile=" << infile.getFilename() << endl;
 			}
 		}
-		bool isPhrygian = getPhrygian(infile, index);
-		//if (infolabel.find("Vera") != string::npos) {
-		cadenceline << "!!LO:TX:a:B:rj:color=red:cadence:t=";
-		if (isPhrygian) {
-			cadence   = "Phrygian\\n" + cadence;
-			infolabel = "Phrygian " + infolabel;
+	} else if (sempliciQ) {
+		double strength = getCadenzeSempliciStrength(infile, index, "");
+		string infolabel = writeCadenzeSempliciLine(cadenceline, "Authentic", strength);
+		if (m_tableQ && !infolabel.empty()) {
+			m_cadenceTypeCounts[infolabel]++;
 		}
-		if (infolabel.find("Authentic") != string::npos) {
-			if (!m_root[index].empty()) {
-				cadence += "\\n(" + m_root[index] + ")";
-			}
+		if (m_infoQ && !infolabel.empty()) {
+			m_info << "cvf=\tcadence=" << infolabel << "\\nZZZ" << "\tM=" << m_barnum.at(index) << "\tfile=" << infile.getFilename() << endl;
 		}
-		if (infolabel.find("Vera") != string::npos) {
-			if (!m_root[index].empty()) {
-				cadence += " (" + m_root[index] + ")";
-			}
+	}
+
+	// Otherwise Plagal is written in addition to any other cadence label
+	// on the line.
+	if (plagalQ && !plagalMergedQ) {
+		if (!cadenceline.str().empty()) {
+			cadenceline << "\n";
 		}
-		cadenceline << cadence;
+		cadenceline << "!!LO:TX:a:B:rj:color=red:cadence:t=" << getCadenceDisplayText("Plagal");
+		if (m_tableQ) {
+			m_cadenceTypeCounts["Plagal"]++;
+		}
 		if (m_infoQ) {
-			m_info << "cvf=" << slabel << "\tcadence=" << infolabel << "\\nZZZ" << "\tM=" << m_barnum.at(index) << "\tfile=" << infile.getFilename() << endl;
+			m_info << "cvf=" << sortUniqueChars(clabel) << "\tcadence=Plagal\\nZZZ" << "\tM=" << m_barnum.at(index) << "\tfile=" << infile.getFilename() << endl;
 		}
 	}
 
@@ -1832,20 +1937,1980 @@ void Tool_autocadence::printIntervalDataLineScore(HumdrumFile& infile,
 
 //////////////////////////////
 //
-// Tool_autocadence::getPhrygian -- true if approached by a m2.
+// Tool_autocadence::getCadenceDisplayText -- Cadence label as typeset in
+//     the score: one word per line (spaces become "\\n"), with a final
+//     "\\n", such as "Evaded\\nClausula\\nVera\\n" or "Plagal\\n".  The
+//     final "\\n" lifts the label one line, so every label, including
+//     single-word ones, must have it to sit at the same height.
+//     -t and -i keep the spaces.
 //
 
-bool Tool_autocadence::getPhrygian(HumdrumFile& infile, int index) {
-	for (int i=0; i<(int)m_lastmel.at(index).size(); i++) {
-		HTp token = infile[index].token(i);
-		string cvf = token->getValue("auto", "cvf");
-		if ((cvf == "T") || (cvf == "t") || (cvf == "z")) {
-			if (m_lastmel.at(index).at(i) == "-5") {
+string Tool_autocadence::getCadenceDisplayText(const string& label) {
+	string output = label;
+	HumRegex hre;
+	hre.replaceDestructive(output, "\\n", " ", "g");
+	output += "\\n";
+	return output;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::getCadenceLabel -- Look up the CVF combination label.
+//     Cadenze Semplici are checked separately by the caller, since they
+//     override the CVF label.
+//     Returns "UNKNOWN" for CVF combos absent from m_cadenceLabels.
+//     Returns an empty string for suppressor entries (explicit "" values),
+//     which means no cadence annotation should be written.
+//
+
+string Tool_autocadence::getCadenceLabel(const string& cvflabel) {
+	auto it = m_cadenceLabels.find(cvflabel);
+	if (it == m_cadenceLabels.end()) {
+		return "UNKNOWN";
+	}
+	return it->second;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::prepareCadenzeSempliciAnalyses -- Run supporting analyses used
+//     by Cadenze Semplici.  Add new strand preparations here as they are introduced.
+//
+
+void Tool_autocadence::prepareCadenzeSempliciAnalyses(HumdrumFile& infile) {
+	prepareClosingCounts(infile);
+	prepareExtremisBass(infile);
+	prepareAverageNoteDuration(infile);
+	prepareMensurationChanges(infile);
+	preparePlineAttacks(infile);
+	prepareMetricPositions(infile);
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::prepareMetricPositions -- Metric position of every line
+//     from Tool_metpos (1 for the start of a measure, larger numbers for
+//     weaker positions, 0 for none).
+//
+
+void Tool_autocadence::prepareMetricPositions(HumdrumFile& infile) {
+	Tool_metpos metpos;
+	vector<string> argv;
+	argv.push_back("metpos");
+	metpos.process(argv);
+	metpos.getMetricPositions(infile, m_metricPositions);
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::preparePlineAttacks -- Mark the data lines where a voice
+//     starts a poetic line (a *pline observation).  *pline tokens already in
+//     the **kern spines of the input are used when present; otherwise the
+//     poetic lines are computed with Tool_pliner.
+//
+
+void Tool_autocadence::preparePlineAttacks(HumdrumFile& infile) {
+	m_plineAttacks.clear();
+	m_plineAttacks.resize(infile.getLineCount());
+	int trackCount = infile.getTrackCount();
+	for (int i=0; i<infile.getLineCount(); i++) {
+		if (infile[i].isData()) {
+			m_plineAttacks[i].resize(trackCount + 1, false);
+		}
+	}
+
+	// Existing *pline tokens apply to the next data token in their spine.
+	bool found = false;
+	for (int i=0; i<infile.getLineCount(); i++) {
+		if (!infile[i].isInterpretation()) {
+			continue;
+		}
+		for (int j=0; j<infile[i].getFieldCount(); j++) {
+			HTp token = infile.token(i, j);
+			if (!token->isKern()) {
+				continue;
+			}
+			if (token->compare(0, 7, "*pline:") != 0) {
+				continue;
+			}
+			HTp next = token->getNextToken();
+			while (next && !next->isData()) {
+				next = next->getNextToken();
+			}
+			if (!next) {
+				continue;
+			}
+			m_plineAttacks.at(next->getLineIndex()).at(token->getTrack()) = true;
+			found = true;
+		}
+	}
+	if (found) {
+		return;
+	}
+
+	Tool_pliner pliner;
+	vector<string> argv;
+	argv.push_back("pliner");
+	pliner.process(argv);
+	map<int, map<int, string>> plines;
+	pliner.getPlines(infile, plines);
+	for (auto& lineEntry : plines) {
+		int line = lineEntry.first;
+		if ((line < 0) || (line >= (int)m_plineAttacks.size())) {
+			continue;
+		}
+		if (m_plineAttacks[line].empty()) {
+			continue;
+		}
+		for (auto& trackEntry : lineEntry.second) {
+			int track = trackEntry.first;
+			if ((track > 0) && (track <= trackCount)) {
+				m_plineAttacks[line][track] = true;
+			}
+		}
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::prepareMensurationChanges -- Mark the interpretation
+//     lines where any **kern spine changes its time signature (*M), its
+//     mensuration sign (*met), or its original mensuration sign (*omet).
+//     The first value in each spine is not a change, nor is a restatement
+//     of the value that is already active.
+//
+
+void Tool_autocadence::prepareMensurationChanges(HumdrumFile& infile) {
+	m_mensurationChanges.clear();
+	m_mensurationChanges.resize(infile.getLineCount(), false);
+
+	// Active *M, *met and *omet values for each track.
+	vector<vector<string>> active(infile.getTrackCount() + 1, vector<string>(3));
+
+	for (int i=0; i<infile.getLineCount(); i++) {
+		if (!infile[i].isInterpretation()) {
+			continue;
+		}
+		for (int j=0; j<infile[i].getFieldCount(); j++) {
+			HTp token = infile.token(i, j);
+			if (!token->isKern()) {
+				continue;
+			}
+			int kind = -1;
+			if (token->isTimeSignature()) {
+				kind = 0;
+			} else if (token->isMensurationSymbol()) {
+				kind = 1;
+			} else if (token->isOriginalMensurationSymbol()) {
+				kind = 2;
+			}
+			if (kind < 0) {
+				continue;
+			}
+			string& previous = active.at(token->getTrack()).at(kind);
+			if ((!previous.empty()) && (previous != *token)) {
+				m_mensurationChanges[i] = true;
+			}
+			previous = *token;
+		}
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::prepareAverageNoteDuration -- Mean tied duration of
+//     every note attack in the piece (rests, grace notes, null tokens and
+//     tie continuations are ignored).
+//
+
+void Tool_autocadence::prepareAverageNoteDuration(HumdrumFile& infile) {
+	m_averageNoteDuration = 0.0;
+	double sum = 0.0;
+	int count = 0;
+	for (int i=0; i<infile.getLineCount(); i++) {
+		if (!infile[i].isData()) {
+			continue;
+		}
+		for (int j=0; j<infile[i].getFieldCount(); j++) {
+			HTp token = infile.token(i, j);
+			if (!token->isKern()) {
+				continue;
+			}
+			if (token->isNull() || token->isRest() || token->isGrace() ||
+					token->isSecondaryTiedNote()) {
+				continue;
+			}
+			sum += token->getTiedDuration().getFloat();
+			count++;
+		}
+	}
+	if (count > 0) {
+		m_averageNoteDuration = sum / count;
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::prepareClosingCounts -- Count closing voices at each
+//     observation point, using the same metric as Tool_closing.  The closing
+//     tool itself is left unchanged; only its analysis API is reused here.
+//
+
+void Tool_autocadence::prepareClosingCounts(HumdrumFile& infile) {
+	m_closingCounts.clear();
+	m_closingCounts.resize(infile.getLineCount(), -1);
+
+	// A staff with more than one layer can have several closing events on the
+	// same line, but it is a single voice, so count each track only once.
+	vector<bool> counted(infile.getTrackCount() + 1, false);
+
+	for (int i=0; i<infile.getLineCount(); i++) {
+		if (!infile[i].isData()) {
+			continue;
+		}
+		fill(counted.begin(), counted.end(), false);
+		int sum = 0;
+		for (int j=0; j<infile[i].getFieldCount(); j++) {
+			HTp token = infile.token(i, j);
+			if (!infile.isClosingEvent(token)) {
+				continue;
+			}
+			int track = token->getTrack();
+			if (counted[track]) {
+				continue;
+			}
+			counted[track] = true;
+			sum++;
+		}
+		m_closingCounts[i] = sum;
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::meetsCadenzeSempliciCriteria -- Hard criteria: every check
+//     here must pass before a moment is labeled as a Cadenze Semplici
+//     ("Authentic" with a strength).  How strong the
+//     cadence is determined by getCadenzeSempliciStrength().
+//
+
+bool Tool_autocadence::meetsCadenzeSempliciCriteria(HumdrumFile& infile, int index) {
+	// Hard 1: extremis lowest line approaches by an "incorrect" bassizans
+	// (falling fifth or rising fourth), including voice transfers.
+	if (!hasIncorrectBassizans(index)) {
+		return false;
+	}
+
+	// No cadence across a section boundary: the bass note approaching the
+	// arrival must be in the same section.
+	for (int j=1; j<(int)m_bassEvents.size(); j++) {
+		if (m_bassEvents[j].line == index) {
+			if (hasSectionBreakBetween(infile, m_bassEvents[j-1].line, index)) {
+				return false;
+			}
+			break;
+		}
+	}
+
+	// Hard 2: last --root observation before the arrival is an uppercase
+	// letter (major triad or major third).  CVF matches are not required.
+	if (!hasPreviousMajorSonority(infile, index)) {
+		return false;
+	}
+
+	// Hard 3: a voice moves from the leading tone up by semitone onto
+	// the root of the arrival chord, in that same voice, at the arrival.
+	if (!hasLeadingToneToRoot(infile, index)) {
+		return false;
+	}
+
+	return true;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::getCadenzeSempliciStrength -- Soft criteria for a moment that
+//     already passed meetsCadenzeSempliciCriteria().  Each satisfied criterion
+//     scores 1, the total is normalized by the number of criteria to the
+//     range 0..1, and rounded to 3 decimal places.  cvflabel is the sorted
+//     CVF combination at the arrival (empty when there are no CVF labels).
+//     Add further soft criteria as additional checks below.
+//
+
+double Tool_autocadence::getCadenzeSempliciStrength(HumdrumFile& infile, int index,
+		const string& cvflabel) {
+	int score = 0;
+	int total = 0;
+	auto criterion = [&](bool passed) {
+		total++;
+		if (passed) {
+			score++;
+		}
+	};
+	// A criterion worth up to maximum points.
+	auto weightedCriterion = [&](int points, int maximum) {
+		total += maximum;
+		score += points;
+	};
+
+	// Soft 1: a "C" (cantizans) CVF is present at the cadential arrival.
+	criterion(cvflabel.find('C') != string::npos);
+
+	// Soft 2: at least one voice closes at the cadential arrival.
+	criterion(hasClosingVoicesAtArrival(index));
+
+	// Soft 3: no suspension (s/g/S/G) from the arrival through two minims later.
+	criterion(hasNoEnsuingSuspension(infile, index));
+
+	// Soft 4: the highest note of the arrival sonority is not the chord fifth.
+	criterion(!hasFifthAsHighestNote(infile, index));
+
+	// Soft 5: the arrival notes are longer than the piece's average note.
+	criterion(hasLongArrivalNotes(infile, index));
+
+	// Soft 6: the bassizans leap into the arrival happens in one real voice
+	// rather than only in the synthetic lowest line.
+	criterion(hasRealVoiceBassizans(infile, index));
+
+	// Soft 7: a mensuration change happens in the arrival's measure or in
+	// the measure after it.
+	criterion(hasMensurationChange(infile, index));
+
+	// Soft 8: either no voice starts a poetic line at the arrival but at
+	// least one voice starts a poetic line on its next attack after the
+	// arrival, or the arrival's measure ends in a double bar.
+	criterion(hasPlineAfterArrival(infile, index) ||
+			hasDoubleBarEnding(infile, index));
+
+	// Soft 9: the metric position of the arrival: 2 points at the start of
+	// a measure (metpos 1), 1 point at the next strongest position
+	// (metpos 2), and 0 otherwise.
+	weightedCriterion(getMetricPositionPoints(index), 2);
+
+	return std::round(1000.0 * score / total) / 1000.0;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::getCadenzeSempliciStrengthText -- Cadenze Semplici strength printed
+//     with up to 3 decimal places and trailing zeros dropped, such as
+//     "0.667", "0.3", "1.0" or "0.0".
+//
+
+string Tool_autocadence::getCadenzeSempliciStrengthText(double strength) {
+	char buffer[32];
+	snprintf(buffer, sizeof(buffer), "%.3f", strength);
+	string output = buffer;
+	output.erase(output.find_last_not_of('0') + 1);
+	if (!output.empty() && (output.back() == '.')) {
+		output += '0';
+	}
+	return output;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::getCadenzeSempliciCategory -- Strength category for -a 1/2:
+//     "Strong Authentic" (>= 0.75), "Weak Authentic" (>= 0.45) or
+//     "Attenuated Authentic" (< 0.45).
+//
+
+string Tool_autocadence::getCadenzeSempliciCategory(double strength) {
+	if (strength >= 0.75) {
+		return "Strong Authentic";
+	} else if (strength >= 0.45) {
+		return "Weak Authentic";
+	}
+	return "Attenuated Authentic";
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::writeCadenzeSempliciLine -- Write the cadence line for a
+//     Cadenze Semplici moment.  label is "Authentic", possibly with a prefix
+//     such as "Phrygian ".  Modes for -a (--authentic-labels):
+//        0: Cadenze Semplici and Plagal analyses skipped (this function
+//           is not called)
+//        1: text category (Strong/Weak/Attenuated Authentic);
+//           Attenuated written as a comment that verovio does not display
+//        2: same as 1, with Attenuated displayed
+//        3: decimal strength; Attenuated written as a hidden comment
+//        4: decimal strength, all displayed
+//     Default is mode 1.  Returns the label used for -t counts and -i info:
+//     the category in modes 1/2, or "Authentic 0.5" style in modes 3/4.
+//     Returns an empty string for a hidden cadence, which -t and -i skip.
+//
+
+string Tool_autocadence::writeCadenzeSempliciLine(ostream& out, const string& label,
+		double strength) {
+	int mode = m_authenticLabels;
+	bool textQ = (mode <= 2);
+	bool hiddenQ = ((mode == 1) || (mode == 3)) &&
+			(getCadenzeSempliciCategory(strength) == "Attenuated Authentic");
+
+	string output = label;
+	if (textQ) {
+		size_t pos = output.find("Authentic");
+		if (pos != string::npos) {
+			output.replace(pos, 9, getCadenzeSempliciCategory(strength));
+		}
+	}
+	string strengthText = getCadenzeSempliciStrengthText(strength);
+
+	if (hiddenQ) {
+		// Plain global comment: kept in the score but not typeset.
+		out << "!!" << output;
+		if (!textQ) {
+			out << ": " << strengthText;
+		}
+		return "";
+	}
+	if (!textQ) {
+		output += " " + strengthText;
+	}
+	out << "!!LO:TX:a:B:rj:color=red:cadence:t=" << getCadenceDisplayText(output);
+	return output;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasFifthAsHighestNote -- True when the highest sounding
+//     pitch at the arrival (including notes sustained into it) is a perfect
+//     fifth above the arrival root.
+//
+
+bool Tool_autocadence::hasFifthAsHighestNote(HumdrumFile& infile, int index) {
+	int rootPc = arrivalRootPitchClass(infile, index);
+	if (rootPc < 0) {
+		return false;
+	}
+	int highest = 0;
+	vector<int> midis = infile[index].getMidiPitchesResolveNull();
+	for (int midi : midis) {
+		int m = midi < 0 ? -midi : midi;
+		if (m > highest) {
+			highest = m;
+		}
+	}
+	if (highest <= 0) {
+		return false;
+	}
+	return (highest - rootPc + 120) % 12 == 7;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasLongArrivalNotes -- True when the mean tied duration
+//     of the notes attacked at the arrival is greater than the average note
+//     duration of the whole piece.
+//
+
+bool Tool_autocadence::hasLongArrivalNotes(HumdrumFile& infile, int index) {
+	if ((index < 0) || (index >= infile.getLineCount())) {
+		return false;
+	}
+	if (!infile[index].isData()) {
+		return false;
+	}
+	double sum = 0.0;
+	int count = 0;
+	for (int j=0; j<infile[index].getFieldCount(); j++) {
+		HTp token = infile.token(index, j);
+		if (!token->isKern()) {
+			continue;
+		}
+		if (token->isNull() || token->isRest() || token->isGrace() ||
+				token->isSecondaryTiedNote()) {
+			continue;
+		}
+		sum += token->getTiedDuration().getFloat();
+		count++;
+	}
+	if (count == 0) {
+		return false;
+	}
+	return (sum / count) > m_averageNoteDuration;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasMensurationChange -- True when a mensuration change
+//     (see prepareMensurationChanges) happens anywhere in the measure that
+//     contains the arrival or in the measure after it.
+//
+
+bool Tool_autocadence::hasMensurationChange(HumdrumFile& infile, int index) {
+	if ((index < 0) || (index >= (int)m_mensurationChanges.size())) {
+		return false;
+	}
+
+	// Before the arrival: back to the barline that starts its measure.
+	for (int i=index-1; i>=0; i--) {
+		if (infile[i].isBarline()) {
+			break;
+		}
+		if (m_mensurationChanges[i]) {
+			return true;
+		}
+	}
+
+	// After the arrival: stop at the barline that ends the following measure.
+	int barlines = 0;
+	for (int i=index+1; i<infile.getLineCount(); i++) {
+		if (infile[i].isBarline()) {
+			barlines++;
+			if (barlines >= 2) {
+				break;
+			}
+		}
+		if (m_mensurationChanges[i]) {
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasPlineAfterArrival -- True when no voice has a *pline
+//     observation at the arrival, and at least one voice has a *pline
+//     observation on its next note attack after the arrival.  That attack
+//     must be in the arrival's measure or in one of the two measures after
+//     it.
+//
+
+bool Tool_autocadence::hasPlineAfterArrival(HumdrumFile& infile, int index) {
+	if ((index < 0) || (index >= (int)m_plineAttacks.size())) {
+		return false;
+	}
+	if (m_plineAttacks[index].empty()) {
+		return false;
+	}
+	for (bool plineQ : m_plineAttacks[index]) {
+		if (plineQ) {
+			return false;
+		}
+	}
+
+	// Voices whose next attack after the arrival has already been checked.
+	vector<bool> done(infile.getTrackCount() + 1, false);
+
+	// Stop at the barline that ends the second measure after the arrival.
+	int barlines = 0;
+	for (int i=index+1; i<infile.getLineCount(); i++) {
+		if (infile[i].isBarline()) {
+			barlines++;
+			if (barlines >= 3) {
+				break;
+			}
+			continue;
+		}
+		if (!infile[i].isData()) {
+			continue;
+		}
+		for (int j=0; j<infile[i].getFieldCount(); j++) {
+			HTp token = infile.token(i, j);
+			if (!token->isKern()) {
+				continue;
+			}
+			int track = token->getTrack();
+			if (done[track]) {
+				continue;
+			}
+			if (token->isNull() || token->isRest() || token->isSecondaryTiedNote()) {
+				continue;
+			}
+			done[track] = true;
+			if (m_plineAttacks[i][track]) {
 				return true;
 			}
 		}
 	}
 	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasDoubleBarEnding -- True when the barline that ends
+//     the arrival's measure is a double bar in any **kern spine: a final
+//     barline (==), a double bar (=||), or a repeat sign (such as =:|! or
+//     =!|:).
+//
+
+bool Tool_autocadence::hasDoubleBarEnding(HumdrumFile& infile, int index) {
+	if ((index < 0) || (index >= infile.getLineCount())) {
+		return false;
+	}
+	for (int i=index+1; i<infile.getLineCount(); i++) {
+		if (infile[i].isBarline()) {
+			return isDoubleBarline(infile, i);
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::isDoubleBarline -- True when a barline line is a double
+//     bar in any **kern spine: a final barline (==), a double bar (=||), or
+//     a repeat sign (such as =:|! or =!|:).
+//
+
+bool Tool_autocadence::isDoubleBarline(HumdrumFile& infile, int index) {
+	if (!infile[index].isBarline()) {
+		return false;
+	}
+	for (int j=0; j<infile[index].getFieldCount(); j++) {
+		HTp token = infile.token(index, j);
+		if (!token->isKern()) {
+			continue;
+		}
+		if ((token->find("==") != string::npos) ||
+				(token->find("||") != string::npos) ||
+				(token->find("|!") != string::npos) ||
+				(token->find("!|") != string::npos)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::getMetricPositionPoints -- Points for the metric
+//     position of the arrival: 2 for metpos 1, 1 for metpos 2, else 0.
+//
+
+int Tool_autocadence::getMetricPositionPoints(int index) {
+	if ((index < 0) || (index >= (int)m_metricPositions.size())) {
+		return 0;
+	}
+	switch (m_metricPositions[index]) {
+		case 1:  return 2;
+		case 2:  return 1;
+		default: return 0;
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasRealVoiceBassizans -- True when a single voice
+//     carries the extremis bassizans leap: it attacks the arrival bass
+//     pitch, and its own previous note is the previous extremis bass pitch.
+//     A leap that only exists in the synthetic line (a voice transfer)
+//     returns false.
+//
+
+bool Tool_autocadence::hasRealVoiceBassizans(HumdrumFile& infile, int index) {
+	if ((index < 0) || (index >= (int)m_extremisB40.size())) {
+		return false;
+	}
+	int arrivalB40 = m_extremisB40[index];
+	int previousB40 = m_extremisPrevB40[index];
+	if ((arrivalB40 <= 0) || (previousB40 <= 0)) {
+		return false;
+	}
+
+	auto hasPitch = [](HTp token, int b40) -> bool {
+		vector<string> subtokens = token->getSubtokens();
+		for (const string& subtoken : subtokens) {
+			if (Convert::kernToBase40(subtoken) == b40) {
+				return true;
+			}
+		}
+		return false;
+	};
+
+	for (int j=0; j<infile[index].getFieldCount(); j++) {
+		HTp token = infile.token(index, j);
+		if (!token->isKern()) {
+			continue;
+		}
+		if (token->isNull() || token->isRest() || token->isSecondaryTiedNote()) {
+			continue;
+		}
+		if (!hasPitch(token, arrivalB40)) {
+			continue;
+		}
+		HTp prev = token->getPreviousToken();
+		while (prev) {
+			if (prev->isData() && !prev->isNull()) {
+				break;
+			}
+			prev = prev->getPreviousToken();
+		}
+		if (!prev || prev->isRest()) {
+			continue;
+		}
+		if (hasPitch(prev, previousB40)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::preparePlagalCadences -- Mark the arrival lines of
+//     Plagal (IV-I) cadences in m_plagalArrival.  No suspension is needed.
+//
+//     The score is cut into triad slices: runs of consecutive sonorities
+//     with the same triad in the triad analysis (getTriadicQuality(), as
+//     used by the triad tool and --root).  Sonorities that are not full
+//     triads (dyads, unisons, other chords) are ignored.  A slice ends when
+//     a different triad starts, when all parts rest, at a double barline or
+//     section label (*>), or at the end of the piece.  Only major and minor
+//     slices can be the I or IV below, so a diminished or augmented slice
+//     between them breaks the progression.
+//
+//     Two slices in a row (with no all-part rest between them) form a
+//     Plagal (IV - I) cadence when, using the extremis lowest line as the bass:
+//       - Last slice (I): its main bass note, the pitch class sounding the
+//         longest in the slice, is the final.  The triad root is the final
+//         (root position), and the final is in the bass at the arrival
+//         point (the start of the slice).
+//       - First slice (IV): the triad root is a fourth above the final,
+//         and the bass touches that pitch class (root position at some point).
+//       - The bass moves directly from the fourth to the final at the
+//         arrival, down a perfect fourth or up a perfect fifth (or a
+//         compound of these), with no rest or other note between them.
+//       - These bass notes (the first slice's fourth and the final at the
+//         arrival point) come from the same real voice: the voice sounding
+//         the extremis note.
+//       - In that voice, the arrival note is the last note of a section:
+//         only rests (or nothing) come between it and a double barline,
+//         a section label or the end of the piece.  Another note (even a
+//         repeated final) before that disqualifies it.
+//       - The last slice is at least as long as the IV slice (or the
+//         bass final has a terminal long mark, so it is held longer).
+//       - The last slice ends a section, or is longer than the slice that
+//         follows it.  A section ends at the end of the piece, at an
+//         all-part rest, or at a double barline or section label (*>)
+//         where the slice ends.
+//     The arrival is where the bass arrives on the final: the first line of
+//     the last slice, or earlier when the final triad is delayed (such as
+//     by a suspension) and the bass final is attacked during the IV
+//     slice, then held into the final triad.  The IV slice is then
+//     measured up to the bass arrival.
+//
+//     Slices are only built where a cadence is possible: around bass notes
+//     that are approached by the Plagal bass leap and that end a section
+//     in their voice (see hasPlagalBassLeap() and hasPlagalSectionEnd()).
+//     The slices there are the same as a scan of the whole piece would
+//     give (see findSliceWindowStart()).
+//
+
+void Tool_autocadence::preparePlagalCadences(HumdrumFile& infile) {
+	m_plagalArrival.assign(infile.getLineCount(), false);
+	prepareTerminalLong(infile);
+
+	// Each candidate is the bass note at the arrival point (the extremis
+	// note sounding where the I slice starts).  The criteria that only
+	// need the bass line are checked first, so the triad slices are only
+	// built around the few bass notes that pass them.  The bass leap is
+	// two array lookups, so it is checked before the section ending.
+	for (int e=1; e<(int)m_bassEvents.size(); e++) {
+		if (!hasPlagalBassLeap(e)) {
+			continue;
+		}
+		// The I slice starts while the bass note sounds, which can include
+		// earlier zero-duration lines at the same time as its attack.
+		const BassEvent& bass = m_bassEvents[e];
+		int firstLine = bass.line;
+		for (int i=bass.line-1; i>=0; i--) {
+			if (!infile[i].isData()) {
+				continue;
+			}
+			if (infile[i].getDurationFromStart() < bass.start) {
+				break;
+			}
+			firstLine = i;
+		}
+		if (!hasPlagalSectionEnd(infile, e, firstLine)) {
+			continue;
+		}
+		markPlagalSlices(infile, e, firstLine);
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasPlagalBassLeap -- True when the bass moves into
+//     bass note eventIndex down a perfect fourth or up a perfect fifth (or
+//     compounds), with no rest between them, and the two notes share a
+//     real voice.
+//
+
+bool Tool_autocadence::hasPlagalBassLeap(int eventIndex) {
+	if (eventIndex < 1) {
+		return false;
+	}
+	const BassEvent& bass = m_bassEvents.at(eventIndex);
+	int b40 = m_extremisB40.at(bass.line);
+	int prevB40 = m_extremisPrevB40.at(bass.line);
+	if ((b40 <= 0) || (prevB40 <= 0)) {
+		return false; // no previous note, or a rest comes before this one
+	}
+	int leap = b40 - prevB40;
+	if (!(((leap < 0) && (-leap % 40 == 17)) || ((leap > 0) && (leap % 40 == 23)))) {
+		return false;
+	}
+	return (bass.voices & m_bassEvents[eventIndex-1].voices) != 0;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasPlagalSectionEnd -- True when, on a data line where
+//     the I slice could start (while bass note eventIndex sounds), a voice
+//     sounding the bass note and the note before it is on its last note
+//     of a section.
+//
+
+bool Tool_autocadence::hasPlagalSectionEnd(HumdrumFile& infile, int eventIndex,
+		int firstLine) {
+	const BassEvent& bass = m_bassEvents.at(eventIndex);
+	unsigned long long voices = bass.voices & m_bassEvents.at(eventIndex-1).voices;
+	for (int i=firstLine; i<infile.getLineCount(); i++) {
+		if (!infile[i].isData()) {
+			continue;
+		}
+		if (infile[i].getDurationFromStart() >= bass.end) {
+			break;
+		}
+		if (hasBassSectionEnd(infile, i, voices, bass.pc)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::markPlagalSlices -- Build the triad slices around bass
+//     note eventIndex and mark each Plagal arrival whose I slice starts
+//     while that note sounds.
+//
+
+void Tool_autocadence::markPlagalSlices(HumdrumFile& infile, int eventIndex,
+		int firstLine) {
+	const BassEvent& bass = m_bassEvents.at(eventIndex);
+	int startLine = findSliceWindowStart(infile, firstLine);
+	bool endQ = buildTriadSlices(infile, startLine, bass.end);
+	assignSliceBass();
+	for (int k=1; k<(int)m_slices.size(); k++) {
+		if ((m_slices[k].start < bass.start) || (m_slices[k].start >= bass.end)) {
+			continue;
+		}
+		bool lastSliceQ = (k == (int)m_slices.size() - 1);
+		if (lastSliceQ && !endQ) {
+			continue; // never happens: the window ends after the next slice
+		}
+		int arrivalLine = getPlagalArrivalLine(infile, k, lastSliceQ);
+		if (arrivalLine >= 0) {
+			m_plagalArrival.at(arrivalLine) = true;
+		}
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::isSliceTriad -- True when the line is a full triad
+//     that can start or continue a triad slice.
+//
+
+bool Tool_autocadence::isSliceTriad(HumdrumFile& infile, int line) {
+	const string& quality = getTriadQuality(infile, line);
+	if ((quality != "M") && (quality != "m") && (quality != "d") && (quality != "A")) {
+		return false;
+	}
+	return rootObservationToPitchClass(getTriadRoot(infile, line)) >= 0;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::isSectionBreakLine -- True for a double barline or a
+//     section label (the lines that hasSectionBreak() looks for).
+//
+
+bool Tool_autocadence::isSectionBreakLine(HumdrumFile& infile, int line) {
+	if (isDoubleBarline(infile, line)) {
+		return true;
+	}
+	if (infile[line].isInterpretation()) {
+		for (int j=0; j<infile[line].getFieldCount(); j++) {
+			HTp token = infile.token(line, j);
+			if ((token->compare(0, 2, "*>") == 0) &&
+					(token->find('[') == string::npos)) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::findSliceWindowStart -- The line where the slice open
+//     just before firstLine starts (the slice of the last triad before
+//     firstLine), or 0 when there is no triad before it.  Starting from
+//     there, buildTriadSlices() produces the same slices as a scan of the
+//     whole piece.
+//
+
+int Tool_autocadence::findSliceWindowStart(HumdrumFile& infile, int firstLine) {
+	// The last triad before firstLine (a line where all parts rest is never
+	// a triad).
+	int last = -1;
+	for (int i=firstLine-1; i>=0; i--) {
+		if (infile[i].isData() && isSliceTriad(infile, i)) {
+			last = i;
+			break;
+		}
+	}
+	if (last < 0) {
+		return 0;
+	}
+	// Its slice starts at the earliest triad with the same root before it,
+	// with no all-part rest, section break or other triad between them.
+	string root = getTriadRoot(infile, last);
+	int sliceStart = last;
+	for (int i=last-1; i>=0; i--) {
+		if (!infile[i].isData()) {
+			if (isSectionBreakLine(infile, i)) {
+				break;
+			}
+			continue;
+		}
+		if (getPitchClassMask(infile, i) == 0) {
+			break;
+		}
+		if (!isSliceTriad(infile, i)) {
+			continue;
+		}
+		if (getTriadRoot(infile, i) != root) {
+			break;
+		}
+		sliceStart = i;
+	}
+	return sliceStart;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::buildTriadSlices -- Cut the score into triad slices
+//     (see preparePlagalCadences()) in m_slices, starting at startLine
+//     with no slice open.  Stops after closing the first slice that starts
+//     at or after stopTime.  Returns true when the end of the piece was
+//     reached.
+//
+
+bool Tool_autocadence::buildTriadSlices(HumdrumFile& infile, int startLine,
+		HumNum stopTime) {
+	m_slices.clear();
+	TriadSlice current;
+	bool openQ = false;
+
+	auto closeSlice = [&](HumNum endTime, int endLine) {
+		if (openQ) {
+			current.end = endTime;
+			current.endLine = endLine;
+			m_slices.push_back(current);
+			openQ = false;
+		}
+	};
+	auto doneQ = [&]() {
+		return !m_slices.empty() && (m_slices.back().start >= stopTime);
+	};
+
+	for (int i=startLine; i<infile.getLineCount(); i++) {
+		if (!infile[i].isData()) {
+			if (openQ && hasSectionBreak(infile, i + 1) && !hasSectionBreak(infile, i)) {
+				// A double barline or section label ends the slice.
+				current.sectionEndQ = true;
+				closeSlice(infile[i].getDurationFromStart(), i);
+				if (doneQ()) {
+					return false;
+				}
+			}
+			continue;
+		}
+		HumNum time = infile[i].getDurationFromStart();
+		int pcMask = getPitchClassMask(infile, i);
+		if (pcMask == 0) {
+			// All parts rest.
+			closeSlice(time, i);
+			if (doneQ()) {
+				return false;
+			}
+			continue;
+		}
+		if (!isSliceTriad(infile, i)) {
+			// Not a full triad: ignored.
+			continue;
+		}
+		const string& root = getTriadRoot(infile, i);
+		if (openQ && (current.root == root)) {
+			continue;
+		}
+		closeSlice(time, i);
+		if (doneQ()) {
+			return false;
+		}
+		current = TriadSlice();
+		current.startLine = i;
+		current.start     = time;
+		current.root      = root;
+		current.rootPc    = rootObservationToPitchClass(root);
+		current.quality   = getTriadQuality(infile, i);
+		current.majorQ    = (current.quality == "M") || (current.quality == "A");
+		openQ = true;
+	}
+	closeSlice(infile.getScoreDuration(), infile.getLineCount());
+	return true;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::assignSliceBass -- Bass time per pitch class in each
+//     slice of m_slices (slices and bass events are both in time order and
+//     do not overlap).
+//
+
+void Tool_autocadence::assignSliceBass(void) {
+	int first = 0;
+	for (TriadSlice& slice : m_slices) {
+		while ((first < (int)m_bassEvents.size()) &&
+				(m_bassEvents[first].end <= slice.start)) {
+			first++;
+		}
+		HumNum longest = 0;
+		for (int j=first; j<(int)m_bassEvents.size(); j++) {
+			const BassEvent& bass = m_bassEvents[j];
+			if (bass.start >= slice.end) {
+				break;
+			}
+			HumNum start = (bass.start > slice.start) ? bass.start : slice.start;
+			HumNum end   = (bass.end   < slice.end)   ? bass.end   : slice.end;
+			if (end <= start) {
+				continue;
+			}
+			slice.bassDur[bass.pc] += end - start;
+			slice.bassVoices[bass.pc] |= bass.voices;
+			if ((bass.start <= slice.start) && (bass.end > slice.start)) {
+				slice.startBassPc = bass.pc;
+				slice.startBassVoices = bass.voices;
+				slice.startBassLine = bass.line;
+				slice.startBassTime = bass.start;
+			}
+			// Ties go to the pitch class heard first.
+			if (slice.bassDur[bass.pc] > longest) {
+				longest = slice.bassDur[bass.pc];
+				slice.mainBassPc = bass.pc;
+			}
+		}
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::getPlagalArrivalLine -- The arrival line when slices
+//     k-1 (IV) and k (I) of m_slices form a Plagal cadence, otherwise -1.
+//     lastSliceQ: slice k is the last slice of the piece.
+//
+
+int Tool_autocadence::getPlagalArrivalLine(HumdrumFile& infile, int k,
+		bool lastSliceQ) {
+	const TriadSlice& plagal  = m_slices[k-1];
+	const TriadSlice& arrival = m_slices[k];
+	auto majorMinor = [](const TriadSlice& slice) {
+		return (slice.quality == "M") || (slice.quality == "m");
+	};
+	int final = arrival.mainBassPc;
+	int fourth = (final + 5) % 12;
+	// The bass may arrive on the final before the final triad sounds
+	// (such as under a suspension): attacked during the IV slice
+	// and held into the final triad.
+	bool bassFirstQ = (arrival.startBassTime > plagal.start) &&
+			(arrival.startBassTime < arrival.start);
+	// The IV and I slices must be consecutive: no all-part rest between
+	// them, and the IV not ended by a section break.
+	if (plagal.sectionEndQ || (plagal.end != arrival.start)) {
+		return -1;
+	}
+	if (!majorMinor(plagal) || !majorMinor(arrival)) {
+		return -1;
+	}
+	if ((final < 0) || (arrival.rootPc != final)) {
+		return -1;
+	}
+	// The final must be in the bass at the arrival point itself.
+	if (arrival.startBassPc != final) {
+		return -1;
+	}
+	if ((plagal.rootPc != fourth) || (plagal.bassDur[fourth] <= 0)) {
+		return -1;
+	}
+	// The bass notes above must all come from the same real voice.
+	unsigned long long voices = plagal.bassVoices[fourth] & arrival.startBassVoices;
+	if (voices == 0) {
+		return -1;
+	}
+	// The bass moves directly from the fourth to the final, down a
+	// perfect fourth or up a perfect fifth (or compounds), in that voice.
+	int bassLine = arrival.startBassLine;
+	int b40 = (bassLine >= 0) ? m_extremisB40.at(bassLine) : 0;
+	int prevB40 = (bassLine >= 0) ? m_extremisPrevB40.at(bassLine) : 0;
+	if ((b40 <= 0) || (prevB40 <= 0)) {
+		return -1; // no previous note, or a rest comes before the final
+	}
+	int leap = b40 - prevB40;
+	if (!(((leap < 0) && (-leap % 40 == 17)) || ((leap > 0) && (leap % 40 == 23)))) {
+		return -1;
+	}
+	unsigned long long prevVoices = 0;
+	for (int j=1; j<(int)m_bassEvents.size(); j++) {
+		if (m_bassEvents[j].line == bassLine) {
+			prevVoices = m_bassEvents[j-1].voices;
+			break;
+		}
+	}
+	voices &= prevVoices;
+	if (voices == 0) {
+		return -1;
+	}
+	// The arrival note ends a section in the bass voice.
+	if (!hasBassSectionEnd(infile, arrival.startLine, voices, final)) {
+		return -1;
+	}
+	// The arrival point is where the bass arrives on the final.
+	int    arrivalLine = arrival.startLine;
+	HumNum arrivalTime = arrival.start;
+	if (bassFirstQ) {
+		arrivalLine = arrival.startBassLine;
+		arrivalTime = arrival.startBassTime;
+	}
+	HumNum arrivalDur = arrival.end - arrivalTime;
+	// A bass final with a terminal long mark is held beyond its written
+	// duration, so it is long enough.
+	if ((arrivalDur < (arrivalTime - plagal.start)) &&
+			!hasTerminalLongBass(infile, arrival.startLine, voices, final)) {
+		return -1;
+	}
+	bool sectionEndQ = arrival.sectionEndQ || lastSliceQ ||
+			(m_slices[k+1].start != arrival.end) || // all-part rest follows
+			hasSectionBreak(infile, arrival.endLine);
+	if (!sectionEndQ) {
+		const TriadSlice& next = m_slices[k+1];
+		if (arrivalDur <= (next.end - next.start)) {
+			return -1;
+		}
+	}
+	return arrivalLine;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::prepareTerminalLong -- Store the **kern signifier for
+//     terminal longs from the file's RDF records (such as "l" for
+//     !!!RDF**kern: l = terminal long), as Tool_kern2mens does.
+//
+
+void Tool_autocadence::prepareTerminalLong(HumdrumFile& infile) {
+	m_terminalLong.clear();
+	HumRegex hre;
+	for (int i=infile.getLineCount() - 1; i>=0; i--) {
+		if (infile[i].hasSpines() || !infile[i].isReferenceRecord()) {
+			continue;
+		}
+		if (infile[i].getReferenceKey() != "RDF**kern") {
+			continue;
+		}
+		string value = infile[i].getReferenceValue();
+		if (hre.search(value, "^\\s*([^\\s]+)\\s*=\\s*(.*)\\s*$")) {
+			string signifier  = hre.getMatch(1);
+			string definition = hre.getMatch(2);
+			if (hre.search(definition, "terminal\\s+long") ||
+					hre.search(definition, "long\\s+note")) {
+				m_terminalLong = signifier;
+				return;
+			}
+		}
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasTerminalLongBass -- True when, in one of the given
+//     voices (track bits) sounding pitch class pc on the given line, that
+//     note (or one of its tied parts) has the terminal long signifier.
+//
+
+bool Tool_autocadence::hasTerminalLongBass(HumdrumFile& infile, int line,
+		unsigned long long voices, int pc) {
+	if (m_terminalLong.empty()) {
+		return false;
+	}
+	for (int j=0; j<infile[line].getFieldCount(); j++) {
+		HTp token = infile.token(line, j);
+		if (!token->isKern() || (token->getTrack() >= 64) ||
+				!((voices >> token->getTrack()) & 1ULL)) {
+			continue;
+		}
+		HTp note = token->isNull() ? token->resolveNull() : token;
+		if (!note || note->isNull() || note->isRest()) {
+			continue;
+		}
+		vector<int> pitches;
+		note->getMidiPitches(pitches);
+		bool foundQ = false;
+		for (int pitch : pitches) {
+			int m = std::abs(pitch);
+			if ((m > 0) && ((m % 12) == pc)) {
+				foundQ = true;
+			}
+		}
+		if (!foundQ) {
+			continue;
+		}
+		// Back up to the attack, then check every tied part.
+		while (note && note->isSecondaryTiedNote()) {
+			note = note->getPreviousNNDT();
+		}
+		while (note) {
+			if (note->find(m_terminalLong) != string::npos) {
+				return true;
+			}
+			HTp next = note->getNextNNDT();
+			if (!next || !next->isSecondaryTiedNote()) {
+				break;
+			}
+			note = next;
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasBassSectionEnd -- True when, in one of the given
+//     voices (track bits) sounding pitch class pc on the given line, that
+//     note is the voice's last note before a double barline or section
+//     label (*>), or the end of the piece.  Tied continuations are part of
+//     the note, and rests may follow it; any new attack (including a
+//     repeated note) before the section ends disqualifies it.
+//
+
+bool Tool_autocadence::hasBassSectionEnd(HumdrumFile& infile, int line,
+		unsigned long long voices, int pc) {
+	for (int j=0; j<infile[line].getFieldCount(); j++) {
+		HTp token = infile.token(line, j);
+		if (!token->isKern() || (token->getTrack() >= 64) ||
+				!((voices >> token->getTrack()) & 1ULL)) {
+			continue;
+		}
+		HTp note = token->isNull() ? token->resolveNull() : token;
+		if (!note || note->isNull() || note->isRest()) {
+			continue;
+		}
+		vector<int> pitches;
+		note->getMidiPitches(pitches);
+		bool foundQ = false;
+		for (int pitch : pitches) {
+			int m = std::abs(pitch);
+			if ((m > 0) && ((m % 12) == pc)) {
+				foundQ = true;
+			}
+		}
+		if (!foundQ) {
+			continue;
+		}
+		HTp next = note->getNextNNDT();
+		while (next && next->isSecondaryTiedNote()) {
+			note = next;
+			next = next->getNextNNDT();
+		}
+		// Rests may follow before the section ends.
+		while (next && next->isRest()) {
+			next = next->getNextNNDT();
+		}
+		if (!next) {
+			return true; // last note of the piece in this voice
+		}
+		// A section break between the arrival note and the next note.
+		if (hasSectionBreakBetween(infile, note->getLineIndex(), next->getLineIndex())) {
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::isPlagalArrival -- True when a Plagal cadence arrives
+//     on this line (see preparePlagalCadences()).
+//
+
+bool Tool_autocadence::isPlagalArrival(int index) {
+	if ((index < 0) || (index >= (int)m_plagalArrival.size())) {
+		return false;
+	}
+	return m_plagalArrival[index];
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasSectionBreakBetween -- True when a double barline
+//     or a section label (*>name) comes after line startLine and before
+//     line endLine.  Cadences are not detected across such a boundary.
+//
+
+bool Tool_autocadence::hasSectionBreakBetween(HumdrumFile& infile,
+		int startLine, int endLine) {
+	if (startLine < 0) {
+		startLine = 0;
+	}
+	if (endLine > infile.getLineCount()) {
+		endLine = infile.getLineCount();
+	}
+	for (int i=startLine+1; i<endLine; i++) {
+		if (isDoubleBarline(infile, i)) {
+			return true;
+		}
+		if (infile[i].isInterpretation()) {
+			for (int k=0; k<infile[i].getFieldCount(); k++) {
+				HTp label = infile.token(i, k);
+				if ((label->compare(0, 2, "*>") == 0) &&
+						(label->find('[') == string::npos)) {
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasSectionBreak -- True when a double barline or a
+//     section label (*>name) comes just before the given line, after the
+//     last data line before it.  Used to test whether a triad slice ends
+//     a section; endLine is the line where the slice ends.
+//
+
+bool Tool_autocadence::hasSectionBreak(HumdrumFile& infile, int endLine) {
+	if (endLine > infile.getLineCount()) {
+		endLine = infile.getLineCount();
+	}
+	for (int i=endLine-1; i>=0; i--) {
+		if (infile[i].isData()) {
+			return false;
+		}
+		if (isDoubleBarline(infile, i)) {
+			return true;
+		}
+		if (infile[i].isInterpretation()) {
+			for (int j=0; j<infile[i].getFieldCount(); j++) {
+				HTp token = infile.token(i, j);
+				if ((token->compare(0, 2, "*>") == 0) &&
+						(token->find('[') == string::npos)) {
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::getPitchClassMask -- Pitch classes sounding on a data
+//     line, including notes sustained into it, as bits (bit 0 = C).
+//     Returns 0 when all parts rest.
+//
+
+int Tool_autocadence::getPitchClassMask(HumdrumFile& infile, int index) {
+	int mask = 0;
+	vector<int> midis = infile[index].getMidiPitchesResolveNull();
+	for (int midi : midis) {
+		int m = (midi < 0) ? -midi : midi;
+		if (m > 0) {
+			mask |= 1 << (m % 12);
+		}
+	}
+	return mask;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::prepareExtremisBass -- Get the synthetic lowest-line
+//     events from Tool_extremis, then store the melodic interval from the
+//     previous event on the input line where each note event starts.
+//     Continuation lines of an event (null tokens and tie sustainations)
+//     keep 0 so cadence labels only apply to the bass arrival.
+//
+
+void Tool_autocadence::prepareExtremisBass(HumdrumFile& infile) {
+	m_extremisLastmel.clear();
+	m_extremisLastmel.resize(infile.getLineCount(), 0);
+	m_extremisPrevB40.clear();
+	m_extremisPrevB40.resize(infile.getLineCount(), 0);
+	m_extremisB40.clear();
+	m_extremisB40.resize(infile.getLineCount(), 0);
+
+	Tool_extremis extremis;
+	vector<Tool_extremis::SynthEvent> events;
+	extremis.getEvents(infile, events);
+
+	m_bassEvents.clear();
+	for (const Tool_extremis::SynthEvent& event : events) {
+		if (event.isRest || (event.b40 <= 0)) {
+			continue;
+		}
+		BassEvent bass;
+		bass.line  = event.startLine;
+		bass.start = infile[event.startLine].getDurationFromStart();
+		bass.end   = bass.start + event.duration;
+		int midi   = Convert::base40ToMidiNoteNumber(event.b40);
+		bass.pc    = midi % 12;
+		// Real voices sounding this lowest note where the event starts.
+		for (int j=0; j<infile[event.startLine].getFieldCount(); j++) {
+			HTp token = infile.token(event.startLine, j);
+			if (!token->isKern()) {
+				continue;
+			}
+			HTp note = token->isNull() ? token->resolveNull() : token;
+			if (!note || note->isNull() || note->isRest()) {
+				continue;
+			}
+			vector<int> pitches;
+			note->getMidiPitches(pitches);
+			for (int pitch : pitches) {
+				if ((std::abs(pitch) == midi) && (token->getTrack() < 64)) {
+					bass.voices |= 1ULL << token->getTrack();
+				}
+			}
+		}
+		m_bassEvents.push_back(bass);
+	}
+
+	for (int i=1; i<(int)events.size(); i++) {
+		const Tool_extremis::SynthEvent& event = events[i];
+		const Tool_extremis::SynthEvent& previous = events[i-1];
+		if (event.isRest || previous.isRest) {
+			// Intervals into or out of a rest are "R" (stored as 0).
+			continue;
+		}
+		m_extremisB40.at(event.startLine) = event.b40;
+		m_extremisPrevB40.at(event.startLine) = previous.b40;
+		string iname = getIntervalName(to_string(event.b40 - previous.b40));
+		int value = 0;
+		if (iname != "R") {
+			try {
+				value = stoi(iname);
+			} catch (...) {
+				value = 0;
+			}
+		}
+		m_extremisLastmel.at(event.startLine) = value;
+	}
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasIncorrectBassizans -- True when the extremis lowest
+//     line attacks at this slice, approached by a falling fifth (-5) or a
+//     rising fourth (4), including compound equivalents (e.g. rising 11th,
+//     falling 12th) and voice transfers.
+//
+
+bool Tool_autocadence::hasIncorrectBassizans(int index) {
+	if ((index < 0) || (index >= (int)m_extremisLastmel.size())) {
+		return false;
+	}
+	int lastmel = m_extremisLastmel[index];
+	// Reduce compound diatonic intervals by octave (7) into a simple form.
+	// 11→4, 18→4, -12→-5, etc.
+	int n = lastmel;
+	while (n > 8) {
+		n -= 7;
+	}
+	while (n < -8) {
+		n += 7;
+	}
+	if ((n == 4) || (n == -5)) {
+		return true;
+	}
+	// getIntervalName leaves some compound base-40 diffs unmapped (P11=57,
+	// P12=63, …).  Treat those as rising-fourth / falling-fifth classes.
+	int rem = std::abs(lastmel) % 40;
+	if ((lastmel > 0) && (rem == 17)) {
+		return true;  // rising perfect fourth (+ octaves)
+	}
+	if ((lastmel < 0) && (rem == 23)) {
+		return true;  // falling perfect fifth (+ octaves)
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasClosingVoicesAtArrival -- True when the closing-voice
+//     count at the cadential arrival is greater than 0.  A 0 (or non-data
+//     line) blocks the Cadenze Semplici label.
+//
+
+bool Tool_autocadence::hasClosingVoicesAtArrival(int index) {
+	if ((index < 0) || (index >= (int)m_closingCounts.size())) {
+		return false;
+	}
+	return m_closingCounts[index] > 0;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasNoEnsuingSuspension -- True when no voice has a
+//     suspension or agent label (s, g, S, G) from the cadential arrival
+//     through two minims later, inclusive of both endpoints.  A minim is a
+//     half note (Humdrum duration 2).
+//
+
+bool Tool_autocadence::hasNoEnsuingSuspension(HumdrumFile& infile, int index) {
+	if ((index < 0) || (index >= infile.getLineCount())) {
+		return false;
+	}
+
+	HumNum start = infile[index].getDurationFromStart();
+	HumNum stop  = start + HumNum(4);  // two minims later
+
+	for (int i=index; i<infile.getLineCount(); i++) {
+		if (!infile[i].isData()) {
+			continue;
+		}
+		HumNum t = infile[i].getDurationFromStart();
+		if (t > stop) {
+			break;
+		}
+		for (int j=0; j<infile[i].getFieldCount(); j++) {
+			HTp token = infile.token(i, j);
+			if (!token->isKern()) {
+				continue;
+			}
+			if (isSuspensionLabel(token->getValue("auto", "dissonance"))) {
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::isSuspensionLabel -- True for suspension-family labels
+//     from the dissonance analysis: binary/ternary suspension or agent
+//     (s/S/g/G), fake suspension (f/F), or suspension without agent (m/M).
+//
+
+bool Tool_autocadence::isSuspensionLabel(const string& label) {
+	if (label.empty()) {
+		return false;
+	}
+	for (char c : label) {
+		if ((c == 's') || (c == 'S') || (c == 'g') || (c == 'G') ||
+				(c == 'f') || (c == 'F') || (c == 'm') || (c == 'M')) {
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::isCadentialSuspensionPair -- True when this sounding
+//     voice pair should open a cadence-formula search:
+//       * s/S only against a paired g/G (patient against agent)
+//       * m/M (suspension without agent) against any other sounding voice
+//
+
+bool Tool_autocadence::isCadentialSuspensionPair(HTp lower, HTp upper) {
+	if ((!lower) || (!upper)) {
+		return false;
+	}
+	string dissL = lower->getValue("auto", "dissonance");
+	string dissU = upper->getValue("auto", "dissonance");
+
+	auto hasChars = [](const string& label, const char* chars) -> bool {
+		if (label.empty()) {
+			return false;
+		}
+		for (char c : label) {
+			for (const char* p = chars; *p; p++) {
+				if (c == *p) {
+					return true;
+				}
+			}
+		}
+		return false;
+	};
+
+	// Suspension without agent: pair with any other sounding voice.
+	if (hasChars(dissL, "mM") || hasChars(dissU, "mM")) {
+		return true;
+	}
+
+	// Normal suspension: patient (s/S) only against agent (g/G).
+	bool patientL = hasChars(dissL, "sS");
+	bool patientU = hasChars(dissU, "sS");
+	bool agentL   = hasChars(dissL, "gG");
+	bool agentU   = hasChars(dissU, "gG");
+	return (patientL && agentU) || (patientU && agentL);
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasPreviousMajorSonority -- True when the last --root
+//     observation before the arrival starts with an uppercase letter, which
+//     is the proxy for a major triad or a major third.
+//
+
+bool Tool_autocadence::hasPreviousMajorSonority(HumdrumFile& infile, int index) {
+	for (int i=index-1; i>=0; i--) {
+		if (i >= (int)m_root.size()) {
+			continue;
+		}
+		const string& root = getTriadRoot(infile, i);
+		if (root.empty() || (root == ".")) {
+			continue;
+		}
+		return isUppercaseRootObservation(root);
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::isUppercaseRootObservation -- True when a --root token
+//     contains an alphabetic pitch letter that is uppercase.
+//
+
+bool Tool_autocadence::isUppercaseRootObservation(const string& root) {
+	for (unsigned char c : root) {
+		if (std::isalpha(c)) {
+			return std::isupper(c);
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::hasLeadingToneToRoot -- True when a voice attacks the
+//     arrival-chord root at the cadential arrival, approached in that same
+//     voice by a rising semitone (the leading tone).  A leading tone that
+//     merely sounds in another voice, or that does not resolve in the same
+//     voice, does not count.  A unison/octave arrival has no --root token;
+//     the shared sounding pitch class is still treated as the root.
+//
+
+bool Tool_autocadence::hasLeadingToneToRoot(HumdrumFile& infile, int index) {
+	if ((index < 0) || (index >= infile.getLineCount())) {
+		return false;
+	}
+	if (!infile[index].isData()) {
+		return false;
+	}
+
+	int rootPc = arrivalRootPitchClass(infile, index);
+	if (rootPc < 0) {
+		return false;
+	}
+
+	for (int j=0; j<infile[index].getFieldCount(); j++) {
+		HTp token = infile.token(index, j);
+		if (!token->isKern()) {
+			continue;
+		}
+		if (token->isNull() || token->isRest() || token->isSecondaryTiedNote()) {
+			continue;
+		}
+
+		vector<int> arrivalMidi = token->getMidiPitches();
+		HTp prev = token->getPreviousToken();
+		while (prev) {
+			if (prev->isData() && !prev->isNull()) {
+				break;
+			}
+			prev = prev->getPreviousToken();
+		}
+		if (!prev || prev->isRest()) {
+			continue;
+		}
+		vector<int> prevMidi = prev->getMidiPitches();
+
+		for (int arrival : arrivalMidi) {
+			int arr = arrival < 0 ? -arrival : arrival;
+			if (arr <= 0) {
+				continue;
+			}
+			if ((arr % 12) != rootPc) {
+				continue;
+			}
+			for (int previous : prevMidi) {
+				int pre = previous < 0 ? -previous : previous;
+				if (pre <= 0) {
+					continue;
+				}
+				if (arr - pre == 1) {
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::arrivalRootPitchClass -- Pitch class (C=0) of the
+//     arrival sonority.  Prefer the --root observation; when that is missing
+//     (unison/octave arrivals print "."), use the single shared sounding
+//     pitch class.  Mixed unclassified sonorities return -1.
+//
+
+int Tool_autocadence::arrivalRootPitchClass(HumdrumFile& infile, int index) {
+	if (index < 0 || index >= infile.getLineCount()) {
+		return -1;
+	}
+	if (index < (int)m_root.size()) {
+		int rootPc = rootObservationToPitchClass(getTriadRoot(infile, index));
+		if (rootPc >= 0) {
+			return rootPc;
+		}
+	}
+
+	vector<int> midis = infile[index].getMidiPitchesResolveNull();
+	int found = -1;
+	for (int midi : midis) {
+		int m = midi < 0 ? -midi : midi;
+		if (m <= 0) {
+			continue;
+		}
+		int pc = m % 12;
+		if (found < 0) {
+			found = pc;
+		} else if (found != pc) {
+			return -1;
+		}
+	}
+	return found;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::rootObservationToPitchClass -- Pitch class (C=0) of a
+//     --root token such as "F", "B♭", or "g".  Returns -1 if none.
+//
+
+int Tool_autocadence::rootObservationToPitchClass(const string& root) {
+	if (root.empty() || (root == ".")) {
+		return -1;
+	}
+
+	int pc = -1;
+	int i = 0;
+	for (; i<(int)root.size(); i++) {
+		char letter = std::toupper((unsigned char)root[i]);
+		switch (letter) {
+			case 'C': pc =  0; break;
+			case 'D': pc =  2; break;
+			case 'E': pc =  4; break;
+			case 'F': pc =  5; break;
+			case 'G': pc =  7; break;
+			case 'A': pc =  9; break;
+			case 'B': pc = 11; break;
+			default: continue;
+		}
+		i++;
+		break;
+	}
+	if (pc < 0) {
+		return -1;
+	}
+
+	while (i < (int)root.size()) {
+		if (root[i] == '#') {
+			pc++;
+			i++;
+			continue;
+		}
+		if (root[i] == '-') {
+			pc--;
+			i++;
+			continue;
+		}
+		if (root.compare(i, 3, "\u266D") == 0) { // ♭
+			pc--;
+			i += 3;
+			continue;
+		}
+		if (root.compare(i, 3, "\u266F") == 0) { // ♯
+			pc++;
+			i += 3;
+			continue;
+		}
+		break;
+	}
+
+	pc %= 12;
+	if (pc < 0) {
+		pc += 12;
+	}
+	return pc;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::getPhrygian -- true when addMatchToScore marked a
+//     formula as Phrygian: A/a with first harmonic ±6 (aug. 4th), or else
+//     T/t/z with first harmonic ±1 or ±11.  A/a short-circuits the
+//     tenorizans test for that match.
+//
+
+bool Tool_autocadence::getPhrygian(HumdrumFile& infile, int index) {
+	for (int i=0; i<infile[index].getFieldCount(); i++) {
+		HTp token = infile[index].token(i);
+		if (!token->getValue("auto", "phrygian").empty()) {
+			return true;
+		}
+	}
+	return false;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_autocadence::getSignedSemitoneHarmonic -- Signed MIDI-semitone
+//     harmonic interval between lower-staff and upper-staff notes of a
+//     cadence-formula slice, reduced modulo 12 into [-11, 11].  Unison
+//     and octave map to 0.  Returns 0 if either pitch is missing.
+//
+
+int Tool_autocadence::getSignedSemitoneHarmonic(HTp lower, HTp upper) {
+	auto firstMidi = [](HTp token) -> int {
+		vector<int> midis = token->getMidiPitchesResolveNull();
+		for (int midi : midis) {
+			int absMidi = midi < 0 ? -midi : midi;
+			if (absMidi > 0) {
+				return absMidi;
+			}
+		}
+		return 0;
+	};
+
+	int midiL = firstMidi(lower);
+	int midiU = firstMidi(upper);
+	if ((midiL == 0) || (midiU == 0)) {
+		return 0;
+	}
+	return (midiU - midiL) % 12;
 }
 
 
@@ -2016,7 +4081,7 @@ void Tool_autocadence::preparePitchInfo(HumdrumFile& infile) {
 	prepareDiatonicPitches(infile);
 
 	// Now find the lowest sounding pitch for each data row in the file:
-	prepareLowestPitches();
+	prepareLowestPitches(infile);
 }
 
 
@@ -2028,30 +4093,47 @@ void Tool_autocadence::preparePitchInfo(HumdrumFile& infile) {
 //     with middle C being 28 (7 * 4).  Rests are 0.
 //
 
-void Tool_autocadence::prepareLowestPitches(void) {
+void Tool_autocadence::prepareLowestPitches(HumdrumFile& infile) {
 	m_lowestPitch.clear();
 	m_lowestPitch.resize(m_pitches.size());
-	std::fill(m_lowestPitch.begin(), m_lowestPitch.end(), 0);
+	// -1 = unset; first sounding pitch on the line replaces it.
+	std::fill(m_lowestPitch.begin(), m_lowestPitch.end(), -1);
 
-	for (int i=0; i<(int)m_pitches.size(); i++) {
-		int lowest = -1;
-		for (int j=0; j<(int)m_pitches[i].size(); j++) {
+	m_lowestPitchIndex.clear();
+	m_lowestPitchIndex.resize(m_pitches.size());
+	std::fill(m_lowestPitchIndex.begin(), m_lowestPitchIndex.end(), 0);
+
+	for (int line=0; line<(int)m_pitches.size(); line++) {
+		HTp token = infile.token(line, 0);
+		if (!token->getOwner()->hasSpines()) {
+			continue;
+		}
+		for (int j=0; j<(int)m_pitches[line].size(); j++) {
 			// Using abs since negative integers represent sustained notes:
-			int b7 = std::abs(m_pitches.at(i).at(j));
+			int b7 = std::abs(m_pitches.at(line).at(j));
 			if (b7 > 0) {
-				if (lowest == -1) {
-					lowest = b7;
-				} else if (b7 < lowest) {
-					lowest = b7;
+				// Warning: Not assuming chords
+				if (m_lowestPitch.at(line) == -1) {
+					m_lowestPitch.at(line) = b7;
+					m_lowestPitchIndex.at(line) = j;
+				} else if (b7 < m_lowestPitch.at(line)) {
+					m_lowestPitch.at(line) = b7;
+					m_lowestPitchIndex.at(line) = j;
 				}
 			}
+
 		}
-		if (lowest < 0) {
-			m_lowestPitch.at(i) = 0;
-		} else {
-			m_lowestPitch.at(i) = lowest;
+		if (m_lowestPitch.at(line) == -1) {
+			m_lowestPitch.at(line) = 0;
+			continue;
 		}
+		HTp ltoken = infile.token(line, m_lowestPitchIndex.at(line));
+		ltoken->setValue("auto", "lowest", "xxx");
+		//cerr << ">>>>>>>> LINE : " << line << endl;
+		//cerr << "TOKEN: " << ltoken << endl;
+		////cerr << "!!LOWEST: " << m_lowestPitch.at(line) << "\tINDEX: " << m_lowestPitchIndex.at(line) << endl;
 	}
+
 }
 
 
@@ -2100,8 +4182,8 @@ void Tool_autocadence::prepareIntervalInfo(HumdrumFile& infile) {
 			int pcount = vcount - j - 1;
 			m_intervals[i][j].resize(pcount);
 			for (int k=0; k<pcount; k++) {
-				get<1>(m_intervals[i][j][k]) = NULL;
-				get<2>(m_intervals[i][j][k]) = NULL;
+				std::get<1>(m_intervals[i][j][k]) = NULL;
+				std::get<2>(m_intervals[i][j][k]) = NULL;
 			}
 		}
 	}
@@ -2212,7 +4294,10 @@ void Tool_autocadence::generateCounterpointStrings(vector<HTp>& kspines, int vin
 		return;
 	}
 
-	// Remove cases where there is not at least one note attack in the pairings.
+	// Keep slices with a note attack in either voice, a rest onset in either
+	// voice (so a rest against a sustained/tied note is not skipped), or where
+	// both voices move to a closing rest.  Double-sustains (no new attack and
+	// no rest onset) are skipped.
 	vector<vector<HTp>> newpairings(2);
 	newpairings[0].reserve(10000);
 	newpairings[1].reserve(10000);
@@ -2220,9 +4305,16 @@ void Tool_autocadence::generateCounterpointStrings(vector<HTp>& kspines, int vin
 		if (pairings[0][i]->isNullToken() && pairings[1][i]->isNullToken()) {
 			continue;
 		}
-		if (!(pairings[0][i]->isNoteAttack() || pairings[1][i]->isNoteAttack())) {
-			// both notes are sustaining in this slice.
-			// deal with rests here as well, allowing one rest slice between note pairings.
+		bool attackQ = pairings[0][i]->isNoteAttack() ||
+				pairings[1][i]->isNoteAttack();
+		bool restOnsetQ = (!pairings[0][i]->isNullToken() && pairings[0][i]->isRest()) ||
+				(!pairings[1][i]->isNullToken() && pairings[1][i]->isRest());
+		bool closingRestQ = pairings[0][i]->isRest() &&
+				pairings[1][i]->isRest() &&
+				pairings[0][i]->getValueBool("auto", "closingRest") &&
+				pairings[1][i]->getValueBool("auto", "closingRest");
+		if (!attackQ && !restOnsetQ && !closingRestQ) {
+			// Skip slices where both voices sustain without a new attack or rest.
 			continue;
 		}
 		//if (pairings[0][i]->isRest() || pairings[1][i]->isRest()) {
@@ -2281,8 +4373,11 @@ string Tool_autocadence::generateCounterpointString(vector<vector<HTp>>& pairing
 	}
 
 	// Determine if there is a fourth above the lowest sounding note
-	// for the current pair of voices:
+	// for the current pair of voices (either member of the pair may be
+	// the fourth above the bass; when voices are crossed the lower staff
+	// can hold that fourth while the upper staff holds the bass).
 	int lowU = 0;
+	int lowL = 0;
 	int lowest = m_lowestPitch.at(lineIndex);
 	if (lowest == 0) {
 		// do nothing
@@ -2290,9 +4385,12 @@ string Tool_autocadence::generateCounterpointString(vector<vector<HTp>>& pairing
 		if (b7U != 0) {
 			lowU = getDiatonicInterval(lowest, b7U);
 		}
+		if (b7L != 0) {
+			lowL = getDiatonicInterval(lowest, b7L);
+		}
 	}
 	string dissonant4;
-	if (lowU == 4) {
+	if ((lowU == 4) || (lowL == 4)) {
 		dissonant4 = "D";
 	}
 
@@ -2334,8 +4432,8 @@ string Tool_autocadence::generateCounterpointString(vector<vector<HTp>>& pairing
 	}
 
 	string output = hint;
-	if (hint == "4") {
-		// only marking dissonances for 4
+	// Mark dissonant fourths for both uncrossed (4) and crossed (-4) pairs.
+	if ((hint == "4") || (hint == "-4")) {
 		output += dissonant4;
 	}
 	output += "_";
@@ -2423,144 +4521,255 @@ void Tool_autocadence::fillNotes(vector<HTp>& voice, HTp exinterp) {
 //
 
 void Tool_autocadence::prepareCadenceDefinitions(void) {
-	m_definitions.clear();
-	m_definitions.reserve(200);
+	static const char* const definitions[][4] = {
 
-	// /* Index */                 LowserCVF, UpperCVF, Name, Regex
-	/*   0 */ addCadenceDefinition("", "",		"__1",	R"(^(?:-?\d+|R)_1:-?\d+, 7_1:-2, 6_R:-2, R_)");
-	/*   1 */ addCadenceDefinition("", "",		"__2",	R"(^[^R]_1, 2_1:-2, (?:1|8)_-3:2, 4D?_)");
-	/*   2 */ addCadenceDefinition("", "",		"__3",	R"(^[^R]_1:, 4D_1:-2, 3_1:-2, 2_1:2, 3_-3:2, 6_)");
-	/*   3 */ addCadenceDefinition("", "",		"__4",	R"(^[^R]_1:-?\d+, 7_1:-2, 6_-2:2, 8_)");
-	/*   4 */ addCadenceDefinition("A", "T",	"AT1",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_-2:1, -2_2:1, -3_2:-2, -5_)");
-	/*   5 */ addCadenceDefinition("A", "T",	"AT2",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_-2:1, -2_3:-2, -5_)");
-	/*   6 */ addCadenceDefinition("A", "T",	"AT3",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_1:1, -3_-2:1, -2_3:-2, -5_)");
-	/*   7 */ addCadenceDefinition("A", "T",	"AT4",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_2:-2, -5_)");
-	/*   8 */ addCadenceDefinition("B", "C", 	"BC1",  R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_(?:4|-5):2, (?:1|8)_)");
-	/*   9 */ addCadenceDefinition("B", "C",	"BC2",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]), 4D_1:-2, 3_1:-2, 2_1:2, 3_1:1, 3_-5:2, 8_)");
-	/*  10 */ addCadenceDefinition("B", "C",	"BC3",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_-5:2, 8_)");
-	/*  11 */ addCadenceDefinition("B", "C",	"BC4",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:-2, 2_-5:3, 8_)");
-	/*  12 */ addCadenceDefinition("B", "C",	"BC5",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_-5:2, 8_)");
-	/*  13 */ addCadenceDefinition("B", "C",	"BC6",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:1, 3_-5:2, 8_)");
-	/*  14 */ addCadenceDefinition("B", "C",	"BC7",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_-5:3, 8_)");
-	/*  15 */ addCadenceDefinition("B", "C",	"BC8",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_1:2, 3_-5:2, 8_)");
-	/*  16 */ addCadenceDefinition("B", "C",	"BC9",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_4:2, (?:8|1)_)");
-	/*  17 */ addCadenceDefinition("B", "C",	"BC10",	R"(^3_1:2, 4D_1:-2, 3_(?:4|-5):2, (?:1|8)_)");
-	/*  18 */ addCadenceDefinition("B", "C",	"BC11",	R"(^5_1:-2, 4D_1:-2, 3_(?:4|-5):2, (?:1|8)_)");
-	/*  19 */ addCadenceDefinition("B", "c",	"Bc1",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_(?:4|-5):(?:4|-5), 3_)");
-	/*  20 */ addCadenceDefinition("C", "B",	"CB1",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_-2:1, -2_2:1, -3_2:(?:-5|4), -8_)");
-	/*  21 */ addCadenceDefinition("C", "B",	"CB2",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_-2:1, -2_2:1, -3_2:4, (?:1|-8)_)");
-	/*  22 */ addCadenceDefinition("C", "B",	"CB3",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_-2:1, -2_3:-5, -8_)");
-	/*  23 */ addCadenceDefinition("C", "B",	"CB4",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_-2:1, -2_3:4, (?:1|-8)_)");
-	/*  24 */ addCadenceDefinition("C", "B",	"CB5",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_1:1, -3_-2:1, -2_3:-5, -8_)");
-	/*  25 */ addCadenceDefinition("C", "B",	"CB6",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_1:1, -3_-2:1, -2_3:4, (?:1|-8)_)");
-	/*  26 */ addCadenceDefinition("C", "B",	"CB7",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_2:-5, -8_)");
-	/*  27 */ addCadenceDefinition("C", "B",	"CB8",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_2:4, -8_)");
-	/*  28 */ addCadenceDefinition("C", "B",	"CB9",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_2:4, 1_)");
-	/*  29 */ addCadenceDefinition("C", "Q",	"CQ1",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_2:(?:-5|4), 5_)");
-	/*  30 */ addCadenceDefinition("C", "T",	"CT1",	R"(^(?:-?\d+|R)_1:-?\d+, -7_-2:1, -6_-2:1, -5_2:1, -6_2:-2, -8_)");
-	/*  31 */ addCadenceDefinition("C", "T",	"CT2",	R"(^(?:-?\d+|R)_1:-?\d+, -7_-2:1, -6_-2:1, -5_3:-2, -8_)");
-	/*  32 */ addCadenceDefinition("C", "T",	"CT3",	R"(^(?:-?\d+|R)_1:-?\d+, -7_-2:1, -6_1:1, -6_-2:1, -5_3:-2, -8_)");
-	/*  33 */ addCadenceDefinition("C", "T",	"CT4",	R"(^(?:-?\d+|R)_1:-?\d+, -7_-2:1, -6_2:-2, -8_)");
-	/*  34 */ addCadenceDefinition("C", "T",	"CT5",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_-2:1, 4D?_2:1, 3_2:-2, (?:1|8)_)");
-	/*  35 */ addCadenceDefinition("C", "T",	"CT6",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_-2:1, 4D?_3:-2, (?:1|8)_)");
-	/*  36 */ addCadenceDefinition("C", "T",	"CT7",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_1:1, 3_-2:1, 4D?_2:1, 3_2:-2, (?:1|8)_)");
-	/*  37 */ addCadenceDefinition("C", "T",	"CT8",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_1:1, 3_-2:1, 4D?_3:-2, (?:1|8)_)");
-	/*  38 */ addCadenceDefinition("C", "T",	"CT9",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_1:1, 3_2:-2, (?:1|8)_)");
-	/*  39 */ addCadenceDefinition("C", "T",	"CT10",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_2:-2, (?:1|8)_)");
-	/*  40 */ addCadenceDefinition("C", "T",	"CT11",	R"(^3_2:1, 2_-2:1, 3_2:-2, (?:1|8)_)");
-//	/*  41 */ addCadenceDefinition("C", "T",	"CT11",	R"(^8_-2:1, 2_-2:1, 3_2:-2, (?:1|8)_)");
-	/*  42 */ addCadenceDefinition("C", "t",	"ct1",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_-2:1, 4D?_2:1, 3_1:1, 3_2:2, 3_)");
-	/*  43 */ addCadenceDefinition("C", "t",	"ct2",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_1:1, 3_-2:1, 4D?_2:1, 3_2:2, 3_)");
-	/*  44 */ addCadenceDefinition("C", "t",	"ct3",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_2:2, 3_)");
-	/*  45 */ addCadenceDefinition("C", "t",	"ct4",	R"(^3_2:1, 2_-2:1, 3_2:2, 3_)");
-	/*  46 */ addCadenceDefinition("C", "u",	"Cu1",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_-2:1, -2_2:1, -3_2:-3, -6_)");
-	/*  47 */ addCadenceDefinition("C", "u",	"Cu2",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_-2:1, -2_3:-3, -6_)");
-	/*  48 */ addCadenceDefinition("C", "u",	"Cu3",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_1:1, -3_-2:1, -2_3:-3, -6_)");
-	/*  49 */ addCadenceDefinition("C", "u",	"Cu4",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_2:-3, -6_)");
-	/*  50 */ addCadenceDefinition("C", "z",	"Cz1",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_2:R, R_)");
-	/*  51 */ addCadenceDefinition("L", "C",	"LC1",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_8:2, (?:4|-5)_)");
-	/*  52 */ addCadenceDefinition("L", "C",	"LC2",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:-2, 2_8:3, (?:4|-5)_)");
-	/*  53 */ addCadenceDefinition("L", "C",	"LC3",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_1:2, 3_8:2, (?:4|-5)_)");
-	/*  54 */ addCadenceDefinition("L", "C",	"LC4",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_8:3, (?:4|-5)_)");
-	/*  55 */ addCadenceDefinition("L", "C",	"LC5",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:1, 3_8:2, (?:4|-5)_)");
-	/*  56 */ addCadenceDefinition("L", "C",	"LC6",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_8:2, (?:4|-5)_)");
-	/*  57 */ addCadenceDefinition("P", "C",	"PC1",	R"(^(?:R_1|-?\d+_-?[^1]):1, 2_1:-2, 1_-4:2, 5_)");
-	/*  58 */ addCadenceDefinition("P", "C",	"PC2",	R"(^(?:R_1|-?\d+_-?[^1]):1, 2_1:-2, 8_(?:5|-4):2, 5_)");
-	/*  59 */ addCadenceDefinition("P", "C",	"PC3",	R"(^(?:R_1|-?\d+_-?[^1]):1, 2_1:-2, 8_1:1, 8_(?:5|-4):2, 5_)");
-	/*  60 */ addCadenceDefinition("Q", "C",	"QC1",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_-5:2, 4D?_)");
-	/*  61 */ addCadenceDefinition("Q", "C",	"QC2",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_4:2, -5_)");
-	/*  62 */ addCadenceDefinition("Q", "C",	"QC3",	R"(^(?:R_1|-?\d+_-?[^1]):1, 7_1:-2, 6_(?:-5|4):2, 4D?_)");
-	/*  63 */ addCadenceDefinition("Q", "C",	"QC4",	R"(^(?:R_1|-?\d+_-?[^1]):1, 7_1:-2, 6_1:1, 6_(?:-5|4):2, 4D?_)");
-	/*  64 */ addCadenceDefinition("S", "C",	"SC1",	R"(^(?:R_1|-?\d+_-?[^1]):1, 2_1:-2, (?:1|8)_-3:2, 4D?_)");
-	/*  65 */ addCadenceDefinition("S", "C",	"SC2",	R"(^(?:R_1|-?\d+_-?[^1]):1, 2_1:-2, (?:1|8)_1:1, (?:1|8)_-3:2, 4D?_)");
-	/*  66 */ addCadenceDefinition("T", "A",	"TA1",	R"(^(?:R_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_-2:2, 5_)");
-	/*  67 */ addCadenceDefinition("T", "A",	"TA2",	R"(^(?:R_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_-2:2, 5_)");
-	/*  68 */ addCadenceDefinition("T", "A",	"TA3",	R"(^(?:R_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_-2:2, 5_)");
-	/*  69 */ addCadenceDefinition("T", "A",	"TA4",	R"(^(?:R_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:-2, 2_-2:3, 5_)");
-	/*  70 */ addCadenceDefinition("T", "A",	"TA5",	R"(^(?:R_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_-2:2, 5_)");
-	/*  71 */ addCadenceDefinition("T", "A",	"TA6",	R"(^(?:R_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_1:1, 3_-2:2, 5_)");
-	/*  72 */ addCadenceDefinition("T", "A",	"TA7",	R"(^(?:R_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_-2:3, 5_)");
-	/*  73 */ addCadenceDefinition("T", "C",	"TC1",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:-2, 6_-2:2, 8_)");
-	/*  74 */ addCadenceDefinition("T", "C",	"TC2",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:-2, 6_1:-2, 5_-2:3, 8_)");
-	/*  75 */ addCadenceDefinition("T", "C",	"TC3",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:-2, 6_1:-2, 5_1:2, 6_-2:2, 8_)");
-	/*  76 */ addCadenceDefinition("T", "C",	"TC4",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:-2, 6_1:-2, 5_1:2, 6_1:1, 6_-2:2, 8_)");
-	/*  77 */ addCadenceDefinition("T", "C",	"TC5",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:-2, 6_1:1, 6_-2:2, 8_)");
-	/*  78 */ addCadenceDefinition("T", "C",	"TC6",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:-2, 6_1:1, 6_1:-2, 5_-2:3, 8_)");
-	/*  79 */ addCadenceDefinition("T", "C",	"TC7",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:-2, 6_1:1, 6_1:-2, 5_1:2, 6_-2:2, 8_)");
-	/*  80 */ addCadenceDefinition("T", "C",	"TC8",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:-2, 6_1:2, 7_1:-2, 6_1:-2, 5_-2:3, 8_)");
-	/*  81 */ addCadenceDefinition("T", "C",	"TC9",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:-2, 6_1:2, 7_1:2, 8_1:-3, 6_-2:2, 8_)");
-	/*  82 */ addCadenceDefinition("T", "C",	"TC10",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:-2, 6_1:2, 7_1:2, 8_1:-3, 6_1:-2, 5_-2:3, 8_)");
-	/*  83 */ addCadenceDefinition("T", "C",	"TC11",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:-2, 6_1:3, 8_1:-3, 6_-2:2, 8_)");
-	/*  84 */ addCadenceDefinition("T", "C",	"TC12",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:-3, 5_1:2, 6_-2:2, 8_)");
-	/*  85 */ addCadenceDefinition("T", "C",	"TC13",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:2, 8_1:-3, 6_-2:2, 8_)");
-	/*  86 */ addCadenceDefinition("T", "C",	"TC14",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:2, 8_1:-3, 6_1:-2, 5_-2:3, 8_)");
-	/*  87 */ addCadenceDefinition("T", "C",	"TC15",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7?_1:2, 8_1:-3, 6_1:1, 6_-2:2, 8_)");
-	/*  88 */ addCadenceDefinition("T", "C",	"TC16",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_-2:2, (?:1|-8)_)");
-	/*  89 */ addCadenceDefinition("T", "C",	"TC17",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_1:-2, -4D?_-2:3, (?:1|-8)_)");
-	/*  90 */ addCadenceDefinition("T", "C",	"TC18",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_1:-2, -4D?_1:2, -3_-2:2, (?:1|-8)_)");
-	/*  91 */ addCadenceDefinition("T", "C",	"TC19",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_1:1, -3_1:-2, -4D?_-2:3, (?:1|-8)_)");
-	/*  92 */ addCadenceDefinition("T", "C",	"TC20",	R"(^6_1:2, 7_1:-2, 6_-2:2, 8_)");
-	/*  93 */ addCadenceDefinition("T", "C",	"TC21",	R"(^8_1:-2, 7_1:-2, 6_-2:2, 8_)");
-	/*  94 */ addCadenceDefinition("T", "a",	"Ta1",	R"(^(?:-?\d+_-?[^1]):1, 4D_1:-2, 3_-2:-2, 3_)");
-	/*  95 */ addCadenceDefinition("T", "c",	"Tc1",	R"(^(?:R_1|-?\d+_-?[^1]):1, 7_1:-2, 6_-2:4, 3_)");
-	/*  96 */ addCadenceDefinition("T", "y",	"Ty1",	R"(^(?:R_1|-?\d+_-?[^1]):1, 7_1:-2, 6_-2:R, R_)");
-	/*  97 */ addCadenceDefinition("b", "C",	"bC1",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_2:2, 3_)");
-	/*  98 */ addCadenceDefinition("b", "C",	"bC2",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:-2, 2_2:2, 3_)");
-	/*  99 */ addCadenceDefinition("b", "C",	"bC3",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_2:2, 3_)");
-	/* 100 */ addCadenceDefinition("b", "C",	"bC4",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:1, 3_2:2, 3_)");
-	/* 101 */ addCadenceDefinition("b", "C",	"bC5",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:2, 4D_1:2, 5_1:-3, 3_2:2, 3_)");
-	/* 102 */ addCadenceDefinition("b", "C",	"bC6",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_2:2, 3_)");
-	/* 103 */ addCadenceDefinition("c", "B",	"cB1",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_(?:4|-5):4, -3_)");
-	/* 104 */ addCadenceDefinition("c", "B",	"cB2",	R"(^(?:-?\d+|R)_1:-?\d+, -4D_-2:1, -3_-2:(?:4|-5), (?:-6|3)_)");
-	/* 105 */ addCadenceDefinition("c", "T",	"cT1",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_-2:-2, 3_)");
-	/* 106 */ addCadenceDefinition("c", "T",	"cT2",	R"(^[^R]_1, 7_1:-2, 6_-2:4, 3_)");
-	/* 107 */ addCadenceDefinition("p", "C",	"pC1",	R"(^(?:R_1|-?\d+_-?[^1]):1, 7_1:-2, 6_(?:5|-4):2, 3_)");
-	/* 108 */ addCadenceDefinition("s", "",	"s_1",	R"(^(?:R_1|-?\d+_-?[^1]):1, 2_1:-2, 8_-2:2, 3_)");
-	/* 109 */ addCadenceDefinition("t", "C",	"tC1",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_1:-2, -4D?_1:2, -3_2:2, -3_)");
-	/* 110 */ addCadenceDefinition("t", "C",	"tC2",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_2:2, -3_)");
-	/* 111 */ addCadenceDefinition("t", "C",	"tC3",	R"(^(?:R_1|-?\d+_-?[^1]):1, 7_1:-2, 6_1:1, 6_1:-2, 5_1:2, 6_2:2, 6_)");
-	/* 112 */ addCadenceDefinition("t", "C",	"tC4",	R"(^(?:R_1|-?\d+_-?[^1]):1, 7_1:-2, 6_2:2, 6_)");
-	/* 113 */ addCadenceDefinition("u", "C",	"uC1",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_-2:1, 4D_-2:2, 6_)");
-	/* 114 */ addCadenceDefinition("u", "C",	"uC2",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_-3:2, 6_)");
-	/* 115 */ addCadenceDefinition("u", "C",	"uC3",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:-2, 2_-3:3, 6_)");
-	/* 116 */ addCadenceDefinition("u", "C",	"uC4",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:-2, 2_1:2, 3_-3:2, 6_)");
-	/* 117 */ addCadenceDefinition("u", "C",	"uC5",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:1, 3_-3:2, 6_)");
-	/* 118 */ addCadenceDefinition("u", "C",	"uC6",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_-3:3, 6_)");
-	/* 119 */ addCadenceDefinition("u", "C",	"uC7",	R"(^(?:R_1|4D?_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_1:1, 3_1:-2, 2_1:2, 3_-3:2, 6_)");
-	/* 120 */ addCadenceDefinition("x", "C",	"xC1",	R"(^(?:-?\d+_-?[^1]):1, 4D_1:-2, 3_R:2, R_)");
-	/* 121 */ addCadenceDefinition("x", "C",	"xC2",	R"(^3_1:2, 4D_1:-2, 3_R:2, R_)");
-	/* 122 */ addCadenceDefinition("x", "C",	"xC3",	R"(^5_1:-2, 4D_1:-2, 3_R:2, R_)");
-	/* 123 */ addCadenceDefinition("x", "c",	"xc1",	R"(^(?:R_1|4_1|-?\d+_-?[^1]):1, 4D_1:-2, 3_R:-2, R_)");
-	/* 124 */ addCadenceDefinition("y", "z",	"yz1",	R"(^(?:-?\d+|R)_1:-?\d+, 2_-2:1, 3_R:R, R_)");
-	/* 125 */ addCadenceDefinition("z", "C",	"zC2",	R"(^(?:R_1|7_1|-?\d+_-?[^1]):1, 7_1:-2, 6_1:1, 6_R:2, R_)");
-	/* 126 */ addCadenceDefinition("z", "C",	"zC3",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_1:1, -3_R:2, R_)");
-	/* 127 */ addCadenceDefinition("z", "C",	"zC4",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_R:2, R_)");
-	/* 128 */ addCadenceDefinition("z", "C",	"zC5",	R"(^(?:R_1|-?\d+_-?[^1]):1, 7_1:-2, 6_R:2, R_)");
-	/* 129 */ addCadenceDefinition("z", "c",	"zc1",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_R:-2, R_)");
-	/* 130 */ addCadenceDefinition("z", "c",	"zc2",	R"(^(?:R_1|-?\d+_-?[^1]):1, 7_1:-2, 6_R:-2, R_)");
-	/* 131 */ addCadenceDefinition("z", "y",	"zy1",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_1:1, -3_R:R, R_)");
-	/* 132 */ addCadenceDefinition("z", "y",	"zy2",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_R:R, R_)");
-}
+	// /* Index */                 LowerCVF, UpperCVF, Name, Regex
+	// /*   0 */ {"", "",		"__1",	R"(^7_1:-2, 6_R:-2, R_)"},
+	// /*   1 */ {"", "",		"__2",	R"(^2_1:-2, (?:1|8)_-3:2, 4D?_)"},
+	// /*   2 */ {"", "",		"__3",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_-3:2, 6_)"},
+	// /*   3 */ {"", "",		"__4",	R"(^7_1:-2, 6_-2:2, 8_)"},
+
+	
+	
+	/*   4 */ {"", "",		"__1",	R"(^2_-2:1, 3_-2:1, 4_-3:-3, 4_)"},
+	/* 105 */ {"", "",		"__2",	R"(^2_-2:1, 3_-2:1, 4_5:1, 7_)"},
+	/* 105 */ {"", "",		"__3",	R"(^2_-2:1, 3_-2:1, 4_-2:1, 5_2:1, 4_)"},
+	/* 124 */ {"y", "T",	"yT2",	R"(^2_-2:1, 3_1:-5, -3_R:4, R_)"},  // keep high to disambiguate
+	/*   4 */ {"A", "T",	"AT1",	R"(^-4D_-2:1, -3_-2:1, -2_2:1, -3_2:-2, -5_)"},
+	/*   5 */ {"A", "T",	"AT2",	R"(^-4D_-2:1, -3_-2:1, -2_3:-2, -5_)"},
+	/*   6 */ {"A", "T",	"AT3",	R"(^-4D_-2:1, -3_1:1, -3_-2:1, -2_3:-2, -5_)"},
+	/*   7 */ {"A", "T",	"AT4",	R"(^-4D_-2:1, -3_2:-2, -5_)"},
+	/*   8 */ {"B", "C", 	"BC1",  R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_(?:4|-5):2, (?:1|8)_)"},
+	/*   9 */ {"B", "C",	"BC2",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_1:1, 3_-5:2, 8_)"},
+	/*  10 */ {"B", "C",	"BC3",	R"(^4D_1:-2, 3_(?:4|-5):2, (?:8|1)_)"},
+	/*  11 */ {"B", "C",	"BC4",	R"(^4D_1:-2, 3_1:-2, 2_-5:3, 8_)"},
+	/*  13 */ {"B", "C",	"BC5",	R"(^4D_1:-2, 3_R:1, R_R:-2, 2_1:2, 3_(?:4|-5):2, 8_)"},
+	// /*  13 */ {"B", "C",	"BC5",	R"(^4D_1:-2, 3_R:1, R_R:-2, 2_1:2, 3_4:2, 8_)"},
+	/*  13 */ {"B", "C",	"BC6",	R"(^4D_1:-2, 3_1:1, 3_(?:4|-5):2, 8_)"},
+	/*  14 */ {"B", "C",	"BC7",	R"(^4D_1:-2, 3_1:1, 3_1:-2, 2_-5:3, 8_)"},
+	/*  15 */ {"B", "C",	"BC8",	R"(^4D_1:-2, 3_1:1, 3_1:-2, 2_1:2, 3_-5:2, 8_)"},
+	/*  17 */ {"B", "C",	"BC10",	R"(^4D_1:-2, 3_(?:4|-5):2, (?:1|8)_)"},
+	/*  18 */ {"B", "C",	"BC11",	R"(^4D_1:-2, 3_(?:4|-5):2, (?:1|8)_)"},
+	/*  19 */ {"B", "c",	"Bc1",	R"(^4D_1:-2, 3_(?:4|-5):(?:4|-5), 3_)"},
+	/* 123 */ {"B", "c",	"Bc2",	R"(^4D_1:-2, 3_(?:4|-5):-2, 6_)"},
+	/* 123 */ {"B", "c",	"Bc3",	R"(^4D_1:-2, 3_(?:4|-5):1, 7_)"},
+	/* 123 */ {"B", "c",	"Bc4",	R"(^4D_1:-2, 3_(?:4|-5):-3, 5_)"},
+	/* 123 */ {"B", "c",	"Bc5",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_1:-3, (?:1|8)_1:4, 4_1:-2, 3_1:1, 3_(?:4|-5):-3, 5_)"},
+	/* 123 */ {"B", "c",	"Bc6",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_(?:4|-5):-3, 5_)"},
+	/*  10 */ {"B", "y",	"By1",	R"(^4D_1:-2, 3_(?:4|-5):R, R_)"},
+	/*  20 */ {"C", "B",	"CB1",	R"(^-4D_-2:1, -3_-2:1, -2_2:1, -3_2:(?:-5|4), -8_)"},
+	/*  21 */ {"C", "B",	"CB2",	R"(^-4D_-2:1, -3_-2:1, -2_2:1, -3_2:4, (?:1|-8)_)"},
+	/*  22 */ {"C", "B",	"CB3",	R"(^-4D_-2:1, -3_-2:1, -2_3:-5, -8_)"},
+	/*  23 */ {"C", "B",	"CB4",	R"(^-4D_-2:1, -3_-2:1, -2_3:4, (?:1|-8)_)"},
+	/*  24 */ {"C", "B",	"CB5",	R"(^-4D_-2:1, -3_1:1, -3_-2:1, -2_3:-5, -8_)"},
+	/*  25 */ {"C", "B",	"CB6",	R"(^-4D_-2:1, -3_1:1, -3_-2:1, -2_3:4, (?:1|-8)_)"},
+	/*  26 */ {"C", "B",	"CB7",	R"(^-4D_-2:1, -3_2:-5, -8_)"},
+	/*  27 */ {"C", "B",	"CB8",	R"(^-4D_-2:1, -3_2:4, -8_)"},
+	/*  28 */ {"C", "B",	"CB9",	R"(^-4D_-2:1, -3_2:4, 1_)"},
+	/*  29 */ {"C", "Q",	"CQ1",	R"(^2_-2:1, 3_2:(?:-5|4), 5_)"},
+	/*  29 */ {"C", "Q",	"CQ2",	R"(^2_-2:1, 3_-2:1, 4_2:1, 3_2:(?:-5|4), 5_)"},
+	/*  30 */ {"C", "T",	"CT1",	R"(^-7_-2:1, -6_-2:1, -5_2:1, -6_2:-2, -8_)"},
+	/*  31 */ {"C", "T",	"CT2",	R"(^-7_-2:1, -6_-2:1, -5_3:-2, -8_)"},
+	/*  32 */ {"C", "T",	"CT3",	R"(^-7_-2:1, -6_1:1, -6_-2:1, -5_3:-2, -8_)"},
+	/*  33 */ {"C", "T",	"CT4",	R"(^-7_-2:1, -6_2:-2, -8_)"},
+	/*  41 */ {"C", "T",	"CT5",	R"(^-7_-2:1, -6_1:1, -6_1:1, -6_2:-2, -8_)"},
+	/*  34 */ {"C", "T",	"CT6",	R"(^2_-2:1, 3_-2:1, 4D?_2:1, 3_2:-2, (?:1|8)_)"},
+	/*  35 */ {"C", "T",	"CT7",	R"(^2_-2:1, 3_-2:1, 4D?_3:-2, (?:1|8)_)"},
+	/*  36 */ {"C", "T",	"CT8",	R"(^2_-2:1, 3_1:1, 3_-2:1, 4D?_2:1, 3_2:-2, (?:1|8)_)"},
+	/*  37 */ {"C", "T",	"CT9",	R"(^2_-2:1, 3_1:1, 3_-2:1, 4D?_3:-2, (?:1|8)_)"},
+	/*  38 */ {"C", "T",	"CT10",	R"(^2_-2:1, 3_1:1, 3_2:-2, (?:1|8)_)"},
+	/*  39 */ {"C", "T",	"CT11",	R"(^2_-2:1, 3_2:-2, (?:1|8)_)"},
+	/*  40 */ {"C", "T",	"CT12",	R"(^2_-2:1, 3_2:-2, (?:1|8)_)"},
+	/*  40 */ {"C", "T",	"CT13",	R"(^2_1:1, 2_-2:1, 3_2:-2, (?:1|8)_)"},
+	/*  41 */ {"C", "T",	"CT14",	R"(^-7_-2:1, -6_-2:1, -5_2:1, -6_1:1, -6_2:-2, -8_)"},
+	//	/*  41 */ {"C", "T",	"CT11",	R"(^2_-2:1, 3_2:-2, (?:1|8)_)"},
+	/*  42 */ {"C", "t",	"Ct1",	R"(^2_-2:1, 3_-2:1, 4D?_2:1, 3_1:1, 3_2:2, 3_)"},
+	/*  43 */ {"C", "t",	"Ct2",	R"(^2_-2:1, 3_1:1, 3_-2:1, 4D?_2:1, 3_2:2, 3_)"},
+	/*  44 */ {"C", "t",	"Ct3",	R"(^2_-2:1, 3_2:2, 3_)"},
+	/*  45 */ {"C", "t",	"Ct4",	R"(^2_-2:1, 3_2:2, 3_)"},
+	/*  42 */ {"C", "t",	"Ct5",	R"(^2_-2:1, 3_-2:1, 4D?_2:1, 3_2:2, 3_)"},
+	/*  41 */ {"C", "t",	"Ct6",	R"(^2_-2:1, 3_1:1, 3_1:1, 3_2:2, 3_)"},
+	/*  41 */ {"C", "t",	"Ct7",	R"(^2_-2:1, 3_1:1, 3_2:2, 3_)"},
+	/*  41 */ {"C", "t",	"Ct8",	R"(^2_-2:1, 3_2:-4, -3_)"},
+	/* 105 */ {"C", "t",	"Ct9",	R"(^2_-2:1, 3_-2:2, 5_1:2, 6_2:2, 6_2:-3, 3_)"},
+	/*  44 */ {"C", "t",	"Ct10",	R"(^2_-2:1, 3_1:-2, 2_1:2, 3_2:2, 3_)"},
+	/*  46 */ {"C", "u",	"Cu1",	R"(^-4D_-2:1, -3_-2:1, -2_2:1, -3_2:-3, -6_)"},
+	/*  47 */ {"C", "u",	"Cu2",	R"(^-4D_-2:1, -3_-2:1, -2_3:-3, -6_)"},
+	/*  48 */ {"C", "u",	"Cu3",	R"(^-4D_-2:1, -3_1:1, -3_-2:1, -2_3:-3, -6_)"},
+	/*  49 */ {"C", "u",	"Cu4",	R"(^-4D_-2:1, -3_2:-3, -6_)"},
+	/*  41 */ {"C", "x",	"Cx1",	R"(^2_-2:1, 3_-2:1, 4_2:-5, -3_2:R, R_)"},
+	/*  50 */ {"C", "z",	"Cz1",	R"(^2_-2:1, 3_2:R, R_)"},
+	/*  50 */ {"C", "z",	"Cz2",	R"(^2_-2:1, 3_1:1, 3_2:R, R_)"},
+	/*  51 */ {"L", "C",	"LC1",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_8:2, (?:4|-5)_)"},
+	/*  52 */ {"L", "C",	"LC2",	R"(^4D_1:-2, 3_1:-2, 2_8:3, (?:4|-5)_)"},
+	/*  53 */ {"L", "C",	"LC3",	R"(^4D_1:-2, 3_1:1, 3_1:-2, 2_1:2, 3_8:2, (?:4|-5)_)"},
+	/*  54 */ {"L", "C",	"LC4",	R"(^4D_1:-2, 3_1:1, 3_1:-2, 2_8:3, (?:4|-5)_)"},
+	/*  55 */ {"L", "C",	"LC5",	R"(^4D_1:-2, 3_1:1, 3_8:2, (?:4|-5)_)"},
+	/*  56 */ {"L", "C",	"LC6",	R"(^4D_1:-2, 3_8:2, (?:4|-5)_)"},
+	/*  57 */ {"P", "C",	"PC1",	R"(^2_1:-2, 1_-4:2, 5_)"},
+	/*  58 */ {"P", "C",	"PC2",	R"(^2_1:-2, 8_(?:5|-4):2, 5_)"},
+	/*  59 */ {"P", "C",	"PC3",	R"(^2_1:-2, 8_1:1, 8_(?:5|-4):2, 5_)"},
+	/*  59 */ {"P", "C",	"PC4",	R"(^2_1:-2, 8_1:-2, 7_1:2, 8_(?:5|-4):2, 5_)"},
+	/*  59 */ {"P", "c",	"Pc1",	R"(^2_1:-2, 8_(?:5|-4):1, 4D_)"},
+	/*  59 */ {"P", "c",	"Pc2",	R"(^2_1:-2, 8_1:1, 8_(?:5|-4):1, 4D_)"},
+	/*  60 */ {"Q", "C",	"QC1",	R"(^-2_1:-2, -3_-5:2, 4D?_)"},
+	/*  61 */ {"Q", "C",	"QC2",	R"(^-2_1:-2, -3_4:2, -5_)"},
+	/*  62 */ {"Q", "C",	"QC3",	R"(^7_1:-2, 6_(?:-5|4):2, 4D?_)"},
+	/*  63 */ {"Q", "C",	"QC4",	R"(^7_1:-2, 6_1:1, 6_(?:-5|4):2, 4D?_)"},
+	/*  62 */ {"Q", "c",	"QC5",	R"(^7_1:-2, 6_(?:-5|4):4, 6_)"},
+	/* 133 */ {"Q", "y",	"Qy1",	R"(^7_1:-2, 6_(?:-5|4):R, R_)"},
+	/*  64 */ {"S", "C",	"SC1",	R"(^2_1:-2, (?:1|8)_-3:2, 4D?_)"},
+	/*  65 */ {"S", "C",	"SC2",	R"(^2_1:-2, (?:1|8)_1:1, (?:1|8)_-3:2, 4D?_)"},
+	/*  66 */ {"T", "A",	"TA1",	R"(^4D_1:-2, 3_-2:2, 5_)"},
+	/*  69 */ {"T", "A",	"TA2",	R"(^4D_1:-2, 3_1:-2, 2_-2:3, 5_)"},
+	/*  70 */ {"T", "A",	"TA3",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_-2:2, 5_)"},
+	/*  71 */ {"T", "A",	"TA4",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_1:1, 3_-2:2, 5_)"},
+	/*  72 */ {"T", "A",	"TA5",	R"(^4D_1:-2, 3_1:1, 3_1:-2, 2_-2:3, 5_)"},
+	/*  73 */ {"T", "C",	"TC1",	R"(^7_1:-2, 6_-2:2, 8_)"},
+	/*  74 */ {"T", "C",	"TC2",	R"(^7_1:-2, 6_1:-2, 5_-2:3, 8_)"},
+	/*  75 */ {"T", "C",	"TC3",	R"(^7_1:-2, 6_1:-2, 5_1:2, 6_-2:2, 8_)"},
+	/*  76 */ {"T", "C",	"TC4",	R"(^7_1:-2, 6_1:-2, 5_1:2, 6_1:1, 6_-2:2, 8_)"},
+	/*  77 */ {"T", "C",	"TC5",	R"(^7_1:-2, 6_1:1, 6_-2:2, 8_)"},
+	/*  78 */ {"T", "C",	"TC6",	R"(^7_1:-2, 6_1:1, 6_1:-2, 5_-2:3, 8_)"},
+	/*  79 */ {"T", "C",	"TC7",	R"(^7_1:-2, 6_1:1, 6_1:-2, 5_1:2, 6_-2:2, 8_)"},
+	/*  80 */ {"T", "C",	"TC8",	R"(^7_1:-2, 6_1:2, 7_1:-2, 6_1:-2, 5_-2:3, 8_)"},
+	/*  81 */ {"T", "C",	"TC9",	R"(^7_1:-2, 6_1:2, 7_1:2, 8_1:-3, 6_-2:2, 8_)"},
+	/*  82 */ {"T", "C",	"TC10",	R"(^7_1:-2, 6_1:2, 7_1:2, 8_1:-3, 6_1:-2, 5_-2:3, 8_)"},
+	/*  83 */ {"T", "C",	"TC11",	R"(^7_1:-2, 6_1:3, 8_1:-3, 6_-2:2, 8_)"},
+	/*  84 */ {"T", "C",	"TC12",	R"(^7_1:-3, 5_1:2, 6_-2:2, 8_)"},
+	/*  85 */ {"T", "C",	"TC13",	R"(^7_1:2, 8_1:-3, 6_-2:2, 8_)"},
+	/*  86 */ {"T", "C",	"TC14",	R"(^7_1:2, 8_1:-3, 6_1:-2, 5_-2:3, 8_)"},
+	/*  87 */ {"T", "C",	"TC15",	R"(^7_1:2, 8_1:-3, 6_1:1, 6_-2:2, 8_)"},
+	/*  88 */ {"T", "C",	"TC16",	R"(^-2_1:-2, -3_-2:2, (?:1|-8)_)"},
+	/*  89 */ {"T", "C",	"TC17",	R"(^-2_1:-2, -3_1:-2, -4D?_-2:3, (?:1|-8)_)"},
+	/*  90 */ {"T", "C",	"TC18",	R"(^-2_1:-2, -3_1:-2, -4D?_1:2, -3_-2:2, (?:1|-8)_)"},
+	/*  91 */ {"T", "C",	"TC19",	R"(^-2_1:-2, -3_1:1, -3_1:-2, -4D?_-2:3, (?:1|-8)_)"},
+	/*  88 */ {"T", "C",	"TC20",	R"(^-2_1:-2, -3_1:1, -3_-2:2, (?:1|-8)_)"},
+	/*  92 */ {"T", "C",	"TC21",	R"(^7_1:-2, 6_-2:2, 8_)"},
+	/*  93 */ {"T", "C",	"TC22",	R"(^7_1:-2, 6_-2:2, 8_)"},
+	/*  95 */ {"T", "C",	"TC23",	R"(^7_1:-2, 6_-2:-2, 6_2:2, 6_-2:2, 8_)"},
+	/*  94 */ {"T", "a",	"Ta1",	R"(^4D_1:-2, 3_-2:-2, 3_)"},
+	/*  94 */ {"T", "a",	"Ta2",	R"(^4D_1:-2, 3_-2:1, 4D_)"},
+	/*  94 */ {"", "",		"_Ta3",	R"(^4D_1:-2, 3_1:1, 3_-2:-2, 3_-2:-2, 3_-2:2, 5_)"},
+	/*  94 */ {"T", "a",	"Ta3",	R"(^4D_1:-2, 3_1:1, 3_-2:-2, 3_)"},
+	/* 111 */ {"T", "a",	"Ta4",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_-2:-2, 3_)"},
+	/* 102 */ {"T", "a",	"Ta5",	R"(^4D_1:-2, 3_1:1, 3_-2:1, 4D_)"},
+	/* 102 */ {"T", "a",	"Ta6",	R"(^4D_1:1, 4_1:-2, 3_-2:-2, 3_)"},
+	/*  95 */ {"T", "c",	"Tc1",	R"(^7_1:-2, 6_-2:4, 3_)"},
+	/*  95 */ {"T", "c",	"Tc2",	R"(^7_1:-2, 6_-2:1, 7_-2:1, 8_2:1, 7_)"},
+	/*  95 */ {"T", "c",	"Tc3",	R"(^7_1:-2, 6_-2:-2, 6_-2:-2, 6_2:2, 6_)"},
+	/*  95 */ {"T", "c",	"Tc4",	R"(^7_1:-2, 6_-2:-2, 6_)"},
+	/*  95 */ {"T", "c",	"Tc5",	R"(^-2_1:-2, -3_1:1, -3_-2:1, -2_)"},
+	/*  95 */ {"T", "c",	"Tc6",	R"(^-2_1:1, -2_1:-2, -3_-2:-2, -3_)"},
+	/*  95 */ {"T", "c",	"Tc7",	R"(^7_1:-2, 6_1:-2, 5_1:-2, 4_1:-2, 3_-2:2, 5_)"},
+	/*  95 */ {"T", "c",	"Tc8",	R"(^7_1:-2, 6_1:1, 6_-2:1, 7_-2:1, 8_2:1, 7_)"},
+	/*  95 */ {"T", "c",	"Tc9",	R"(^7_1:-2, 6_1:1, 6_-2:1, 7_)"},
+	/*  95 */ {"T", "c",	"Tc10",	R"(^-2_1:-2, -3_-2:1, -2_-2:1, 1_2:1, -2_)"},
+	/*  95 */ {"T", "c",	"Tc11",	R"(^7_1:-2, 6_1:1, 6_-2:-2, 6_)"},
+	/* 111 */ {"T", "c",	"Tc12",	R"(^7_1:-2, 6_2:1, 5_-3:1, 7_)"},
+	/*  95 */ {"T", "c",	"Tc13",	R"(^-2_1:-2, -3_-2:1, -2_)"},
+	/*  95 */ {"T", "c",	"Tc14",	R"(^7_1:-2, 6_-2:1, 7_)"},
+	/*  96 */ {"T", "y",	"Ty1",	R"(^7_1:-2, 6_-2:R, R_)"},
+	/*  97 */ {"b", "C",	"bC1",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_2:2, 3_)"},
+	/*  98 */ {"b", "C",	"bC2",	R"(^4D_1:-2, 3_1:-2, 2_2:2, 3_)"},
+	/*  99 */ {"b", "C",	"bC3",	R"(^4D_1:-2, 3_1:1, 3_1:-2, 2_2:2, 3_)"},
+	/* 100 */ {"b", "C",	"bC4",	R"(^4D_1:-2, 3_1:1, 3_2:2, 3_)"},
+	/* 101 */ {"b", "C",	"bC5",	R"(^4D_1:-2, 3_1:2, 4D_1:2, 5_1:-3, 3_2:2, 3_)"},
+	/* 102 */ {"b", "C",	"bC6",	R"(^4D_1:-2, 3_2:2, 3_)"},
+	/* 102 */ {"b", "c",	"bc1",	R"(^4D_1:-2, 3_2:-2, (?:8|1)_)"},
+	/* 102 */ {"b", "c",	"bc3",	R"(^4D_1:-2, 3_-3:1, 5_2:1, 4D_)"},
+	/* 102 */ {"b", "c",	"bc4",	R"(^4D_1:-2, 3_-4:3, 8_2:1, 7_)"},
+	/* 102 */ {"b", "y",	"by1",	R"(^4D_1:-2, 3_2:R, R_)"},
+	/* 102 */ {"b", "y",	"by2",	R"(^4D_1:-2, 3_1:1, 3_2:R, R_)"},
+	/* 103 */ {"c", "B",	"cB1",	R"(^-4D_-2:1, -3_(?:4|-5):4, -3_)"},
+	/* 104 */ {"c", "B",	"cB2",	R"(^-4D_-2:1, -3_-2:(?:4|-5), (?:-6|3)_)"},
+	/* 104 */ {"c", "Q",	"cQ1",	R"(^2_-2:1, 3_1:-5, -3_-2:4, 3_)"},
+	/* 104 */ {"c", "Q",	"cQ2",	R"(^2_-2:1, 3_1:-5, -3_)"},
+	/* 105 */ {"c", "T",	"cT1",	R"(^2_-2:1, 3_-2:-2, 3_)"},
+	/* 106 */ {"c", "T",	"cT2",	R"(^7_1:-2, 6_-2:4, 3_)"},
+	/* 105 */ {"c", "T",	"cT3",	R"(^2_-2:1, 3_1:-2, 2_1:-2, 1_1:2, 2_)"},
+	/* 105 */ {"c", "T",	"cT4",	R"(^2_1:1, 2_-2:1, 3_1:1, 3_1:-2, 2_)"},
+	/* 105 */ {"c", "T",	"cT5",	R"(^2_-2:1, 3_1:1, 3_1:-2, 2_1:-2, 1_-2:2, 3_)"},
+	/* 105 */ {"c", "T",	"cT6",	R"(^2_-2:1, 3_1:1, 3_-2:-2, 3_)"},
+	/* 105 */ {"c", "T",	"cT7",	R"(^2_-2:1, 3_4:-2, -3_)"},
+	/* 105 */ {"c", "T",	"cT8",	R"(^2_-2:1, 3_1:-2, 2_)"},
+	/* 105 */ {"c", "T",	"cT9",	R"(^2_-2:1, 3_1:1, 3_1:-2, 2_)"},
+	/* 123 */ {"c", "T",	"cT10",	R"(^2_-2:1, 3_-2:1, 4_2:1, 3_-3:-2, 4_)"},
+	/* 105 */ {"c", "T",	"cT11",	R"(^2_-2:1, 3_-2:1, 4_-2:1, 5_2:-2, 3_)"},
+	/* 105 */ {"c", "t",	"ct1",	R"(^2_-2:1, 3_-2:1, 4_(?!2:1))"},  // needs negative look-ahead for disambiguation
+	/* 105 */ {"c", "t",	"ct2",	R"(^2_-2:1, 3_-2:2, 5_)"},
+	/* 105 */ {"c", "t",	"ct3",	R"(^2_-2:1, 3_1:2, 4_-2:2, 6_)"},
+	/* 105 */ {"c", "t",	"ct4",	R"(^2_-2:1, 3_3:3, 3_1:-2, 2_)"},
+	/* 105 */ {"c", "t",	"ct5",	R"(^2_-2:1, 3_1:2, 4D_)"},
+	/*  41 */ {"c", "t",	"ct6",	R"(^2_-2:1, 3_1:1, 3_1:-2, 2_1:-2, 1_1:2, 2_)"},
+	/* 105 */ {"c", "t",	"ct7",	R"(^2_-2:1, 3_4:1, -2_)"},
+	/* 169 */ {"c", "t",	"ct8",	R"(^2_-2:1, 3_-2:3, 6_)"},
+	/*  41 */ {"c", "u",	"cu1",	R"(^-4_-2:1, -3_1:-3, -5_)"},
+	/*  41 */ {"c", "z",	"cz1",	R"(^2_-2:1, 3_4:R, R_)"},
+	/* 107 */ {"p", "C",	"pC1",	R"(^7_1:-2, 6_(?:5|-4):2, 3_)"},  // TODO: should "p" exist?
+	// /* 108 */ {"s", "",		"s_1",	R"(^2_1:-2, 8_-2:2, 3_)"},
+	/* 109 */ {"t", "C",	"tC1",	R"(^-2_1:-2, -3_1:-2, -4D?_1:2, -3_2:2, -3_)"},
+	/* 110 */ {"t", "C",	"tC2",	R"(^-2_1:-2, -3_2:2, -3_)"},
+	/* 111 */ {"t", "C",	"tC3",	R"(^7_1:-2, 6_1:1, 6_1:-2, 5_1:2, 6_2:2, 6_)"},
+	/* 112 */ {"t", "C",	"tC4",	R"(^7_1:-2, 6_2:2, 6_)"},
+	/* 110 */ {"t", "C",	"tC5",	R"(^-2_1:-2, -3_1:1, -3_2:2, -3_)"},
+	/* 112 */ {"t", "C",	"tC6",	R"(^7_1:-2, 6_1:-2, 5_1:2, 6_2:2, 6_)"},
+	/* 111 */ {"t", "c",	"tc1",	R"(^7_1:-2, 6_-3:1, 8_2:1, 7_)"},
+	/* 111 */ {"t", "c",	"tc2",	R"(^7_1:-2, 6_3:1, 4D_)"},
+	/* 111 */ {"t", "c",	"tc3",	R"(^7_1:-2, 6_1:1, 6_2:1, 5_2:-2, 3_)"},
+	/* 111 */ {"t", "c",	"tc4",	R"(^7_1:-2, 6_2:1, 5_2:1, 4D_)"},
+	/* 111 */ {"t", "y",	"ty5",	R"(^7_1:-2, 6_2:1, 5_2:R, R_)"},
+	/* 111 */ {"t", "c",	"tc6",	R"(^7_2:-2, 5_-3:1, 7_)"},
+	/* 111 */ {"t", "c",	"tc7",	R"(^7_1:-2, 6_2:1, 5_2:-2, 3_)"},  // TODO: reconsider disambiguation -> Trm0059c m. 40
+	/* 111 */ {"t", "c",	"tc8",	R"(^7_1:-2, 6_2:1, 5_)"},
+	/* 111 */ {"t", "c",	"tc9",	R"(^7_1:-2, 6_1:1, 6_2:1, 5_2:-2, 3_)"},
+	/* 111 */ {"t", "c",	"tc9",	R"(^7_1:-2, 6_1:1, 6_2:1, 5_2:1, 4D_)"},
+	/* 113 */ {"u", "C",	"uC1",	R"(^4D_1:-2, 3_-2:1, 4D_-2:2, 6_)"},
+	/* 114 */ {"u", "C",	"uC2",	R"(^4D_1:-2, 3_-3:2, 6_)"},
+	/* 115 */ {"u", "C",	"uC3",	R"(^4D_1:-2, 3_1:-2, 2_-3:3, 6_)"},
+	/* 116 */ {"u", "C",	"uC4",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_-3:2, 6_)"},
+	/* 117 */ {"u", "C",	"uC5",	R"(^4D_1:-2, 3_1:1, 3_-3:2, 6_)"},
+	/* 118 */ {"u", "C",	"uC6",	R"(^4D_1:-2, 3_1:1, 3_1:-2, 2_-3:3, 6_)"},
+	/* 119 */ {"u", "C",	"uC7",	R"(^4D_1:-2, 3_1:1, 3_1:-2, 2_1:2, 3_-3:2, 6_)"},
+	/* 119 */ {"u", "c",	"uc1",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_-2:1, 4_-2:1, 5_)"},
+	/* 119 */ {"u", "c",	"uc2",	R"(^4D_1:-2, 3_-3:1, 5_)"},
+	/* 117 */ {"u", "y",	"uy1",	R"(^4D_1:-2, 3_-2:1, 4_-2:R, R_)"},
+	/* 117 */ {"u", "y",	"uy2",	R"(^4D_1:-2, 3_-3:R, R_)"},
+	/* 120 */ {"x", "C",	"xC1",	R"(^4D_1:-2, 3_R:2, R_)"},
+	/* 121 */ {"x", "C",	"xC2",	R"(^4D_1:-2, 3_R:2, R_)"},
+	/* 122 */ {"x", "C",	"xC3",	R"(^4D_1:-2, 3_R:2, R_)"},
+	/* 120 */ {"x", "C",	"xC4",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_R:2, R_)"},
+	/* 120 */ {"x", "C",	"xC5",	R"(^4D_1:-2, 3_1:1, 3_R:2, R_)"},
+	/* 123 */ {"x", "c",	"xc1",	R"(^4D_1:-2, 3_R:-2, R_)"},
+	/* 123 */ {"x", "c",	"xc2",	R"(^4D_1:-2, 3_R:4, R_)"},
+	/* 123 */ {"x", "c",	"xc3",	R"(^4D_1:-2, 3_R:1, R_)"},
+	/* 123 */ {"x", "c",	"xc4",	R"(^4D_1:-2, 3_1:-2, 2_1:2, 3_R:-3, R_)"},
+	/* 123 */ {"x", "y",	"xy1",	R"(^4D_1:-2, 3_R:R, R_)"},
+	/* 123 */ {"x", "y",	"xy2",	R"(^4D_R:-2, R_)"},
+	/* 124 */ {"y", "T",	"yT1",	R"(^2_-2:1, 3_R:-2, R_)"},
+	/* 124 */ {"y", "z",	"yz1",	R"(^2_-2:1, 3_R:R, R_)"},
+	/* 124 */ {"y", "Q",	"yQ1",	R"(^2_-2:1, 3_R:-5, R_)"},
+	/* 125 */ {"z", "C",	"zC1",	R"(^7_1:-2, 6_1:-2, 5_1:2, 6_R:2, R_)"},
+	/* 125 */ {"z", "C",	"zC2",	R"(^7_1:-2, 6_1:1, 6_R:2, R_)"},
+	/* 126 */ {"z", "C",	"zC3",	R"(^-2_1:-2, -3_1:1, -3_R:2, R_)"},
+	/* 127 */ {"z", "C",	"zC4",	R"(^-2_1:-2, -3_R:2, R_)"},
+	/* 128 */ {"z", "C",	"zC5",	R"(^7_1:-2, 6_R:2, R_)"},
+	/* 125 */ {"z", "C",	"zC6",	R"(^-2_1:-2, -3_1:-2, -4_1:2, -3_R:2, R_)"},
+	/* 125 */ {"z", "C",	"zC7",	R"(^-2_1:-2, -3_1:-2, -4_R:3, R_)"},
+	/* 129 */ {"z", "c",	"zc1",	R"(^-2_1:-2, -3_R:-2, R_)"},
+	/* 130 */ {"z", "c",	"zc2",	R"(^7_1:-2, 6_R:-2, R_)"},
+	/* 131 */ {"z", "y",	"zy1",	R"(^-2_1:-2, -3_1:1, -3_R:R, R_)"},
+	/* 132 */ {"z", "y",	"zy2",	R"(^-2_1:-2, -3_R:R, R_)"},
+	/* 132 */ {"z", "y",	"zy3",	R"(^7_1:-2, 6_R:R, R_)"},
+	/* 133 */ {"t", "y",	"ty1",	R"(^7_1:-2, 6_(?!-2:)-?\d+:R, R_)"},
+	/* 133 */ {"t", "y",	"ty2",	R"(^-2_1:-2, -3_2:R, R_)"},
+	};
+
+	m_definitions.reserve(std::size(definitions));
+	for (const auto& def : definitions) {
+		addCadenceDefinition(def[0], def[1], def[2], def[3]);
+	}
+}   
 
 
 
@@ -2571,80 +4780,199 @@ void Tool_autocadence::prepareCadenceDefinitions(void) {
 //
 
 void Tool_autocadence::prepareCadenceLabels(void) {
-	m_cadenceLabels.emplace("Ab",   "Altizans Only");
-	m_cadenceLabels.emplace("AB",   "Reinterpreted");
-	m_cadenceLabels.emplace("Abx",  "Altizans Only");
-	m_cadenceLabels.emplace("ABx",  "Reinterpreted");
-	m_cadenceLabels.emplace("Abxz", "Altizans Only");
-	m_cadenceLabels.emplace("ABxz", "Reinterpreted");
-	m_cadenceLabels.emplace("Abz",  "Altizans Only");
-	m_cadenceLabels.emplace("ABz",  "Reinterpreted");
-	m_cadenceLabels.emplace("ACt",  "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("ACT",  "Clausula Vera");// Phrygian
-	m_cadenceLabels.emplace("ACTt", "Double Leading Tone");
-	m_cadenceLabels.emplace("ACTtz","Double Leading Tone");
-	m_cadenceLabels.emplace("ACtz", "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("ACz",  "Abandoned Double Leading Tone");
-	m_cadenceLabels.emplace("AT",   "Altizans");// Phrygian
-	m_cadenceLabels.emplace("ATx",  "Altizans Only");
-	m_cadenceLabels.emplace("ATxy", "Altizans Only");
-	m_cadenceLabels.emplace("ATxyz","Altizans Only");
-	m_cadenceLabels.emplace("ATxz", "Altizans Only");
-	m_cadenceLabels.emplace("ATy",  "Altizans");// Phrygian
-	m_cadenceLabels.emplace("ATyz", "Altizans");// Phrygian
-	m_cadenceLabels.emplace("ATz",  "Altizans");// Phrygian
-	m_cadenceLabels.emplace("BC",   "Authentic");
-	m_cadenceLabels.emplace("BCT",  "Authentic");
-	m_cadenceLabels.emplace("BCTu", "Authentic");
-	m_cadenceLabels.emplace("CTb",  "Authentic");
-	m_cadenceLabels.emplace("BCt",  "Authentic");
-	m_cadenceLabels.emplace("BCt",  "Evaded Authentic");
-	m_cadenceLabels.emplace("Bc",   "Evaded Authentic");
-	m_cadenceLabels.emplace("BCu",  "Authentic");
-	m_cadenceLabels.emplace("BCuz", "Authentic");
-	m_cadenceLabels.emplace("BCx",  "Authentic");
-	m_cadenceLabels.emplace("BCxz", "Authentic");
-	m_cadenceLabels.emplace("BCz",  "Authentic");
-	m_cadenceLabels.emplace("Bcz",  "Evaded Authentic");
-	m_cadenceLabels.emplace("C",    "Quince");
-	m_cadenceLabels.emplace("Cb",   "Evaded Authentic");
-	m_cadenceLabels.emplace("CLT",  "Leaping Contratenor");
-	m_cadenceLabels.emplace("CLTz", "Leaping Contratenor");
-	m_cadenceLabels.emplace("Cp",   "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("Cpt",  "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("CPT",  "Phrygian");// Phrygian
-	m_cadenceLabels.emplace("CPTz", "Phrygian");// Phrygian
-	m_cadenceLabels.emplace("Ct",   "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("CT",   "Clausula Vera");// Phrygian
-	m_cadenceLabels.emplace("CTa",  "Clausula Vera");
-	m_cadenceLabels.emplace("CTaz", "Clausula Vera");
-	m_cadenceLabels.emplace("CTp",  "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("CTpt", "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("CTu",  "Clausula Vera");
-	m_cadenceLabels.emplace("CTt",  "Clausula Vera");
-	m_cadenceLabels.emplace("Ctu",  "Evaded Authentic");
-	m_cadenceLabels.emplace("CTux", "Evaded Authentic");
-	m_cadenceLabels.emplace("CTx",  "Clausula Vera");
-	m_cadenceLabels.emplace("Ctxz", "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("Ctz",  "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("CTz",  "Clausula Vera");// Phrygian
-	m_cadenceLabels.emplace("Cu",   "Evaded Authentic");
-	m_cadenceLabels.emplace("cx",   "Abandoned Authentic");
-	m_cadenceLabels.emplace("Cx",   "Abandoned Authentic");
-	m_cadenceLabels.emplace("cxz",  "Abandoned Authentic");
-	m_cadenceLabels.emplace("Cxz",  "Abandoned Clausula Vera");
-	m_cadenceLabels.emplace("Cz",   "Abandoned Clausula Vera");
-	m_cadenceLabels.emplace("cz",   "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("Ta",   "Evaded Altizans Only");
-	m_cadenceLabels.emplace("Taz",  "Evaded Altizans Only");
-	m_cadenceLabels.emplace("Tc",   "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("Tcx",  "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("Tcxz", "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("Tcz",  "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("Ty",   "Evaded Clausula Vera");
-	m_cadenceLabels.emplace("xy",   "Abandoned Authentic");
-	m_cadenceLabels.emplace("xyz",  "Abandoned Authentic");
-	m_cadenceLabels.emplace("yz",   "Abandoned Clausula Vera");
+	static const char* const labels[][2] = {
+	{"Ab",   "Altizans Only"},
+	{"AB",   "Reinterpreted"},
+	{"Abx",  "Altizans Only"},
+	{"ABx",  "Reinterpreted"},
+	{"Abxz", "Altizans Only"},
+	{"ABxz", "Reinterpreted"},
+	{"Abz",  "Altizans Only"},
+	{"ABz",  "Reinterpreted"},
+	{"ABCT", "Double Leading Tone"},  // TODO: consider "Dual/Double/Twin Patient"
+	{"ACT",  "Double Leading Tone"},
+	{"ACQT", "Double Leading Tone"},
+	{"ACTt", "Double Leading Tone"},
+	{"ACTtz","Double Leading Tone"},
+	{"ACt",  "Evaded Double Leading Tone"},
+	{"ACtz", "Evaded Double Leading Tone"},
+	{"Tac",  "Evaded Double Leading Tone"},
+	{"ACz",  "Abandoned Double Leading Tone"},
+	{"ABT",  "Altizans Only"},
+	{"APT",  "Altizans Only"},
+	{"AT",   "Altizans Only"},
+	{"ATb",  "Altizans Only"},
+	{"ATx",  "Altizans Only"},
+	{"ATxy", "Altizans Only"},
+	{"ATxyz","Altizans Only"},
+	{"ATxz", "Altizans Only"},
+	{"ATy",  "Altizans Only"},
+	{"ATyz", "Altizans Only"},
+	{"ATz",  "Altizans Only"},
+	{"ATbz", "Altizans Only"},
+	{"ABCTz","Authentic"},
+	{"BC",   "Authentic"},
+	{"BCT",  "Authentic"},
+	{"BCTt", "Authentic"},
+	{"BCTx", "Authentic"},
+	{"BCTtu","Authentic"},
+	{"BCTtx","Authentic"},
+	{"BCTu", "Authentic"},
+	{"BCTz", "Authentic"},
+	{"BCt",  "Authentic"},
+	{"BCtu", "Authentic"},
+	{"BCtz", "Authentic"},
+	{"BCu",  "Authentic"},
+	{"BCuz", "Authentic"},
+	{"BCx",  "Authentic"},
+	{"BCxz", "Authentic"},
+	{"BCz",  "Authentic"},
+	{"BCQ",  "Authentic"},
+	{"BCQt", "Authentic"},
+	{"BCQu", "Authentic"},
+	{"BCb",  "Evaded Authentic"},
+	{"BCTb", "Evaded Authentic"},
+	{"BTc",  "Evaded Authentic"},
+	{"BTcu", "Evaded Authentic"},
+	{"Bbc",  "Evaded Authentic"},
+	{"Bc",   "Evaded Authentic"},
+	{"Bct",  "Evaded Authentic"},
+	{"Bcu",  "Evaded Authentic"},
+	{"Bcx",  "Evaded Authentic"},
+	{"Bcz",  "Evaded Authentic"},
+	{"Cbu",  "Evaded Authentic"},
+	{"Cbux", "Evaded Authentic"},
+	{"Cbx",  "Evaded Authentic"},
+	{"Cbz",  "Evaded Authentic"},
+	{"CQu",  "Evaded Authentic"},
+	{"CQux", "Evaded Authentic"},
+	{"CTb",  "Evaded Authentic"},
+	{"CTbu", "Evaded Authentic"},
+	{"CTbux", "Evaded Authentic"},
+	{"CTbx", "Evaded Authentic"},
+	{"Cux",  "Evaded Authentic"},
+	{"Cuz",  "Evaded Authentic"},
+	{"bc",   "Evaded Authentic"},
+	{"bcz",  "Evaded Authentic"},
+	{"bct",  "Evaded Authentic"},
+	{"bcu",  "Evaded Authentic"},
+	{"Cb",   "Evaded Authentic"},
+	{"Tbc",  "Evaded Authentic"},
+	{"Tcu",  "Evaded Authentic"},
+	{"cu",   "Evaded Authentic"},
+	{"ctu",  "Evaded Authentic"},
+	{"cux",  "Evaded Authentic"},
+	{"Ctu",  "Evaded Authentic"},
+	{"CTux", "Evaded Authentic"},
+	{"Cu",   "Evaded Authentic"},
+	{"PTbc", "Evaded Authentic"},
+	{"BQTat", "Inverted Authentic"},
+	{"CQ",   "Inverted Authentic"},
+	{"CQT",  "Inverted Authentic"},
+	{"CQTa", "Inverted Authentic"},
+	{"CQTu", "Inverted Authentic"},
+	{"CQTt", "Inverted Authentic"},
+	{"CQt",  "Inverted Authentic"},
+	{"CQtx", "Inverted Authentic"},
+	{"CQx",  "Inverted Authentic"},
+	{"CQxz", "Inverted Authentic"},
+	{"CQz",  "Inverted Authentic"},
+	{"BTa",  "Evaded Inverted Authentic"},
+	{"Qc",   "Evaded Inverted Authentic"},
+	{"Qcu",  "Evaded Inverted Authentic"},
+	{"QTy",  "Abandoned Inverted Authentic"},
+	{"Qy",   "Abandoned Inverted Authentic"},
+	{"Qyz",  "Abandoned Inverted Authentic"},
+	{"Qty",  "Abandoned Inverted Authentic"},
+	{"C",    "Quince"},
+	{"CL",   "Leaping Contratenor"},
+	{"CLT",  "Leaping Contratenor"},
+	{"CLTz", "Leaping Contratenor"},
+	{"CP",   "Incomplete 9-8-5"},
+	{"Pc",   "Evaded 9-8-5"},
+	{"CPT",  "9-8-5"},
+	{"CPTz", "9-8-5"},
+	{"CPt",  "Evaded 9-8-5"},
+	{"PTc",  "Evaded 9-8-5"},
+	{"PTcx", "Evaded 9-8-5"},
+	{"Pct",  "Evaded 9-8-5"},
+	{"CT",   "Clausula Vera"},
+	{"CTa",  "Clausula Vera"},
+	{"CTaz", "Clausula Vera"},
+	{"CTc",  "Clausula Vera"},
+	{"CTtz", "Clausula Vera"},
+	{"CTu",  "Clausula Vera"},
+	{"CTt",  "Clausula Vera"},
+	{"CTx",  "Clausula Vera"},
+	{"CTz",  "Clausula Vera"},
+	{"Ctxz", "Evaded Clausula Vera"},
+	{"Ctz",  "Evaded Clausula Vera"},
+	{"Cp",   "Evaded Clausula Vera"},
+	{"Cpt",  "Evaded Clausula Vera"},
+	{"Ct",   "Evaded Clausula Vera"},
+	{"CTp",  "Evaded Clausula Vera"},  // TODO: check this, perhaps it shouldn't be evaded
+	{"CTpt", "Evaded Clausula Vera"},  // TODO: check this, perhaps it shouldn't be evaded
+	{"ctz",  "Evaded Clausula Vera"},
+	{"bxy",  "Abandoned Authentic"},
+	{"by",   "Abandoned Authentic"},
+	{"byz",  "Abandoned Authentic"},
+	{"cx",   "Abandoned Authentic"},
+	{"CTxz", "Abandoned Authentic"},
+	{"Ctx",  "Abandoned Authentic"},
+	{"ctx",  "Abandoned Authentic"},
+	{"Cuxz", "Abandoned Authentic"},
+	{"Cx",   "Abandoned Authentic"},
+	{"Cxz",  "Abandoned Authentic"},
+	{"cxz",  "Abandoned Authentic"},
+	{"BTcx", "Abandoned Authentic"},
+	{"Bbtyz","Abandoned Authentic"},
+	{"Bbyz", "Abandoned Authentic"},
+	{"By",   "Abandoned Authentic"},
+	{"Bxy",  "Abandoned Authentic"},
+	{"Bxyz", "Abandoned Authentic"},
+	{"Byz",  "Abandoned Authentic"},
+	{"BTuy", "Abandoned Authentic"},
+	{"BTy",  "Abandoned Authentic"},
+	{"BTyz", "Abandoned Authentic"},
+	{"Bty",  "Abandoned Authentic"},
+	{"Btyz", "Abandoned Authentic"},
+	{"Tcux", "Abandoned Authentic"},
+	{"Tby",  "Abandoned Authentic"},
+	{"Tbuy", "Abandoned Authentic"},
+	{"Tuy",  "Abandoned Authentic"},
+	{"uxy",  "Abandoned Authentic"},
+	{"uyz",  "Abandoned Authentic"},
+	{"uy",   "Abandoned Authentic"},
+	{"Cz",   "Abandoned Clausula Vera"},
+	{"Ty",   "Abandoned Clausula Vera"},
+	{"Tty",  "Abandoned Clausula Vera"},
+	{"cz",   "Abandoned Clausula Vera"},
+	{"ty",   "Abandoned Clausula Vera"},
+	{"yz",   "Abandoned Clausula Vera"},
+	{"ct",   "Evaded Clausula Vera"},
+	{"BTat", "Evaded Altizans Only"},
+	{"BTaz", "Evaded Altizans Only"},
+	{"Ta",   "Evaded Altizans Only"},
+	{"Tat",  "Evaded Altizans Only"},
+	{"Tax",  "Evaded Altizans Only"},
+	{"Taz",  "Evaded Altizans Only"},
+	{"Tc",   "Evaded Clausula Vera"},
+	{"Tct",  "Evaded Clausula Vera"},
+	{"Tcx",  "Evaded Clausula Vera"},
+	{"Tcxz", "Evaded Clausula Vera"},
+	{"Tcz",  "Evaded Clausula Vera"},
+	{"Txy",  "Abandoned Authentic"},
+	{"txy",  "Abandoned Authentic"},
+	{"txyz", "Abandoned Authentic"},
+	{"xy",   "Abandoned Authentic"},
+	{"xyz",  "Abandoned Authentic"},
+	// Empty-string labels suppress the cadence annotation entirely (no LO line,
+	// no UNKNOWN).  Use these to filter false-positive CVF combinations.
+	};
+
+	for (const auto& entry : labels) {
+		m_cadenceLabels.emplace(entry[0], entry[1]);
+	}
 }
 
 //////////////////////////////
@@ -2652,42 +4980,10 @@ void Tool_autocadence::prepareCadenceLabels(void) {
 // Tool_autocadence::addCadenceDefinition --
 //
 
-// addCadenceDefinition("z", "y",	"zy2",	R"(^(?:R_1|-?\d+_-?[^1]):1, -2_1:-2, -3_R:R, R_)");
-//		bool        split              (std::vector<std::string>& entries,
-//		                                const std::string& buffer,
-//		                                const std::string& separator);
-//
-
 void Tool_autocadence::addCadenceDefinition(const std::string& funcL, const std::string& funcU,
 		const std::string& name, const std::string& regex) {
-	vector<string> pieces;
-	HumRegex hre;
-	hre.split(pieces, regex, ",");
-	string output;
-	if (pieces.empty()) {
-		output = pieces[0];
-	}
-	if (pieces.size() < 3) {
-		output += " ,";
-		output += pieces[1];
-		output += " ,";
-		output += pieces[2];
-	} else if (pieces.size() > 2) {
-		output += ", ";
-		output += pieces[1];
-	}
-	for (int i=3; i<(int)pieces.size(); i++) {
-		output += pieces[i];
-		if (i < (int)pieces.size() - 1) {
-			output += "Y, [^\\s]+_1:1*, ";
-		}
-	}
 	m_definitions.resize(m_definitions.size() + 1);
-	if (m_repeatQ) {
-		m_definitions.back().setDefinition(funcL, funcU, name, output);
-	} else {
-		m_definitions.back().setDefinition(funcL, funcU, name, regex);
-	}
+	m_definitions.back().setDefinition(funcL, funcU, name, regex);
 }
 
 
@@ -2769,61 +5065,44 @@ void Tool_autocadence::prepareCvfNames(void) {
 
 //////////////////////////////
 //
-// Tool_autocadence::prepareDissonances --
+// Tool_autocadence::prepareDissonances -- Run the dissonance analysis
+//     from Tool_dissonant and store each label on its note as the
+//     "auto" "dissonance" parameter.
 //
 
 void Tool_autocadence::prepareDissonances(HumdrumFile& infile) {
-	HumdrumFile dfile;
-	stringstream ss;
-	ss << infile;
-	dfile.readString(ss.str());
-   hum::Tool_dissonant dissonant;
-	dissonant.run(dfile);
-	// cout << dfile;
-	int dsize = dfile.getLineCount();
-	int isize = infile.getLineCount();
-	if (dsize != isize) {
-		// number of lines in input/output are expected to be the same.
-		cerr << "LINE COUNTS OF FILES FOR DISSONANCE ANALYSIS DO NOT MATCH." << endl;
+	Tool_dissonant dissonant;
+	vector<vector<string>> labels;
+	dissonant.getDissonanceLabels(infile, labels);
+
+	vector<HTp> kernspines;
+	infile.getKernSpineStartList(kernspines);
+	if (labels.size() != kernspines.size()) {
+		cerr << "VOICE COUNTS FOR DISSONANCE ANALYSIS DO NOT MATCH." << endl;
 		return;
 	}
-	for (int i=0; i<infile.getLineCount(); i++) {
-		if (infile[i].isData()) {
-			prepareDissonancesForLine(infile[i], dfile[i]);
-		}
-	}
-}
 
-
-
-//////////////////////////////
-//
-// Tool_autocadence::prepareDissonancesForLine -- Transfer dissonance analysis to
-//     input file for a single data line.
-//
-
-void Tool_autocadence::prepareDissonancesForLine(HumdrumLine& iline, HumdrumLine& dline) {
-	vector<HTp> ikern;
-	for (int i=0; i<iline.getFieldCount(); i++) {
-		HTp token = iline.token(i);
-		if (token->isKern()) {
-			ikern.push_back(token);
-		}
-	}
-
-	int kindex = -1;
-	for (int i=0; i<dline.getFieldCount(); i++) {
-		HTp token = dline.token(i);
-		if (token->isKern()) {
-			kindex++;
-			continue;
-		}
-		if (token->isDataType("**cdata-rdiss")) {
-			if (kindex >= 0) {
-				string text = token->getText();
-				if (text != ".") {
-					ikern.at(kindex)->setValue("auto", "dissonance", text);
+	for (int v=0; v<(int)labels.size(); v++) {
+		int track = kernspines[v]->getTrack();
+		for (int i=0; i<infile.getLineCount(); i++) {
+			if (!infile[i].isData()) {
+				continue;
+			}
+			const string& label = labels[v][i];
+			if (label.empty() || (label == ".")) {
+				continue;
+			}
+			// Store the label on the last **kern token of the voice's track
+			// on this line (the last subspine if the track is split).
+			HTp target = NULL;
+			for (int j=0; j<infile[i].getFieldCount(); j++) {
+				HTp token = infile.token(i, j);
+				if (token->isKern() && (token->getTrack() == track)) {
+					target = token;
 				}
+			}
+			if (target) {
+				target->setValue("auto", "dissonance", label);
 			}
 		}
 	}
@@ -2926,6 +5205,16 @@ string Tool_autocadence::getIntervalName(const string& b40) {
 
 	if (b40 == "40") return "8";
 	if (b40 == "-40") return "-8";
+
+	// Compound equivalents (simple interval + octave(s) in base-40):
+	if (b40 == "57")  return "11";   // P11 = P4 + P8
+	if (b40 == "-57") return "-11";
+	if (b40 == "63")  return "12";   // P12 = P5 + P8
+	if (b40 == "-63") return "-12";
+	if (b40 == "97")  return "18";   // P18 = P4 + 2×P8
+	if (b40 == "-97") return "-18";
+	if (b40 == "103") return "19";   // P19 = P5 + 2×P8
+	if (b40 == "-103") return "-19";
 
 	return b40;
 }

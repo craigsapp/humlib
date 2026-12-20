@@ -1493,6 +1493,19 @@ bool HumdrumFileStructure::analyzeStrands(void) {
 
 ///////////////////////////////
 //
+// HumdrumFileStructure::invalidateNullTokens -- Mark null-resolution as
+//   stale so the next resolveNullTokens() recomputes sustain links.  Call
+//   after changing tokens to/from "." (e.g. dissonant -s merges).
+//
+
+void HumdrumFileStructure::invalidateNullTokens(void) {
+	m_analyses.m_nulls_analyzed = false;
+}
+
+
+
+///////////////////////////////
+//
 // HumdrumFileStructure::resolveNullTokens --
 //
 
@@ -1509,6 +1522,7 @@ void HumdrumFileStructure::resolveNullTokens(void) {
 	HTp data = NULL;
 	HTp strandend;
 	for (int s=0; s<(int)m_strand1d.size(); s++) {
+		data = NULL;
 		token = getStrandStart(s);
 		strandend = getStrandEnd(s);
 		while (token != strandend) {
@@ -1517,7 +1531,13 @@ void HumdrumFileStructure::resolveNullTokens(void) {
 				continue;
 			}
 			if (data == NULL) {
+				// a null token at the strand start (e.g. after *^) continues the parent note
 				data = token;
+				for (HTp prev = token->getPreviousToken(); prev && data->isNull(); prev = prev->getPreviousToken()) {
+					if (prev->isNonNullData()) {
+						data = prev;
+					}
+				}
 				token->setNullResolution(data);
 				token = token->getNextToken();
 				continue;

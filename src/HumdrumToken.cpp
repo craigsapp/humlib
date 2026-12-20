@@ -1341,6 +1341,11 @@ bool HumdrumToken::isStaff(void) const {
 //
 
 bool HumdrumToken::isRest(void) {
+	if (!isData()) {
+		// Comments and interpretations are never rests, even if they
+		// contain an "r" (such as "!LO:TX:color=red").
+		return false;
+	}
 	if (isKernLike()) {
 		if (isChord()) {
 			// rests are not allowed in chords, so return false if
@@ -1633,6 +1638,7 @@ bool HumdrumToken::isModernKeySignature(void) {
 //   *A-:
 //   *c#:
 //   *d:dor
+//   *E-:/c: (several keys, separated by a slash)
 //
 
 bool HumdrumToken::isKeyDesignation(void) {
@@ -1668,6 +1674,17 @@ bool HumdrumToken::isKeyDesignation(void) {
 	}
 	// maybe check for modal cases here
 	return true;
+}
+
+
+
+//////////////////////////////
+//
+// HumdrumToken::isUndefinedKey -- True for *?: which resets the key context.
+//
+
+bool HumdrumToken::isUndefinedKey(void) {
+	return *this == "*?:";
 }
 
 
@@ -4062,21 +4079,17 @@ HTp HumdrumToken::getPhraseEndToken(int number) {
 //
 
 HTp HumdrumToken::resolveNull(void) {
-	if (m_nullresolve == NULL) {
-		HLp hline = getOwner();
-		if (hline) {
-			HumdrumFile* infile = hline->getOwner();
-			infile->resolveNullTokens();
-		}
-		if (m_nullresolve == NULL) {
-			return this;
-		} else {
-			return m_nullresolve;
-		}
-		return this;
-	} else {
-		return m_nullresolve;
+	HLp hline = getOwner();
+	HumdrumFile* infile = hline ? hline->getOwner() : NULL;
+	// Recompute when null links were invalidated (e.g. after merges), or
+	// when this token has never been linked.
+	if (infile && ((!infile->areNullTokensAnalyzed()) || (m_nullresolve == NULL))) {
+		infile->resolveNullTokens();
 	}
+	if (m_nullresolve == NULL) {
+		return this;
+	}
+	return m_nullresolve;
 }
 
 
