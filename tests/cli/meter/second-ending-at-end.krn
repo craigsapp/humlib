@@ -1,14 +1,18 @@
 !!!command: meter
 **kern
+*>[A,A1,A,A2]
+*>A
 *M3/4
 4g
 =1
 4c
 4d
 4e
+*>A1
 =2
 4f
 4g
+*>A2
 =3:|!
 4a
 4b
@@ -16,6 +20,8 @@
 *-
 !!!expected:
 **kern	**cdata-beat
+*>[A,A1,A,A2]	*
+*>A	*
 *M3/4	*M3/4
 *	*vi:beat:
 4g	3
@@ -23,9 +29,11 @@
 4c	1
 4d	2
 4e	3
+*>A1	*
 =2	=2
 4f	1
 4g	2
+*>A2	*
 =3:|!	=3:|!
 4a	1
 4b	2
