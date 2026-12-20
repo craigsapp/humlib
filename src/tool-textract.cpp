@@ -1348,7 +1348,7 @@ int Tool_textract::detectGenreLineCount(HumdrumFile& infile) {
 		}
 		// Match the value right after the colon.
 		bool isSonnet = regex_search(line.begin() + key.size(), line.end(),
-				sonetto, regex_constants::match_continuous);
+				sonetto, std::regex_constants::match_continuous);
 		return isSonnet ? 14 : 0;
 	}
 	return 0;
