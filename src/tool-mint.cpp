@@ -74,6 +74,9 @@ bool Tool_mint::run(HumdrumFile& infile, ostream& out) {
 }
 
 bool Tool_mint::run(HumdrumFile& infile) {
+	if (!infile.isValid()) {
+		return false;
+	}
 	initialize();
 	processFile(infile);
 	return true;
