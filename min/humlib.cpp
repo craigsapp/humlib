@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sun Dec 20 11:00:29 UTC 2026
+// Last Modified: Sun Dec 20 11:00:32 UTC 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -115867,7 +115867,7 @@ void Tool_mint::initialize(void) {
 	m_cdataQ    = getBoolean("cdata");
 
 	if (getBoolean("spines")) {
-		m_spines = getString("spines");
+		m_spineTracks = getString("spines");
 	} else if (getBoolean("kern-tracks")) {
 		m_kernTracks = getString("kern-tracks");
 	}
@@ -115901,9 +115901,9 @@ void Tool_mint::processFile(HumdrumFile& infile) {
 			int track = kernspines.at(index)->getTrack();
 			m_selectedKernSpines.at(track) = true;
 		}
-	} else if (!m_spines.empty()) {
+	} else if (!m_spineTracks.empty()) {
 		fill(m_selectedKernSpines.begin(), m_selectedKernSpines.end(), false);
-		infile.makeBooleanTrackList(m_selectedKernSpines, m_spines);
+		infile.makeBooleanTrackList(m_selectedKernSpines, m_spineTracks);
 	}
 
 	for (int i = 0; i < infile.getLineCount(); i++) {

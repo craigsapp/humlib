@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sun Dec 20 11:00:29 UTC 2026
+// Last Modified: Sun Dec 20 11:00:32 UTC 2026
 // Filename:      min/humlib.h
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.h
 // Syntax:        C++11
@@ -10073,8 +10073,8 @@ class Tool_mint : public HumTool {
 		bool m_lowestQ   = false; // -l option: use lowest note of a chord instead of the highest
 		bool m_cdataQ    = false; // -x option: label the spine **cdata-mint instead of **mint
 
-		std::string       m_kernTracks    = ""; // used with -k option
-		std::string       m_spines        = ""; // used with -s option
+		std::string       m_kernTracks  = ""; // used with -k option
+		std::string       m_spineTracks = ""; // used with -s option
 		std::vector<bool> m_selectedKernSpines; // used with -k and -s option
 
 };
