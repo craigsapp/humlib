@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sat Dec 19 23:42:53 UTC 2026
+// Last Modified: So. 20 Dez. 2026 14:34:14 CET
 // Filename:      min/humlib.h
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.h
 // Syntax:        C++11
@@ -10090,8 +10090,10 @@ class Tool_mint : public HumTool {
 	protected:
 		void        initialize             (void);
 		void        processFile            (HumdrumFile& infile);
-		void        analyzeLine            (HumdrumFile& infile, int line);
-		int         processKernSpines      (HumdrumFile& infile, int line, int start);
+		void        printLine              (HumdrumLine& line);
+		void        printFields            (const std::vector<std::string>& fields);
+		void        addFollowingTokens     (std::vector<std::string>& fields, const std::vector<HTp>& subspines, bool deferredQ);
+		std::string getMintToken           (HTp token);
 		std::string getIntervalToken       (HTp token);
 		std::string getIntervalQuality     (int base40interval);
 		HTp         getPreviousAttackToken (HTp token);

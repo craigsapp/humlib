@@ -38,8 +38,10 @@ class Tool_mint : public HumTool {
 	protected:
 		void        initialize             (void);
 		void        processFile            (HumdrumFile& infile);
-		void        analyzeLine            (HumdrumFile& infile, int line);
-		int         processKernSpines      (HumdrumFile& infile, int line, int start);
+		void        printLine              (HumdrumLine& line);
+		void        printFields            (const std::vector<std::string>& fields);
+		void        addFollowingTokens     (std::vector<std::string>& fields, const std::vector<HTp>& subspines, bool deferredQ);
+		std::string getMintToken           (HTp token);
 		std::string getIntervalToken       (HTp token);
 		std::string getIntervalQuality     (int base40interval);
 		HTp         getPreviousAttackToken (HTp token);
