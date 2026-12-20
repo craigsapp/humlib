@@ -1116,6 +1116,15 @@ tool-barnum.o: tool-barnum.cpp tool-barnum.h \
   HumHash.h HumParamSet.h HumdrumFileStream.h \
   Convert.h
 
+tool-beat.o: tool-beat.cpp tool-beat.h HumTool.h \
+  Options.h HumdrumFileSet.h HumdrumFile.h \
+  HumdrumFileContent.h HumdrumFileStructure.h \
+  HumdrumFileBase.h HumSignifiers.h \
+  HumSignifier.h HumdrumLine.h HumdrumToken.h \
+  HumNum.h HumAddress.h HumHash.h \
+  HumParamSet.h HumdrumFileStream.h NoteGrid.h \
+  NoteCell.h Convert.h HumRegex.h
+
 tool-binroll.o: tool-binroll.cpp tool-binroll.h \
   HumTool.h Options.h HumdrumFileSet.h \
   HumdrumFile.h HumdrumFileContent.h \
@@ -1310,7 +1319,7 @@ tool-filter.o: tool-filter.cpp tool-filter.h \
   tool-addic.h tool-addkey.h tool-addlabels.h \
   tool-addtempo.h tool-autoaccid.h \
   tool-autobeam.h tool-autocadence.h \
-  tool-autostem.h tool-barnum.h tool-binroll.h \
+  tool-autostem.h tool-barnum.h tool-beat.h tool-binroll.h \
   tool-bstyle.h tool-chantize.h tool-chint.h \
   tool-chooser.h tool-chord.h tool-cint.h \
   NoteGrid.h NoteCell.h HumRegex.h \
