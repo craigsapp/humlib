@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sun Dec 20 11:00:32 UTC 2026
+// Last Modified: Sun Dec 20 11:23:04 UTC 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -116076,8 +116076,9 @@ string Tool_mint::getIntervalToken(HTp token) {
 
 	int absInterval = abs(interval);
 	int diatonic = Convert::base40IntervalToDiatonic(absInterval) + 1;
-	if (m_compoundQ) {
-		diatonic = ((diatonic - 1) % 7) + 1;
+	if (m_compoundQ && (diatonic > 8)) {
+		// reduce to the range 2-8 to keep the octave
+		diatonic = ((diatonic - 2) % 7) + 2;
 	}
 
 	if (m_diatonicQ) {

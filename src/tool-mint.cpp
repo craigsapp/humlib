@@ -306,8 +306,9 @@ string Tool_mint::getIntervalToken(HTp token) {
 
 	int absInterval = abs(interval);
 	int diatonic = Convert::base40IntervalToDiatonic(absInterval) + 1;
-	if (m_compoundQ) {
-		diatonic = ((diatonic - 1) % 7) + 1;
+	if (m_compoundQ && (diatonic > 8)) {
+		// reduce to the range 2-8 to keep the octave
+		diatonic = ((diatonic - 2) % 7) + 2;
 	}
 
 	if (m_diatonicQ) {
