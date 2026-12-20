@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: So. 20 Dez. 2026 10:39:32 CET
+// Last Modified: Sun Dec 20 09:47:28 UTC 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -3622,8 +3622,8 @@ int Convert::base40IntervalToDiatonic(int base40interval) {
       case 36: diatonic = 6; break;  // B#
       case 37: diatonic = 6; break;  // B##
 
-      case 38: diatonic = 0; break;  // C--
-      case 39: diatonic = 0; break;  // C-
+      case 38: diatonic = 7; break;  // C--
+      case 39: diatonic = 7; break;  // C-
    }
 
    return sign * (diatonic + octave * 7);

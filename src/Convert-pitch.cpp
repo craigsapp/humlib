@@ -1014,8 +1014,8 @@ int Convert::base40IntervalToDiatonic(int base40interval) {
       case 36: diatonic = 6; break;  // B#
       case 37: diatonic = 6; break;  // B##
 
-      case 38: diatonic = 0; break;  // C--
-      case 39: diatonic = 0; break;  // C-
+      case 38: diatonic = 7; break;  // C--
+      case 39: diatonic = 7; break;  // C-
    }
 
    return sign * (diatonic + octave * 7);
