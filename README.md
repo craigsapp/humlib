@@ -15,24 +15,24 @@ be done when editing Humdrum files in [Verovio Humdrum
 Viewer](https://verovio.humdrum.org).
 
 
-# Using humlib as a C++ library
+## Using humlib as a C++ library
 
 The library is designed to be portable with only two source-code 
 files to copy into your project:
 
-1. An include file [humlib.h](https://github.com/craigsapp/humlib/blob/master/min/humlib.h)
-2. And a source file [humlib.cpp](https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp)
+1. An include file [humlib.h](https://github.com/craigsapp/humlib/blob/min/humlib.h)
+2. And a source file [humlib.cpp](https://github.com/craigsapp/humlib/blob/min/humlib.cpp)
 
 Plus three [Pugixml](https://pugixml.org) files used for parsing/writing
 data in the XML format:
 
-1. The pugixml include file [pugixml.hpp](https://github.com/craigsapp/humlib/blob/master/min/pugixml.hpp)
-2. The pugixml configuration file [pugiconfig.hpp](https://github.com/craigsapp/humlib/blob/master/min/pugiconfig.hpp)
-3. The pugixml source file [pugixml.cpp](https://github.com/craigsapp/humlib/blob/master/min/pugixml.cpp)
+1. The pugixml include file [pugixml.hpp](https://github.com/craigsapp/humlib/blob/min/pugixml.hpp)
+2. The pugixml configuration file [pugiconfig.hpp](https://github.com/craigsapp/humlib/blob/min/pugiconfig.hpp)
+3. The pugixml source file [pugixml.cpp](https://github.com/craigsapp/humlib/blob/min/pugixml.cpp)
 
 
 All of these files can be copied from the
-[min](https://github.com/craigsapp/humlib/blob/master/min) directory
+[min](https://github.com/craigsapp/humlib/tree/min) branch
 into your project.  For example, verovio include the
 [humlib.cpp](https://github.com/rism-digital/verovio/blob/develop/src/hum/humlib.cpp)
 and
@@ -43,7 +43,7 @@ and independently uses the pugixml library for processing XML data
 
 
 
-# Documentation
+## Documentation
 
 Documentation for humlib source code can be found at https://humlib.humdrum.org
 
@@ -51,7 +51,7 @@ Documentation for the tools can be found at https://doc.verovio.humdrum.org/filt
 
 
 
-# Download and compiling
+## Download and compiling
 
 To download humlib with `git` in a directory where you want to store humlib:
 
@@ -87,28 +87,30 @@ make
 ```
 
 
-# Minimal downloading
+## Minimal downloading
 
 For minimal use of the library with your own project, you can download just the composite
-header and source files (and pugixml library).  In a terminal you can download with
-[wget](https://en.wikipedia.org/wiki/Wget) (on linux):
+header and source files (and pugixml library).  These files are published on the
+[min](https://github.com/craigsapp/humlib/tree/min) branch, which contains nothing
+but the composite files and is updated automatically whenever `master` changes.  In a
+terminal you can download with [wget](https://en.wikipedia.org/wiki/Wget) (on linux):
 
 ```console
-wget https://raw.githubusercontent.com/craigsapp/humlib/master/min/humlib.h
-wget https://raw.githubusercontent.com/craigsapp/humlib/master/min/humlib.cpp
-wget https://raw.githubusercontent.com/craigsapp/humlib/master/min/pugixml.cpp
-wget https://raw.githubusercontent.com/craigsapp/humlib/master/min/pugixml.hpp
-wget https://raw.githubusercontent.com/craigsapp/humlib/master/min/pugiconfig.hpp
+wget https://raw.githubusercontent.com/craigsapp/humlib/min/humlib.h
+wget https://raw.githubusercontent.com/craigsapp/humlib/min/humlib.cpp
+wget https://raw.githubusercontent.com/craigsapp/humlib/min/pugixml.cpp
+wget https://raw.githubusercontent.com/craigsapp/humlib/min/pugixml.hpp
+wget https://raw.githubusercontent.com/craigsapp/humlib/min/pugiconfig.hpp
 ```
 
 Or with [curl](https://en.wikipedia.org/wiki/CURL) (most common method downloading on the comnmand line in MacOS):
 
 ```console
-curl https://raw.githubusercontent.com/craigsapp/humlib/master/min/humlib.h -o humlib.h
-curl https://raw.githubusercontent.com/craigsapp/humlib/master/min/humlib.cpp -o humlib.cpp
-curl https://raw.githubusercontent.com/craigsapp/humlib/master/min/pugixml.hpp -o pugixml.hpp
-curl https://raw.githubusercontent.com/craigsapp/humlib/master/min/pugixml.hpp -o pugixml.hpp
-curl https://raw.githubusercontent.com/craigsapp/humlib/master/min/pugiconfig.cpp -o pugiconfig.cpp
+curl https://raw.githubusercontent.com/craigsapp/humlib/min/humlib.h -o humlib.h
+curl https://raw.githubusercontent.com/craigsapp/humlib/min/humlib.cpp -o humlib.cpp
+curl https://raw.githubusercontent.com/craigsapp/humlib/min/pugixml.cpp -o pugixml.cpp
+curl https://raw.githubusercontent.com/craigsapp/humlib/min/pugixml.hpp -o pugixml.hpp
+curl https://raw.githubusercontent.com/craigsapp/humlib/min/pugiconfig.hpp -o pugiconfig.hpp
 ```
 
 The source code uses some C++11-specific features, so add the
@@ -123,7 +125,23 @@ compiling the library and
 for compiling and linking executables for the command-line tools.
 
 
-# Example
+## Updating the min branch
+
+The [min](https://github.com/craigsapp/humlib/tree/min) branch is written by the
+[Publish min distribution](https://github.com/craigsapp/humlib/blob/master/.github/workflows/publish-min.yaml)
+workflow, which runs `make min` and commits the result.  It can also be started
+by hand from the *Actions* tab.  Repository variables (*Settings* &rarr;
+*Secrets and variables* &rarr; *Actions* &rarr; *Variables* &rarr;
+*Repository variables*) adjust it, which is mostly useful in forks:
+
+| Variable              | Default                           | Meaning                                       |
+| --------------------- | --------------------------------- | --------------------------------------------- |
+| `MIN_SOURCE_BRANCH`   | the default branch                | Branch the distribution is built from.        |
+| `MIN_COMMITTER_NAME`  | `github-actions[bot]`             | Name used for the commits on the min branch.  |
+| `MIN_COMMITTER_EMAIL` | the `github-actions[bot]` address | Email used for the commits on the min branch. |
+
+
+## Example
 
 Here is a short example program that uses the humlib library to convert
 a Humdrum file into a MIDI-like listing of notes.
@@ -216,7 +234,7 @@ C4      2.2     12      6
 </td></tr></table>
 
 
-# Writing your own command-line tools with Humlib:
+## Writing your own command-line tools with Humlib:
 
 If you are using the humlib project directory to compile your own programs (or this test program), place them
 into the [cli](https://github.com/craigsapp/humlib/blob/master/cli)
