@@ -1,0 +1,16 @@
+!!!command: beatx -d
+**kern
+*^
+4c	8e
+.	8f
+4r	4g
+*v	*v
+*-
+!!!expected:
+**kern	**cdata-dur
+*^	*
+4c	8e	1/2
+.	8f	1/2
+4r	4g	1
+*v	*v	*
+*-	*-

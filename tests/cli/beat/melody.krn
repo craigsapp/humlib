@@ -1,0 +1,30 @@
+!!!command: beatx
+**kern
+*M4/4
+=1
+4c
+8.d
+16e
+4f
+4g
+=2
+2a
+4.b
+8cc
+==
+*-
+!!!expected:
+**kern	**cdata-absb
+*M4/4	*
+=1	=1
+4c	0
+8.d	1
+16e	1+3/4
+4f	2
+4g	3
+=2	=2
+2a	4
+4.b	6
+8cc	7+1/2
+==	==
+*-	*-
