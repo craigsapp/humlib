@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Mon Dec 21 11:11:59 UTC 2026
+// Last Modified: Mon Dec 21 14:46:54 UTC 2026
 // Filename:      min/humlib.h
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.h
 // Syntax:        C++11
@@ -10985,6 +10985,8 @@ class Tool_myank : public HumTool {
 		int         getBarNumberForLineNumber(int lineNumber);
 		int         getStartLineNumber (void);
 		int         getEndLineNumber   (void);
+		std::string getLineRangeFromPositions(HumdrumFile& infile, const std::string& posRange);
+		HumNum      parsePosition      (const std::string& value);
 		void        printDataLine      (HLp line, bool& startLineHandled, const std::vector<int>& lastLineResolvedTokenLineIndex, const std::vector<HumNum>& lastLineDurationsFromNoteStart);
 
 	private:
@@ -11027,7 +11029,8 @@ class Tool_myank : public HumTool {
 			R"(^\*X?(8va|8ba|15ma|15ba)$)",
 		};
 
-		std::string m_lineRange;              // used with -l option
+		std::string m_lineRange;              // used with -l and -p options
+		bool m_lineRangeQ = false;            // used with -l and -p options
 		std::vector<int> m_barNumbersPerLine;      // used with -l option
 		bool m_hideStarting;                  // used with --hide-starting option
 		bool m_hideEnding;                    // used with --hide-ending option

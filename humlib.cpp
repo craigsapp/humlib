@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Mon Dec 21 11:11:59 UTC 2026
+// Last Modified: Mon Dec 21 14:46:54 UTC 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -126384,6 +126384,8 @@ Tool_myank::Tool_myank(void) {
 	define("d|double|dm|md|mdsep|mdseparator=b", "put double barline between non-consecutive measure segments");
 	define("m|b|measures|bars|measure|bar=s",    "measures to yank");
 	define("l|lines|line-range=s",               "line numbers range to yank (e.g. 40-50)");
+	define("p|pos|position-range=s",             "0-based position range in quarter notes to yank (e.g. 0-16)");
+	define("pos-exclude-end=b",                  "exclude data at the end position of --pos");
 	define("I|i|instrument=b",                   "Include instrument codes from start of data");
 	define("visible|not-invisible=b",            "do not make initial measure invisible");
 	define("B|noendbar=b",                       "do not print barline at end of data");
@@ -126539,12 +126541,13 @@ void Tool_myank::initialize(HumdrumFile& infile) {
 	m_section       =  getInteger("section");
 
 	m_lineRange     = getString("lines");
+	m_lineRangeQ    = getBoolean("lines") || getBoolean("pos");
 	m_hideStarting  = getBoolean("hide-starting");
 	m_hideEnding    = getBoolean("hide-ending");
 
 
 	if (!m_section) {
-		if (!(getBoolean("measures") || m_markQ) && !getBoolean("lines")) {
+		if (!(getBoolean("measures") || m_markQ) && !m_lineRangeQ) {
 			// if -m option is not given, then --mark option presumed
 			m_markQ = 1;
 			// cerr << "Error: the -m option is required" << endl;
@@ -126573,12 +126576,16 @@ void Tool_myank::processFile(HumdrumFile& infile) {
 
 	string measurestring = getString("measures");
 
-	if (getBoolean("lines")) {
+	if (getBoolean("pos")) {
+		m_lineRange = getLineRangeFromPositions(infile, getString("pos"));
+	}
+
+	if (m_lineRangeQ) {
 		int startLineNumber = getStartLineNumber();
 		int endLineNumber = getEndLineNumber();
-		if ((startLineNumber > endLineNumber) || (endLineNumber > infile.getLineCount())) {
-			// Disallow when end line number is bigger then line count or when
-			// start line number greather than end line number
+		if ((startLineNumber < 1) || (startLineNumber > endLineNumber) || (endLineNumber > infile.getLineCount())) {
+			// Disallow invalid line ranges
+			suppressHumdrumFileOutput();
 			return;
 		}
 		m_barNumbersPerLine = analyzeBarNumbers(infile);
@@ -126699,6 +126706,72 @@ int Tool_myank::getEndLineNumber(void) {
 		return hre.getMatchInt(2);
 	}
 	return -1;
+}
+
+
+
+//////////////////////////////
+//
+// Tool_myank::getLineRangeFromPositions -- Convert a --pos range (quarter
+//    notes from start) into a --lines range of the data lines within it.
+//
+
+string Tool_myank::getLineRangeFromPositions(HumdrumFile& infile, const string& posRange) {
+	HumRegex hre;
+	string number = "(\\d+(?:\\+\\d+/\\d+|/\\d+)?|\\d*\\.\\d+)";
+	if (!hre.search(posRange, "^\\s*" + number + "\\s*-\\s*" + number + "\\s*$")) {
+		return "";
+	}
+	HumNum startPos = parsePosition(hre.getMatch(1));
+	HumNum endPos = parsePosition(hre.getMatch(2));
+	bool excludeEndQ = getBoolean("pos-exclude-end");
+	int startLineNumber = -1;
+	int endLineNumber = -1;
+	for (int i=0; i<infile.getLineCount(); i++) {
+		if (!infile[i].isData()) {
+			continue;
+		}
+		HumNum pos = infile[i].getDurationFromStart();
+		if ((pos > endPos) || (excludeEndQ && (pos == endPos))) {
+			break;
+		}
+		if (pos >= startPos) {
+			if (startLineNumber < 0) {
+				startLineNumber = infile[i].getLineNumber();
+			}
+			endLineNumber = infile[i].getLineNumber();
+		}
+	}
+	if (startLineNumber < 0) {
+		return "";
+	}
+	return to_string(startLineNumber) + "-" + to_string(endLineNumber);
+}
+
+
+
+//////////////////////////////
+//
+// Tool_myank::parsePosition -- Parse integer, fraction (3/2), mixed (1+1/2)
+//    or decimal (1.5) position.
+//
+
+HumNum Tool_myank::parsePosition(const string& value) {
+	HumRegex hre;
+	if (hre.search(value, "^(\\d+)\\+(\\d+/\\d+)$")) {
+		return parsePosition(hre.getMatch(1)) + parsePosition(hre.getMatch(2));
+	}
+	if (hre.search(value, "^(\\d*)\\.(\\d+)$")) {
+		string fraction = hre.getMatch(2);
+		int denominator = 1;
+		for (int i=0; i<(int)fraction.size(); i++) {
+			denominator *= 10;
+		}
+		return HumNum(stoi(hre.getMatch(1) + fraction), denominator);
+	}
+	HumNum output;
+	output.setValue(value);
+	return output;
 }
 
 
@@ -126958,7 +127031,7 @@ void Tool_myank::myank(HumdrumFile& infile, vector<MeasureInfo>& outmeasures) {
 	int bartextcount = 0;
 	bool startLineHandled = false;
 
-	int lastLineIndex = getBoolean("lines") ? getEndLineNumber() - 1 : outmeasures[outmeasures.size() - 1].stop;
+	int lastLineIndex = m_lineRangeQ ? getEndLineNumber() - 1 : outmeasures[outmeasures.size() - 1].stop;
 
 	// Find the actual last line of the selected section that is a line with
 	// data tokens
@@ -126986,7 +127059,7 @@ void Tool_myank::myank(HumdrumFile& infile, vector<MeasureInfo>& outmeasures) {
 	int startLineNumber = getStartLineNumber();
 	int endLineNumber = getEndLineNumber();
 
-	if (getBoolean("lines")) {
+	if (m_lineRangeQ) {
 		int firstDataLineIndex = -1;
 		for (int b = startLineNumber - 1; b <= endLineNumber - 1; b++) {
 			if (infile.getLine(b)->isData()) {
@@ -127021,9 +127094,9 @@ void Tool_myank::myank(HumdrumFile& infile, vector<MeasureInfo>& outmeasures) {
 		} else {
 			reconcileStartingPosition(infile, outmeasures[0].start);
 		}
-		int startLine = getBoolean("lines") ? std::max(startLineNumber-1, outmeasures[h].start)
+		int startLine = m_lineRangeQ ? std::max(startLineNumber-1, outmeasures[h].start)
 			: outmeasures[h].start;
-		int endLine = getBoolean("lines") ? std::min(endLineNumber, outmeasures[h].stop)
+		int endLine = m_lineRangeQ ? std::min(endLineNumber, outmeasures[h].stop)
 			: outmeasures[h].stop;
 		setStartStatesAtLine(infile, outmeasures[h], startLine);
 		for (i=startLine; i<endLine; i++) {
@@ -127082,7 +127155,7 @@ void Tool_myank::myank(HumdrumFile& infile, vector<MeasureInfo>& outmeasures) {
 		lastbarnum = barnum;
 	}
 
-	if (getBoolean("lines") && (lastDataLine >= 0) &&
+	if (m_lineRangeQ && (lastDataLine >= 0) &&
 			(infile.getLine(lastDataLine)->getDurationToBarline() > infile.getLine(lastDataLine)->getDuration())) {
 		m_nolastbarQ = true;
 	}
@@ -127971,7 +128044,7 @@ void Tool_myank::getMeasureStartStop(vector<MeasureInfo>& measurelist, HumdrumFi
 	}
 
 	// allow "myank -l" when there are no measure numbers
-	if (getBoolean("lines") && measurelist.size() == 0) {
+	if (m_lineRangeQ && measurelist.size() == 0) {
 		current.clear();
 		current.num = 0;
 		current.start = 0;
@@ -128147,7 +128220,7 @@ void Tool_myank::expandMeasureOutList(vector<MeasureInfo>& measureout,
 			minmeasure = measurein[i].num;
 		}
 	}
-	if (maxmeasure <= 0 && !getBoolean("lines")) {
+	if (maxmeasure <= 0 && !m_lineRangeQ) {
 		cerr << "Error: There are no measure numbers present in the data" << endl;
 		exit(1);
 	}
