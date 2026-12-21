@@ -35,6 +35,7 @@ Tool_metweight::Tool_metweight(void) {
 	define("s|spine|spines=s", "process only the specified spines");
 	define("n|null=b",         "always use the null token . for unclassified positions");
 	define("t|tied=b",         "label secondary tied notes instead of giving them the null token .");
+	define("r|rests=b",        "label rests instead of giving them the null token .");
 }
 
 
@@ -95,6 +96,7 @@ void Tool_metweight::initialize(void) {
 	m_cdataQ   = getBoolean("cdata");
 	m_nullQ    = getBoolean("null");
 	m_tiedQ    = getBoolean("tied");
+	m_restsQ   = getBoolean("rests");
 
 	if (getBoolean("spine")) {
 		m_spineTracks = getString("spine");
@@ -149,9 +151,9 @@ void Tool_metweight::processFile(HumdrumFile& infile) {
 
 	// Delegate time-signature/beat-position analysis (including pickup
 	// measures) to the meter tool, which annotates each **kern attack
-	// with "auto" parameters read back out below.
+	// with "auto" parameters read back out below; "-r" also covers rests.
 	Tool_meter meterTool;
-	meterTool.process("meter");
+	meterTool.process(m_restsQ ? "meter -r" : "meter");
 	meterTool.run(infile);
 
 	vector<vector<string>> results;
@@ -234,7 +236,11 @@ string Tool_metweight::getWeightToken(HumdrumFile& infile, int line, int track) 
 //
 
 string Tool_metweight::getWeightToken(HTp token) {
-	if (token->isNull() || token->isGrace() || token->isRest()) {
+	if (token->isNull() || token->isGrace()) {
+		return ".";
+	}
+
+	if (!m_restsQ && token->isRest()) {
 		return ".";
 	}
 
