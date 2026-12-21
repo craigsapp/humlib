@@ -237,7 +237,7 @@ endif
 endif
 
 test: library
-	@programs=$$(tests/cli/run-tests.sh --programs $(TESTFILTERS)) && $(MAKE) $$programs
+	@programs=$$(tests/cli/run-tests.sh --programs $(TESTFILTERS)) && $(MAKE) -s -f Makefile.programs $$programs
 	@tests/cli/run-tests.sh $(TESTFILTERS)
 
 
