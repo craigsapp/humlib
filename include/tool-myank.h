@@ -94,6 +94,8 @@ class Tool_myank : public HumTool {
 		void      adjustGlobalInterpretations(HumdrumFile& infile, int ii,
 		                                std::vector<MeasureInfo>& outmeasures,
 		                                int index);
+		void      setStartStatesAtLine (HumdrumFile& infile,
+		                                MeasureInfo& measure, int line);
 		bool      isSpineWithKeyDesignation(HTp token);
 		int       getStateIndex        (HTp token);
 		std::string getStateChange     (HumdrumFile& infile,

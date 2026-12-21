@@ -680,6 +680,7 @@ void Tool_myank::myank(HumdrumFile& infile, vector<MeasureInfo>& outmeasures) {
 			: outmeasures[h].start;
 		int endLine = getBoolean("lines") ? std::min(endLineNumber, outmeasures[h].stop)
 			: outmeasures[h].stop;
+		setStartStatesAtLine(infile, outmeasures[h], startLine);
 		for (i=startLine; i<endLine; i++) {
 			counter++;
 			if ((!printed) && ((mcount == 0) || (counter == 2))) {
@@ -898,6 +899,32 @@ string Tool_myank::getStateChange(HumdrumFile& infile, vector<MeasureInfo>& outm
 		return hre.search(cancel, m_stateRegexes[state]) ? cancel : current;
 	}
 	return (current != previous) ? current : "";
+}
+
+
+
+//////////////////////////////
+//
+// Tool_myank::setStartStatesAtLine -- set the starting states of the measure
+//     to those at the line, for a line range starting inside the measure.
+//
+
+void Tool_myank::setStartStatesAtLine(HumdrumFile& infile, MeasureInfo& measure, int line) {
+	for (int i=measure.start; i<line; i++) {
+		if (!infile[i].isInterpretation()) {
+			continue;
+		}
+		for (int j=0; j<infile[i].getFieldCount(); j++) {
+			HTp token = infile.token(i, j);
+			int state = getStateIndex(token);
+			int track = token->getTrack();
+			if ((state < 0) || (state >= (int)measure.sstates.size())) {
+				continue;
+			}
+			measure.sstates[state][track].x = i;
+			measure.sstates[state][track].y = j;
+		}
+	}
 }
 
 
