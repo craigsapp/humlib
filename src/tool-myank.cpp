@@ -851,14 +851,14 @@ void Tool_myank::adjustGlobalInterpretations(HumdrumFile& infile, int ii,
 		bool changed = false;
 		for (int i=0; i<infile[ii].getFieldCount(); i++) {
 			int track = infile.token(ii, i)->getTrack();
-			HTp token = getStateChange(infile, outmeasures, index, state, track);
-			if (token) {
+			string text = getStateChange(infile, outmeasures, index, state, track);
+			if (!text.empty()) {
 				changed = true;
 			}
 			if (i > 0) {
 				line += "\t";
 			}
-			line += token ? *token : "*";
+			line += text.empty() ? "*" : text;
 		}
 		if (changed) {
 			m_humdrum_text << line << "\n";
@@ -870,28 +870,31 @@ void Tool_myank::adjustGlobalInterpretations(HumdrumFile& infile, int ii,
 
 //////////////////////////////
 //
-// Tool_myank::getStateChange -- return the token of a tracked state if it
-//     has to be printed at the start of the segment, otherwise NULL.
+// Tool_myank::getStateChange -- return the text of a tracked state if it
+//     has to be printed at the start of the segment, otherwise "".
 //
 
-HTp Tool_myank::getStateChange(HumdrumFile& infile, vector<MeasureInfo>& outmeasures,
+string Tool_myank::getStateChange(HumdrumFile& infile, vector<MeasureInfo>& outmeasures,
 		int index, int state, int track) {
-	auto getState = [&](vector<vector<MyCoord>>& states) {
+	auto getText = [&](vector<vector<MyCoord>>& states) {
 		bool exists = (state < (int)states.size()) && (track < (int)states[state].size());
-		return exists ? states[state][track] : MyCoord();
+		MyCoord coord = exists ? states[state][track] : MyCoord();
+		return coord.isValid() ? string(*infile.token(coord.x, coord.y)) : string();
 	};
 
-	MyCoord current = getState(outmeasures[index].sstates);
-	if (!current.isValid()) {
-		return NULL;
+	auto isActive = [](const string& text) {
+		return !text.empty() && (text.compare(0, 2, "*X") != 0);
+	};
+
+	string current = getText(outmeasures[index].sstates);
+	string previous = (index > 0) ? getText(outmeasures[index-1].estates) : "";
+	if (!isActive(current)) {
+		// close a state left open by the previous segment, e.g. *X8va
+		string cancel = isActive(previous) ? "*X" + previous.substr(1) : "";
+		HumRegex hre;
+		return hre.search(cancel, m_stateRegexes[state]) ? cancel : "";
 	}
-	HTp token = infile.token(current.x, current.y);
-	MyCoord previous = index > 0 ? getState(outmeasures[index-1].estates) : MyCoord();
-	if (!previous.isValid()) {
-		// *X cancels a state, e.g. *X8va
-		return (token->compare(0, 2, "*X") == 0) ? NULL : token;
-	}
-	return (*token != *infile.token(previous.x, previous.y)) ? token : NULL;
+	return (current != previous) ? current : "";
 }
 
 

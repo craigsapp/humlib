@@ -95,7 +95,7 @@ class Tool_myank : public HumTool {
 		                                std::vector<MeasureInfo>& outmeasures,
 		                                int index);
 		int       getStateIndex        (HTp token);
-		HTp       getStateChange       (HumdrumFile& infile,
+		std::string getStateChange     (HumdrumFile& infile,
 		                                std::vector<MeasureInfo>& outmeasures,
 		                                int index, int state, int track);
 		void      getMarkString        (std::ostream& out, HumdrumFile& infile);
