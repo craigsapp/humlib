@@ -1,7 +1,7 @@
 //
 // Programmer:    Craig Stuart Sapp <craig@ccrma.stanford.edu>
 // Creation Date: Sat Aug  8 12:24:49 PDT 2015
-// Last Modified: Sun Dec 20 21:27:54 UTC 2026
+// Last Modified: Mon Dec 21 08:09:05 UTC 2026
 // Filename:      min/humlib.cpp
 // URL:           https://github.com/craigsapp/humlib/blob/master/min/humlib.cpp
 // Syntax:        C++11
@@ -50951,6 +50951,8 @@ void MxmlEvent::setBarlineStyle(xml_node node) {
 		reportMeasureStyleToOwner(MeasureStyle::RepeatBackward);
 	} else if (repeat == +1) {
 		reportMeasureStyleToOwner(MeasureStyle::RepeatForward);
+	} else if (barstyle == "none") {
+		reportMeasureStyleToOwner(MeasureStyle::Invisible);
 	}
 }
 
