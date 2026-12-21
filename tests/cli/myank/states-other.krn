@@ -1,0 +1,30 @@
+!!!command: myank -m 2
+**kern	**kern
+*ITrd1c2	*
+*Trd1c2	*
+*clefF4	*clefG2
+*k[b-]	*k[b-]
+*ok[]	*ok[]
+*M2/2	*M2/2
+*MM[half]=60	*MM[half]=60
+*rscale:1/2	*rscale:1/2
+=1	=1
+1C	1e
+=2	=2
+1D	1f
+==	==
+*-	*-
+!!!expected:
+**kern	**kern
+*clefF4	*clefG2
+*k[b-]	*k[b-]
+*ok[]	*ok[]
+*M2/2	*M2/2
+*MM[half]=60	*MM[half]=60
+*Trd1c2	*
+*ITrd1c2	*
+*rscale:1/2	*rscale:1/2
+=2	=2
+1D	1f
+==	==
+*-	*-

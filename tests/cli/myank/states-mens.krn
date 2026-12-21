@@ -1,0 +1,20 @@
+!!!command: myank -m 2
+**mens	**mens
+*clefC4	*clefC1
+*k[b-]	*k[b-]
+*met(C|)	*met(C|)
+=1	=1
+sC	sc
+=2	=2
+sD	sd
+==	==
+*-	*-
+!!!expected:
+**mens	**mens
+*clefC4	*clefC1
+*k[b-]	*k[b-]
+*met(C|)	*met(C|)
+=2	=2
+sD	sd
+==	==
+*-	*-

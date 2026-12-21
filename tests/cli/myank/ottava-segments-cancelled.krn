@@ -1,0 +1,33 @@
+!!!command: myank -m 2,4
+**kern	**kern
+*clefF4	*clefG2
+*M4/4	*M4/4
+=1	=1
+1C	1e
+*	*8va
+=2	=2
+1D	1f
+=3	=3
+1E	1g
+*	*X8va
+=4	=4
+1F	1a
+=5	=5
+*8ba	*
+1G	1b
+=6	=6
+1A	1cc
+==	==
+*-	*-
+!!!expected:
+**kern	**kern
+*clefF4	*clefG2
+*M4/4	*M4/4
+*	*8va
+=2	=2
+1D	1f
+=4	=4
+*	*X8va
+1F	1a
+=	=
+*-	*-

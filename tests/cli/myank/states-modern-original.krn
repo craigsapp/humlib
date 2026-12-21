@@ -1,0 +1,28 @@
+!!!command: myank -m 2
+**kern	**kern
+*clefF4	*clefG2
+*mclefF4	*mclefG2
+*oclefF4	*oclefC1
+*M2/2	*M2/2
+*met(c|)	*met(c|)
+*mmet(c|)	*mmet(c|)
+*omet(C|)	*omet(C|)
+=1	=1
+1C	1e
+=2	=2
+1D	1f
+==	==
+*-	*-
+!!!expected:
+**kern	**kern
+*clefF4	*clefG2
+*mclefF4	*mclefG2
+*oclefF4	*oclefC1
+*M2/2	*M2/2
+*met(c|)	*met(c|)
+*mmet(c|)	*mmet(c|)
+*omet(C|)	*omet(C|)
+=2	=2
+1D	1f
+==	==
+*-	*-

@@ -1,0 +1,24 @@
+!!!command: myank -I -m 2
+**kern	**kern
+*ICww	*ICstr
+*Iclars	*Ivioln
+*ITrd1c2	*
+*clefG2	*clefG2
+*M4/4	*M4/4
+=1	=1
+1c	1e
+=2	=2
+1d	1f
+==	==
+*-	*-
+!!!expected:
+**kern	**kern
+*ICww	*ICstr
+*Iclars	*Ivioln
+*clefG2	*clefG2
+*M4/4	*M4/4
+*ITrd1c2	*
+=2	=2
+1d	1f
+==	==
+*-	*-
