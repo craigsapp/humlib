@@ -46,6 +46,7 @@ Tool_fb::Tool_fb(void) {
 	define("k|kern-tracks=s",                            "process only the specified kern spines");
 	define("s|spine-tracks|spine|spines|track|tracks=s", "Process only the specified spines");
 	define("hint=b",                                     "determine harmonic intervals with interval quality");
+	define("x|cdata=b",                                  "label the spine **cdata-hint instead of **hint");
 }
 
 
@@ -113,6 +114,7 @@ void Tool_fb::initialize(void) {
 	m_aboveQ         = getBoolean("above");
 	m_rateQ          = getString("rate");
 	m_hintQ          = getBoolean("hint");
+	m_cdataQ         = getBoolean("cdata");
 
 	if (getBoolean("spine-tracks")) {
 		m_spineTracks = getString("spine-tracks");
@@ -349,7 +351,7 @@ void Tool_fb::processFile(HumdrumFile& infile) {
 	string exinterp = m_aboveQ ? "**fba" : "**fb";
 
 	if (m_hintQ) {
-		exinterp = "**hint";
+		exinterp = m_cdataQ ? "**cdata-hint" : "**hint";
 	}
 
 	if (m_intervallsatzQ) {
