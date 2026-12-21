@@ -901,12 +901,25 @@ string Tool_myank::getStateChange(HumdrumFile& infile, vector<MeasureInfo>& outm
 
 //////////////////////////////
 //
+// Tool_myank::isSpineWithKeyDesignation -- true for non-staff spines
+//     whose data depends on the key designation.
+//
+
+bool Tool_myank::isSpineWithKeyDesignation(HTp token) {
+	return token->isDataType("**deg") || token->isDataType("**degree")
+			|| token->isDataType("**harm");
+}
+
+
+
+//////////////////////////////
+//
 // Tool_myank::getStateIndex -- index of the tracked state the token
 //     belongs to, or -1.
 //
 
 int Tool_myank::getStateIndex(HTp token) {
-	if (!token->isStaff()) {
+	if (!token->isStaff() && !isSpineWithKeyDesignation(token)) {
 		return -1;
 	}
 	HumRegex hre;
