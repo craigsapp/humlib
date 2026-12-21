@@ -500,14 +500,16 @@ bool HumdrumFileContent::insertDataSpineAfter(int prevtrack,
 			insertionField = j;
 			break;
 		}
-		insertionField++;
 		if (insertionField < 0) {
-			return false;
+			// The spine does not exist on this line.
+			continue;
 		}
+		bool terminatorQ = *line->token(insertionField) == "*-";
+		insertionField++;
 
 		if (line->isExclusive()) {
 			line->insertToken(insertionField, ex);
-		} else if (line->isTerminator()) {
+		} else if (terminatorQ) {
 			line->insertToken(insertionField, "*-");
 		} else if (line->isInterpretation()) {
 			line->insertToken(insertionField, "*");
