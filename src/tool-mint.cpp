@@ -28,13 +28,14 @@ namespace hum {
 //
 
 Tool_mint::Tool_mint(void) {
-	define("a|absolute=b",     "do not show the direction of the interval");
-	define("c|compound=b",     "reduce compound intervals to simple intervals");
-	define("d|diatonic=b",     "only display the diatonic interval number (no interval quality)");
-	define("l|lowest=b",       "use the lowest note of a chord instead of the highest note");
-	define("x|cdata=b",        "label the spine **cdata-mint instead of **mint");
-	define("k|kern-tracks=s",  "process only the specified kern spines");
-	define("s|spine|spines=s", "process only the specified spines");
+	define("a|absolute=b",       "do not show the direction of the interval");
+	define("c|compound=b",       "reduce compound intervals to simple intervals");
+	define("d|diatonic=b",       "only display the diatonic interval number (no interval quality)");
+	define("l|lowest=b",         "use the lowest note of a chord instead of the highest note");
+	define("r|split-at-rests=b", "do not calculate intervals across rests");
+	define("x|cdata=b",          "label the spine **cdata-mint instead of **mint");
+	define("k|kern-tracks=s",    "process only the specified kern spines");
+	define("s|spine|spines=s",   "process only the specified spines");
 }
 
 
@@ -90,11 +91,12 @@ bool Tool_mint::run(HumdrumFile& infile) {
 //
 
 void Tool_mint::initialize(void) {
-	m_absoluteQ = getBoolean("absolute");
-	m_compoundQ = getBoolean("compound");
-	m_diatonicQ = getBoolean("diatonic");
-	m_lowestQ   = getBoolean("lowest");
-	m_cdataQ    = getBoolean("cdata");
+	m_absoluteQ     = getBoolean("absolute");
+	m_compoundQ     = getBoolean("compound");
+	m_diatonicQ     = getBoolean("diatonic");
+	m_lowestQ       = getBoolean("lowest");
+	m_splitAtRestsQ = getBoolean("split-at-rests");
+	m_cdataQ        = getBoolean("cdata");
 
 	if (getBoolean("spines")) {
 		m_spineTracks = getString("spines");
@@ -288,7 +290,7 @@ string Tool_mint::getIntervalToken(HTp token) {
 
 	HTp prevToken = getPreviousAttackToken(token);
 	if (!prevToken) {
-		// first note of the voice (or only preceded by rests): no interval yet
+		// first note of the voice or, with -r, first note after a rest
 		return "[" + Convert::base40ToKern(currPitch) + "]";
 	}
 
@@ -324,12 +326,16 @@ string Tool_mint::getIntervalToken(HTp token) {
 //
 // Tool_mint::getPreviousAttackToken -- Search backwards in the same voice
 //    (spine/subspine) for the previous note attack, ignoring rests, nulls,
-//    and tied continuations.  Returns NULL if no such note exists.
+//    and tied continuations.  Returns NULL if no such note exists, or if
+//    the -r option was given and a rest is found first.
 //
 
 HTp Tool_mint::getPreviousAttackToken(HTp token) {
 	HTp current = token->getPreviousToken();
 	while (current) {
+		if (m_splitAtRestsQ && current->isData() && current->isRest()) {
+			return NULL;
+		}
 		if (current->isData() && !current->isNull() && getRepresentativeBase40Pitch(current) > 0) {
 			return current;
 		}

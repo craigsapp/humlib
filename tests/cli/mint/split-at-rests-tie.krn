@@ -1,0 +1,22 @@
+!!!command: mintx -r
+**kern
+4c
+4r
+[4e
+4e]
+4g
+4r
+.
+4c
+*-
+!!!expected:
+**kern	**mint
+4c	[c]
+4r	r
+[4e	[e]
+4e]	.
+4g	+m3
+4r	r
+.	.
+4c	[c]
+*-	*-
