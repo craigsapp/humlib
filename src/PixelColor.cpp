@@ -19,6 +19,11 @@
 #include <cstring>
 #include <iostream>
 
+// MinGW and MSVC do not define M_PI unless _USE_MATH_DEFINES is set.
+#ifndef M_PI
+	#define M_PI 3.14159265358979323846
+#endif
+
 using namespace std;
 
 namespace hum {
