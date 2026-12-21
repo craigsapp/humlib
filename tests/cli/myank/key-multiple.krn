@@ -1,0 +1,22 @@
+!!!command: myank -m 2
+**kern	**kern
+*clefF4	*clefG2
+*k[b-e-a-]	*k[b-e-a-]
+*E-:/c:	*?:/c:
+*M4/4	*M4/4
+=1	=1
+1E-	1g
+=2	=2
+1C	1e-
+==	==
+*-	*-
+!!!expected:
+**kern	**kern
+*clefF4	*clefG2
+*k[b-e-a-]	*k[b-e-a-]
+*E-:/c:	*?:/c:
+*M4/4	*M4/4
+=2	=2
+1C	1e-
+==	==
+*-	*-

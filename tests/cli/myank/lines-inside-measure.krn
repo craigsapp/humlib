@@ -1,0 +1,25 @@
+!!!command: myank -l 11-11
+**kern	**deg	**harm
+*clefG2	*	*
+*k[f#]	*	*
+*G:	*G:	*G:
+*M4/4	*	*
+=1	=1	=1
+1g	1	I
+=2	=2	=2
+2d	5	V
+*e:	*e:	*e:
+2e	1	i
+=3	=3	=3
+1b	5	V
+==	==	==
+*-	*-	*-
+!!!expected:
+**kern	**deg	**harm
+*clefG2	*	*
+*k[f#]	*	*
+*e:	*e:	*e:
+*M4/4	*	*
+2e	1	i
+=	=	=
+*-	*-	*-

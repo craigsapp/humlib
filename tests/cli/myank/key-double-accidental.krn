@@ -1,0 +1,20 @@
+!!!command: myank -m 2
+**kern	**kern
+*clefF4	*clefG2
+*M4/4	*M4/4
+*B--:	*f##:
+=1	=1
+1BB--	1f##
+=2	=2
+1BB--	1a##
+==	==
+*-	*-
+!!!expected:
+**kern	**kern
+*clefF4	*clefG2
+*B--:	*f##:
+*M4/4	*M4/4
+=2	=2
+1BB--	1a##
+==	==
+*-	*-
