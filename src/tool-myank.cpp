@@ -903,6 +903,9 @@ HTp Tool_myank::getStateChange(HumdrumFile& infile, vector<MeasureInfo>& outmeas
 //
 
 int Tool_myank::getStateIndex(HTp token) {
+	if (!token->isStaff()) {
+		return -1;
+	}
 	HumRegex hre;
 	for (int i=0; i<(int)m_stateRegexes.size(); i++) {
 		if (hre.search(token, m_stateRegexes[i])) {
@@ -1880,9 +1883,6 @@ void Tool_myank::fillGlobalDefaults(HumdrumFile& infile, vector<MeasureInfo>& me
 		if (infile[i].isInterpretation()) {
 			for (int j=0; j<infile[i].getFieldCount(); j++) {
 				HTp token = infile.token(i, j);
-				if (!token->isStaff()) {
-					continue;
-				}
 				int state = getStateIndex(token);
 				if (state < 0) {
 					continue;
