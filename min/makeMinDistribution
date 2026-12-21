@@ -14,8 +14,8 @@ use strict;
 use File::Copy;
 use Getopt::Long;
 
-my $TargetDirectory = "min";
-my $SourceDirectory = ".";
+my $TargetDirectory = "../min";
+my $SourceDirectory = "..";
 my $HeaderOnly = 0;
 
 Getopt::Long::Configure("bundling");
