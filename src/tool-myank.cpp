@@ -683,23 +683,18 @@ void Tool_myank::myank(HumdrumFile& infile, vector<MeasureInfo>& outmeasures) {
 		for (i=startLine; i<endLine; i++) {
 			counter++;
 			if ((!printed) && ((mcount == 0) || (counter == 2))) {
-				if ((outmeasures[h].num == 0) && !infile[startLine].isData()) {
-					// segment prints its own starting interpretations
-					printed = 1;
-				} else{
-					// Fix adjustGlobalInterpretations when line is a global comment
-					int nextLineIndexWithSpines = i;
-					if (infile.getLine(i)->isCommentGlobal()) {
-						for (int d = i; d <= endLineNumber - 1; d++) {
-							if (!infile.getLine(d)->isCommentGlobal()) {
-								nextLineIndexWithSpines = d;
-								break;
-							}
+				// Fix adjustGlobalInterpretations when line is a global comment
+				int nextLineIndexWithSpines = i;
+				if (infile.getLine(i)->isCommentGlobal()) {
+					for (int d = i; d <= endLineNumber - 1; d++) {
+						if (!infile.getLine(d)->isCommentGlobal()) {
+							nextLineIndexWithSpines = d;
+							break;
 						}
 					}
-					adjustGlobalInterpretations(infile, nextLineIndexWithSpines, outmeasures, h);
-					printed = 1;
 				}
+				adjustGlobalInterpretations(infile, nextLineIndexWithSpines, outmeasures, h);
+				printed = 1;
 			}
 			if (infile[i].isData() && (mcount == 0)) {
 				mcount++;
