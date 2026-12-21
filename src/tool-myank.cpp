@@ -889,10 +889,13 @@ string Tool_myank::getStateChange(HumdrumFile& infile, vector<MeasureInfo>& outm
 	string current = getText(outmeasures[index].sstates);
 	string previous = (index > 0) ? getText(outmeasures[index-1].estates) : "";
 	if (!isActive(current)) {
+		if (!isActive(previous)) {
+			return "";
+		}
 		// close a state left open by the previous segment, e.g. *X8va
-		string cancel = isActive(previous) ? "*X" + previous.substr(1) : "";
+		string cancel = "*X" + previous.substr(1);
 		HumRegex hre;
-		return hre.search(cancel, m_stateRegexes[state]) ? cancel : "";
+		return hre.search(cancel, m_stateRegexes[state]) ? cancel : current;
 	}
 	return (current != previous) ? current : "";
 }

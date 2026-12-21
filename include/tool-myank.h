@@ -148,7 +148,7 @@ class Tool_myank : public HumTool {
 			R"(^\*oclef)",
 			R"(^\*k\[.*\])",
 			R"(^\*ok\[.*\])",
-			R"(^\*[A-Ga-g][#-]?:)",
+			R"(^\*([A-Ga-g][#n-]{0,2}|[?X]):)",
 			R"(^\*M\d+/\d+)",
 			R"(^\*met\(.*\))",
 			R"(^\*mmet\(.*\))",
