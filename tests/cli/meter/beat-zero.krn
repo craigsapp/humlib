@@ -1,0 +1,31 @@
+!!!command: meter -z
+**kern
+*M4/4
+=1
+4c
+8d
+8e
+4.f
+8g
+=2
+2a
+4r
+4b
+==
+*-
+!!!expected:
+**kern	**cdata-beat
+*M4/4	*M4/4
+=1	=1
+*	*vi:beat:
+4c	0
+8d	1
+8e	1+1/2
+4.f	2
+8g	3+1/2
+=2	=2
+2a	0
+4r	.
+4b	3
+==	==
+*-	*-

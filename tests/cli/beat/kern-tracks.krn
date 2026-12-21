@@ -1,0 +1,26 @@
+!!!command: beatx -k 2
+**kern	**dynam	**kern
+*M3/4	*	*M3/4
+=1	=1	=1
+4c	p	2e
+4d	.	.
+4f	<	4g
+=2	=2	=2
+2.g	f	4r
+.	.	4a
+.	.	4b
+==	==	==
+*-	*-	*-
+!!!expected:
+**kern	**dynam	**kern	**cdata-absb
+*M3/4	*	*M3/4	*
+=1	=1	=1	=1
+4c	p	2e	0
+4d	.	.	.
+4f	<	4g	2
+=2	=2	=2	=2
+2.g	f	4r	.
+.	.	4a	4
+.	.	4b	5
+==	==	==	==
+*-	*-	*-	*-

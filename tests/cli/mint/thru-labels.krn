@@ -1,0 +1,25 @@
+!!!command: mintx
+**kern	**text
+*>[A,A,B]	*>[A,A,B]
+*>norep[A,B]	*>norep[A,B]
+*>A	*>A
+*clefG2	*
+*^	*
+4c	4e	a
+*>B	*>B	*>B
+4d	4f	b
+*v	*v	*
+*-	*-
+!!!expected:
+**kern	**mint	**text
+*>[A,A,B]	*>[A,A,B]	*>[A,A,B]
+*>norep[A,B]	*>norep[A,B]	*>norep[A,B]
+*>A	*>A	*>A
+*clefG2	*	*
+*^	*^	*
+4c	4e	[c]	[e]	a
+*>B	*>B	*>B	*>B	*>B
+4d	4f	+M2	+m2	b
+*v	*v	*	*	*
+*	*v	*v	*
+*-	*-	*-

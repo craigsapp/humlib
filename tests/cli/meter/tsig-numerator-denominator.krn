@@ -1,0 +1,27 @@
+!!!command: meter -n -d
+**kern
+*M3/4
+=1
+4c
+4d
+4e
+=2
+*M2/4
+4f
+4g
+==
+*-
+!!!expected:
+**kern	**cdata-beat	**cdata-num	**cdata-den
+*M3/4	*M3/4	*M3/4	*M3/4
+=1	=1	=1	=1
+*	*vi:beat:	*vi:top:	*vi:bot:
+4c	1	3	4
+4d	2	3	4
+4e	3	3	4
+=2	=2	=2	=2
+*M2/4	*M2/4	*M2/4	*M2/4
+4f	1	2	4
+4g	2	2	4
+==	==	==	==
+*-	*-	*-	*-

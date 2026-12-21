@@ -1,0 +1,18 @@
+!!!command: fb -f
+**kern	**kern	**kern
+*clefF4	*clefG2	*clefG2
+*a:	*a:	*a:
+4C	4A	4e
+4E	4A	4c
+4E	4G#	4d
+4AA	4A	4c
+*-	*-	*-
+!!!expected:
+**kern	**fb	**kern	**kern
+*clefF4	*	*clefG2	*clefG2
+*a:	*	*a:	*a:
+4C	6	4A	4e
+4E	6 4	4A	4c
+4E	7 #	4G#	4d
+4AA	.	4A	4c
+*-	*-	*-	*-

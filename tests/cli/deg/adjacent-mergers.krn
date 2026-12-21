@@ -1,0 +1,17 @@
+!!!command: degx
+**kern	**text	**kern
+*C:	*	*C:
+*^	*	*^
+4c	4e	a	4g	4b
+*v	*v	*	*v	*v
+4d	b	4a
+*-	*-	*-
+!!!expected:
+**kern	**text	**deg	**kern	**deg
+*C:	*	*C:	*C:	*C:
+*^	*	*^	*^	*^
+4c	4e	a	1	3	4g	4b	5	7
+*v	*v	*	*v	*v	*	*	*v	*v
+*	*	*	*v	*v	*
+4d	b	2	4a	6
+*-	*-	*-	*-	*-

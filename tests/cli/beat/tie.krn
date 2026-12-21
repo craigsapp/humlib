@@ -1,0 +1,22 @@
+!!!command: beatx -t
+**kern
+*M3/4
+=1
+2c
+[4d
+=2
+4d]
+2e
+==
+*-
+!!!expected:
+**kern	**cdata-absb
+*M3/4	*
+=1	=1
+2c	0
+[4d	2
+=2	=2
+4d]	3
+2e	4
+==	==
+*-	*-

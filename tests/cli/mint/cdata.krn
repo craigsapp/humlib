@@ -1,0 +1,10 @@
+!!!command: mintx -x
+**kern
+4c
+4e
+*-
+!!!expected:
+**kern	**cdata-mint
+4c	[c]
+4e	+M3
+*-	*-

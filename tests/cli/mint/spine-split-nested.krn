@@ -1,0 +1,26 @@
+!!!command: mintx
+**kern	**text
+4c	a
+*^	*
+4d	4e	b
+*	*^	*
+4e	4f	4a	c
+*	*v	*v	*
+4f	4g	d
+*v	*v	*
+4g	e
+*-	*-
+!!!expected:
+**kern	**mint	**text
+4c	[c]	a
+*^	*^	*
+4d	4e	+M2	+M3	b
+*	*^	*	*^	*
+4e	4f	4a	+M2	+m2	+P4	c
+*	*v	*v	*	*	*	*
+*	*	*	*v	*v	*
+4f	4g	+m2	+M2	d
+*v	*v	*	*	*
+*	*v	*v	*
+4g	+M2	e
+*-	*-	*-

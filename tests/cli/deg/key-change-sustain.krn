@@ -1,0 +1,18 @@
+!!!command: degx --sustain
+**kern	**kern
+*C:	*C:
+1g	4e
+.	4d
+*G:	*G:
+.	4d
+.	4B
+*-	*-
+!!!expected:
+**kern	**deg	**kern	**deg
+*C:	*C:	*C:	*C:
+1g	5	4e	3
+.	_5	4d	2
+*G:	*G:	*G:	*G:
+.	_1	4d	5
+.	_1	4B	3
+*-	*-	*-	*-
