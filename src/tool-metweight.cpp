@@ -33,6 +33,7 @@ Tool_metweight::Tool_metweight(void) {
 	define("f|full=b",         "print full text labels (strong/half-strong/weak/unclassified) instead of abbreviations");
 	define("i|integer=b",      "print integer rank labels (1/2/3/4) instead of abbreviations");
 	define("x|cdata=b",        "label the spine **cdata-metweight instead of **metweight");
+	define("above=b",          "label the spine **adata-metweight to display the labels above the staff");
 	define("k|kern-tracks=s",  "process only the specified kern spines");
 	define("s|spine|spines=s", "process only the specified spines");
 	define("n|null=b",         "always use the null token . for unclassified positions");
@@ -102,6 +103,7 @@ void Tool_metweight::initialize(void) {
 	// Display the labels as text below the staff in the browser.
 	m_cdataQ = true;
 	#endif
+	m_aboveQ     = getBoolean("above");
 	m_nullQ      = getBoolean("null");
 	m_tiedQ      = getBoolean("tied");
 	m_restsQ     = getBoolean("rests");
@@ -153,7 +155,12 @@ void Tool_metweight::processFile(HumdrumFile& infile) {
 	// Insert each voice's spine right after its own track, processing from
 	// last to first so that earlier (not-yet-processed) voices' track
 	// numbers are not shifted by a later insertion.
-	string exinterp = m_cdataQ ? "**cdata-metweight" : "**metweight";
+	string exinterp = "**metweight";
+	if (m_aboveQ) {
+		exinterp = "**adata-metweight";
+	} else if (m_cdataQ) {
+		exinterp = "**cdata-metweight";
+	}
 	vector<string> tokens;
 	for (int i = (int)voices.size() - 1; i >= 0; i--) {
 		int track = voices[i]->getTrack();

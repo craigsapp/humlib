@@ -1,0 +1,20 @@
+!!!command: metweight --above
+**kern	**kern
+*M4/4	*M4/4
+=1	=1
+4c	4e
+4d	8f
+.	8g
+2e	2a
+==	==
+*-	*-
+!!!expected:
+**kern	**adata-metweight	**kern	**adata-metweight
+*M4/4	*	*M4/4	*
+=1	=1	=1	=1
+4c	s	4e	s
+4d	w	8f	w
+.	.	8g	u
+2e	hs	2a	hs
+==	==	==	==
+*-	*-	*-	*-
