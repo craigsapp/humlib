@@ -115,6 +115,10 @@ void Tool_fb::initialize(void) {
 	m_rateQ          = getString("rate");
 	m_hintQ          = getBoolean("hint");
 	m_cdataQ         = getBoolean("cdata");
+	#ifdef __EMSCRIPTEN__
+	// Display the intervals as text below the staff in the browser.
+	m_cdataQ = true;
+	#endif
 
 	if (getBoolean("spine-tracks")) {
 		m_spineTracks = getString("spine-tracks");
