@@ -77,6 +77,9 @@ class HumdrumFileContent : public HumdrumFileStructure {
 		void  getTimeSigs                 (std::vector<std::pair<int, HumNum> >& output,
 		                                   int track = 0);
 
+		// in HumdrumFileContent-metweight.cpp
+		void   analyzeMetWeight           (void);
+
 		template <class DATATYPE>
 		bool   prependDataSpine           (std::vector<DATATYPE> data,
 		                                   const std::string& null = ".",
@@ -118,6 +121,12 @@ class HumdrumFileContent : public HumdrumFileStructure {
 		bool   hasDataStraddle            (int line);
 
 	protected:
+
+		// in HumdrumFileContent-metweight.cpp
+		std::string getMetWeight          (HTp token);
+		std::string getMetWeight          (int top, int bot, HumNum position);
+		bool   getMeterPosition           (HTp token, int& top, int& bot,
+		                                   HumNum& position);
 
 		bool   analyzeKernPhrasings       (HTp spinestart,
 		                                   std::vector<HTp>& linkstarts,

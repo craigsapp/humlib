@@ -51,10 +51,7 @@ class Tool_metweight : public HumTool {
 		int         getTokenWeightClass(HumdrumFile& infile, int line, int track);
 		int         getTokenWeightClass(HTp token);
 		bool        isTieContinuation(HTp token);
-		bool        getMeterPosition (HTp token, int& top, int& bot, HumNum& position);
-		HTp         getMeterToken    (HTp token);
 		std::string formatWeightClass(int weightClass, int format);
-		int         getWeightClass   (int top, int bot, HumNum position);
 
 		// Metric weight classes (in order from strongest to weakest):
 		enum {

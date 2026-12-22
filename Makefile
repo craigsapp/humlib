@@ -771,6 +771,15 @@ HumdrumFileContent-metlev.o: HumdrumFileContent-metlev.cpp \
   HumdrumFileBase.h HumSignifiers.h \
   HumSignifier.h HumdrumLine.h
 
+HumdrumFileContent-metweight.o: HumdrumFileContent-metweight.cpp \
+  HumdrumFile.h HumdrumFileContent.h \
+  HumdrumFileStructure.h HumdrumFileBase.h \
+  HumSignifiers.h HumSignifier.h HumdrumLine.h \
+  HumdrumToken.h HumNum.h HumAddress.h \
+  HumHash.h HumParamSet.h tool-meter.h \
+  HumTool.h Options.h HumdrumFileSet.h \
+  HumdrumFileStream.h
+
 HumdrumFileContent-midi.o: HumdrumFileContent-midi.cpp \
   HumdrumFileContent.h HumdrumFileStructure.h \
   HumdrumFileBase.h HumSignifiers.h \

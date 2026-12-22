@@ -8,12 +8,11 @@
 //
 // Description:   Label the metric weight (strong/half-strong/weak) of note
 //                attacks in **kern spines, derived algorithmically from the
-//                time signature (see getWeightClass).
+//                time signature (see HumdrumFileContent::analyzeMetWeight).
 //
 
 #include "tool-metweight.h"
 #include "tool-composite.h"
-#include "tool-meter.h"
 #include "Convert.h"
 
 #include <sstream>
@@ -135,12 +134,7 @@ void Tool_metweight::processFile(HumdrumFile& infile) {
 		return;
 	}
 
-	// Delegate time-signature/beat-position analysis (including pickup
-	// measures) to the meter tool, which annotates each **kern attack
-	// with "auto" parameters read back out below; "-r" also covers rests.
-	Tool_meter meterTool;
-	meterTool.process(m_restsQ ? "meter -r" : "meter");
-	meterTool.run(infile);
+	infile.analyzeMetWeight();
 
 	vector<vector<int>> results;
 	fillVoiceResults(results, infile, voices);
@@ -346,7 +340,7 @@ int Tool_metweight::getTokenWeightClass(HumdrumFile& infile, int line, int track
 //////////////////////////////
 //
 // Tool_metweight::getTokenWeightClass -- Metric weight class of a token,
-//    using the position Tool_meter annotated.  Null tokens, grace notes
+//    as stored by analyzeMetWeight().  Null tokens, grace notes
 //    and tie continuations have no weight at all (0), rests without -r
 //    are UNLABELED_REST; unrecognized meters are WEIGHT_UNCLASSIFIED.
 //
@@ -366,18 +360,17 @@ int Tool_metweight::getTokenWeightClass(HTp token) {
 		return 0;
 	}
 
-	// Tool_meter only analyzes **kern spines, so the position of a
-	// **kern-comp token is read from a **kern token on the same line.
-	HTp meterToken = m_compositeQ ? getMeterToken(token) : token;
-
-	int top = 0;
-	int bot = 0;
-	HumNum position;
-	if (!meterToken || !getMeterPosition(meterToken, top, bot, position)) {
-		return WEIGHT_UNCLASSIFIED;
+	string weight = token->getValue("auto", "metweight");
+	if (weight.empty()) {
+		return 0;
+	} else if (weight == "s") {
+		return WEIGHT_STRONG;
+	} else if (weight == "hs") {
+		return WEIGHT_HALF_STRONG;
+	} else if (weight == "w") {
+		return WEIGHT_WEAK;
 	}
-
-	return getWeightClass(top, bot, position);
+	return WEIGHT_UNCLASSIFIED;
 }
 
 
@@ -395,159 +388,6 @@ bool Tool_metweight::isTieContinuation(HTp token) {
 		}
 	}
 	return true;
-}
-
-
-
-//////////////////////////////
-//
-// Tool_metweight::getMeterPosition -- Time signature and position in the
-//    measure (in quarter notes) of a token.  Tool_meter only annotates
-//    attacks, so a tied note is placed relative to the attack before it.
-//
-
-bool Tool_metweight::getMeterPosition(HTp token, int& top, int& bot, HumNum& position) {
-	HTp attack = token;
-	while (attack && !attack->getValueBool("auto", "hasData")) {
-		attack = attack->getPreviousToken();
-	}
-	if (!attack) {
-		return false;
-	}
-
-	top = attack->getValueInt("auto", "numerator");
-	bot = attack->getValueInt("auto", "denominator");
-	position = HumNum(attack->getValue("auto", "q"));
-
-	if ((attack != token) && (top > 0) && (bot > 0)) {
-		position += token->getDurationFromStart() - attack->getDurationFromStart();
-		HumNum measureDuration(top * 4, bot);
-		position -= measureDuration * (position / measureDuration).getInteger();
-	}
-	return true;
-}
-
-
-
-//////////////////////////////
-//
-// Tool_metweight::getMeterToken -- **kern token on the same line to read
-//    the metric position from: an attack if there is one, otherwise a
-//    sustained note, or NULL if all voices are silent.
-//
-
-HTp Tool_metweight::getMeterToken(HTp token) {
-	HumdrumLine& line = *token->getLine();
-	HTp sustained = NULL;
-	for (int j = 0; j < line.getFieldCount(); j++) {
-		HTp kern = line.token(j);
-		if (kern->getValueBool("auto", "hasData")) {
-			return kern;
-		}
-		if (!sustained && kern->isKern() && !kern->isNull()) {
-			sustained = kern;
-		}
-	}
-	return sustained;
-}
-
-
-
-//////////////////////////////
-//
-// Tool_metweight::getWeightClass -- Derive the metric weight
-//    (strong/half-strong/weak/unclassified) of a position in the measure
-//    from the time signature.  "position" is Tool_meter's "q": the
-//    distance from the start of the measure in quarter notes.  It is
-//    converted into "beat", a 0-indexed count of main beats (quarter note
-//    in 4/4, dotted quarter in 6/8); a fractional beat (e.g. 1/3) is a
-//    subdivision within a beat.
-//
-//    Algorithm: split "beat" into a whole main-beat index and a leftover
-//    fraction.  Fraction 0 is a main beat: index 0 is strong, the beat
-//    starting the second half of the measure (only if mainBeatCount is
-//    even) is half-strong, every other main beat is weak.  A nonzero
-//    fraction is only classified (weak) for a compound meter with
-//    exactly 2 main beats (6/8), at its second/third eighth note
-//    (fraction 1/3 or 2/3); everything else is left unclassified.
-//
-
-int Tool_metweight::getWeightClass(int top, int bot, HumNum position) {
-	// Guard against an unset/unrecognized time signature (top or bot not
-	// yet known, e.g. before the first *M interpretation in the file) or
-	// a negative position (should not normally happen, but would break
-	// the arithmetic below if it did).
-	if ((top <= 0) || (bot <= 0) || (position < 0)) {
-		return WEIGHT_UNCLASSIFIED;
-	}
-
-	// How many main beats does this measure have, and is the meter
-	// compound (does each main beat itself split into three)?  "multiple"
-	// and "remainder" are just top divided/modulo 3, reused below to
-	// test "is top a multiple of 3 that is greater than 3".
-	int multiple = top / 3;
-	int remainder = top % 3;
-	bool compound = (bot >= 8) && (multiple > 1) && (remainder == 0);
-
-	// Compound: 3 eighth notes per main beat, so top/3 main beats
-	// (6/8 -> 2, 9/8 -> 3, 12/8 -> 4).  Simple: one main beat per counted
-	// unit, so top main beats (4/4 -> 4, 3/4 -> 3, 6/4 -> 6).
-	int mainBeatCount = compound ? multiple : top;
-	if (mainBeatCount <= 0) {
-		// Defensive: cannot happen for a valid time signature (top > 0),
-		// but avoids a divide-by-zero-flavored mainBeatCount/2 below.
-		return WEIGHT_UNCLASSIFIED;
-	}
-
-	// Convert the quarter-note position into main beats.
-	HumNum beat = position * HumNum(bot, 4);
-	if (compound) {
-		beat /= 3;
-	}
-
-	// Split "beat" (e.g. 4/3 for the second eighth note of the second
-	// compound beat) into its whole main-beat index (1) and the
-	// fraction of a beat left over (1/3).
-	int mainBeatIndex = beat.getInteger();
-	HumNum fraction = beat - HumNum(mainBeatIndex);
-
-	// A main-beat position (no leftover fraction):
-	if (fraction == 0) {
-		if (mainBeatIndex == 0) {
-			// The downbeat: always the strongest position of the measure.
-			return WEIGHT_STRONG;
-		}
-		if (((mainBeatCount % 2) == 0) && (mainBeatIndex == mainBeatCount / 2)) {
-			// Exactly the main beat that starts the second half of the
-			// measure (only exists when there is an even number of main
-			// beats): the secondary/half-strong accent.
-			return WEIGHT_HALF_STRONG;
-		}
-		if (mainBeatIndex < mainBeatCount) {
-			// Any other in-range main beat: weak (e.g. beats 2 and 4 of
-			// a 4/4 measure).
-			return WEIGHT_WEAK;
-		}
-		// mainBeatIndex >= mainBeatCount would mean the position is at or
-		// past the end of the measure; not expected in practice, but
-		// left unclassified rather than guessing a weight for it.
-		return WEIGHT_UNCLASSIFIED;
-	}
-
-	// A position between main beats (nonzero fraction, some subdivision
-	// or syncopated offset).  Only give this a weight in the one case
-	// where the subdivision is itself a genuinely counted part of the
-	// meter: a compound meter with exactly 2 main beats (6/8), at the
-	// second or third eighth note of a beat (fraction 1/3 or 2/3).
-	if (compound && (mainBeatCount == 2) && ((fraction == HumNum(1, 3)) || (fraction == HumNum(2, 3)))) {
-		return WEIGHT_WEAK;
-	}
-
-	// Everything else (a simple meter's "and" of the beat, the eighth-note
-	// subdivisions of 9/8 or 12/8, sixteenth notes and other deeper
-	// subdivisions, syncopated offbeats): not a notated counting position
-	// of this meter, so it is left unclassified.
-	return WEIGHT_UNCLASSIFIED;
 }
 
 
