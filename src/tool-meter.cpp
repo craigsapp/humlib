@@ -272,7 +272,9 @@ void Tool_meter::analyzePickupMeasures(HTp sstart) {
 			pickup.at(i) = true;
 			continue;
 		}
-		if (tsigdur.at(i) == tsigdur.at(i+1)) {
+		// The opening pickup is not the first part of a split measure.
+		bool isOpeningPickup = (i == firstmeasure);
+		if (!isOpeningPickup && (tsigdur.at(i) == tsigdur.at(i+1))) {
 			if (bardur.at(i) + bardur.at(i+1) == tsigdur.at(i)) {
 				pickup.at(i+1) = true;
 				i++;
