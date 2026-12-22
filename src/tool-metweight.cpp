@@ -98,6 +98,10 @@ void Tool_metweight::initialize(void) {
 	m_fullQ      = getBoolean("full");
 	m_integerQ   = getBoolean("integer");
 	m_cdataQ     = getBoolean("cdata");
+	#ifdef __EMSCRIPTEN__
+	// Display the labels as text below the staff in the browser.
+	m_cdataQ = true;
+	#endif
 	m_nullQ      = getBoolean("null");
 	m_tiedQ      = getBoolean("tied");
 	m_restsQ     = getBoolean("rests");
