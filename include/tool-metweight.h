@@ -79,6 +79,7 @@ class Tool_metweight : public HumTool {
 		bool m_aboveQ     = false; // --above option: label the spine **adata-metweight (labels above the staff)
 		bool m_nullQ      = false; // -n option: always use the null token . for unclassified positions
 		bool m_tiedQ      = false; // -t option: label secondary tied notes instead of giving them the null token .
+		bool m_sustainedQ = false; // --sustained option: label sustained notes (null tokens), implies -t
 		bool m_restsQ     = false; // -r option: label rests instead of giving them the null token .
 		bool m_compositeQ = false; // -C option: add a **kern-comp spine below the voices and label only that spine
 		bool m_colorQ     = false; // -c option: add a **color spine after each **metweight spine

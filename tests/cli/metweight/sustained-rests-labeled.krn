@@ -1,0 +1,42 @@
+!!!command: metweight --sustained -r -c
+**kern	**kern
+*M4/4	*M4/4
+=1	=1
+1c	4r
+.	4e
+.	8f
+.	8g
+.	[4a
+=2	=2
+1r	4a]
+.	4r
+.	[2g
+=3	=3
+[1c	2g]
+.	2r
+=4	=4
+2c]	1r
+2r	.
+==	==
+*-	*-
+!!!expected:
+**kern	**metweight	**color	**kern	**metweight	**color
+*M4/4	*	*	*M4/4	*	*
+=1	=1	=1	=1	=1	=1
+1c	s	crimson	4r	s	crimson
+.	w	limegreen	4e	w	limegreen
+.	hs	orange	8f	hs	orange
+.	u	black	8g	u	black
+.	w	limegreen	[4a	w	limegreen
+=2	=2	=2	=2	=2	=2
+1r	s	crimson	4a]	s	crimson
+.	w	limegreen	4r	w	limegreen
+.	hs	orange	[2g	hs	orange
+=3	=3	=3	=3	=3	=3
+[1c	s	crimson	2g]	s	crimson
+.	hs	orange	2r	hs	orange
+=4	=4	=4	=4	=4	=4
+2c]	s	crimson	1r	s	crimson
+2r	hs	orange	.	hs	orange
+==	==	==	==	==	==
+*-	*-	*-	*-	*-	*-

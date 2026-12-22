@@ -39,6 +39,7 @@ Tool_metweight::Tool_metweight(void) {
 	define("n|null=b",         "always use the null token . for unclassified positions");
 	define("t|tied=b",         "label secondary tied notes instead of giving them the null token .");
 	define("r|rests=b",        "label rests instead of giving them the null token .");
+	define("sustained=b",      "label sustained notes (null tokens and secondary tied notes) instead of giving them the null token .");
 	define("c|color=b",        "add a **color spine with a color for each weight class after every **metweight spine");
 	define("C|composite=b",    "add a **kern-comp spine (composite rhythm of all voices) below the voices and label only that spine");
 }
@@ -106,6 +107,10 @@ void Tool_metweight::initialize(void) {
 	m_aboveQ     = getBoolean("above");
 	m_nullQ      = getBoolean("null");
 	m_tiedQ      = getBoolean("tied");
+	m_sustainedQ = getBoolean("sustained");
+	if (m_sustainedQ) {
+		m_tiedQ = true;
+	}
 	m_restsQ     = getBoolean("rests");
 	m_colorQ     = getBoolean("color");
 	m_compositeQ = getBoolean("composite");
@@ -351,23 +356,30 @@ int Tool_metweight::getTokenWeightClass(HumdrumFile& infile, int line, int track
 //////////////////////////////
 //
 // Tool_metweight::getTokenWeightClass -- Metric weight class of a token,
-//    as stored by analyzeMetWeight().  Null tokens, grace notes
-//    and tie continuations have no weight at all (0), rests without -r
-//    are UNLABELED_REST; unrecognized meters are WEIGHT_UNCLASSIFIED.
+//    as stored by analyzeMetWeight().  Grace notes, tie continuations
+//    (without -t or --sustained) and null tokens (without --sustained) have no weight
+//    at all (0), rests without -r are UNLABELED_REST; unrecognized
+//    meters are WEIGHT_UNCLASSIFIED.
 //
 
 int Tool_metweight::getTokenWeightClass(HTp token) {
-	if (token->isNull() || token->isGrace()) {
+	if (token->isGrace()) {
 		return 0;
 	}
 
-	if (!m_restsQ && token->isRest()) {
+	if (token->isNull()) {
+		if (!m_sustainedQ) {
+			return 0;
+		}
+		HTp sustained = token->resolveNull();
+		if (!m_restsQ && sustained && sustained->isRest()) {
+			return UNLABELED_REST;
+		}
+	} else if (!m_restsQ && token->isRest()) {
 		return UNLABELED_REST;
-	}
-
-	// The continuation of a tie is not a new attack, so it has no metric
-	// weight of its own (-t restores labeling it anyway).
-	if (!m_tiedQ && isTieContinuation(token)) {
+	} else if (!m_tiedQ && isTieContinuation(token)) {
+		// The continuation of a tie is not a new attack, so it has no
+		// metric weight of its own (-t restores labeling it anyway).
 		return 0;
 	}
 
