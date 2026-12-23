@@ -1,0 +1,12 @@
+!!!command: fb -c -n --hint -m
+**kern	**kern	**kern	**kern	**kern
+4c	4e-X	4enX	4AnX	4AA-X
+4c	4enX	4eenX	4AnX	4AAnX
+4c	4EnX	4enX	4E-X	4e-X
+*-	*-	*-	*-	*-
+!!!expected:
+**kern	**hint	**kern	**kern	**kern	**kern
+4c	M3 m3 ~M3 ~m3	4e-X	4enX	4AnX	4AA-X
+4c	M3 ~m3	4enX	4eenX	4AnX	4AAnX
+4c	M3 m3 ~M6 ~m6	4EnX	4enX	4E-X	4e-X
+*-	*-	*-	*-	*-	*-

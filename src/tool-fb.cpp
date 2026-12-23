@@ -604,10 +604,16 @@ string Tool_fb::formatFiguredBassNumbers(const vector<FiguredBassNumber*>& numbe
 		});
 		// sort by size
 		sort(formattedNumbers.begin(), formattedNumbers.end(), [](FiguredBassNumber* a, FiguredBassNumber* b) -> bool {
-			return a->getNumberWithinOctave() < b->getNumberWithinOctave();
+			if (a->getNumberWithinOctave() != b->getNumberWithinOctave()) {
+				return a->getNumberWithinOctave() < b->getNumberWithinOctave();
+			}
+			return a->m_hint && (a->m_intervalQuality < b->m_intervalQuality);
 		});
-		// remove duplicate numbers
+		// remove duplicate numbers (with --hint only if the interval quality matches)
 		formattedNumbers.erase(unique(formattedNumbers.begin(), formattedNumbers.end(), [](FiguredBassNumber* a, FiguredBassNumber* b) {
+			if (a->m_hint && (a->m_intervalQuality != b->m_intervalQuality)) {
+				return false;
+			}
 			return a->getNumberWithinOctave() == b->getNumberWithinOctave();
 		}), formattedNumbers.end());
 	} else {
@@ -631,7 +637,7 @@ string Tool_fb::formatFiguredBassNumbers(const vector<FiguredBassNumber*>& numbe
 	// Sort numbers by size
 	if (m_sortQ) {
 		bool cQ = m_compoundQ;
-		sort(formattedNumbers.begin(), formattedNumbers.end(), [cQ](FiguredBassNumber* a, FiguredBassNumber* b) -> bool {
+		stable_sort(formattedNumbers.begin(), formattedNumbers.end(), [cQ](FiguredBassNumber* a, FiguredBassNumber* b) -> bool {
 			// sort by getNumberWithinOctave if compoundQ is true otherwise sort by number
 			return (cQ) ? a->getNumberWithinOctave() > b->getNumberWithinOctave() : a->m_number > b->m_number;
 		});
