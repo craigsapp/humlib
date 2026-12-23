@@ -236,8 +236,12 @@ $(TESTFILTERS): ; @:
 endif
 endif
 
-test: library
-	@programs=$$(tests/cli/run-tests.sh --programs $(TESTFILTERS)) && $(MAKE) $$programs
+# Build in parallel unless make was already started with -j.
+TESTJOBSFLAG = $(if $(filter -j% --jobserver%,$(MAKEFLAGS)),,-j$(NPROC))
+
+test:
+	@$(MAKE) -s $(TESTJOBSFLAG) library
+	@programs=$$(tests/cli/run-tests.sh --programs $(TESTFILTERS)) && $(MAKE) -s $(TESTJOBSFLAG) -f Makefile.programs $$programs
 	@tests/cli/run-tests.sh $(TESTFILTERS)
 
 

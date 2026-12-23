@@ -62,6 +62,14 @@ indent() {
 	sed "s/^/$1/"
 }
 
+colorDiff() {
+	if [ $useColor -eq 1 ]; then
+		sed -e $'s/^-.*/\033[31m&\033[0m/' -e $'s/^+.*/\033[32m&\033[0m/' -e $'s/^@@.*/\033[2m&\033[0m/'
+	else
+		cat
+	fi
+}
+
 programsOf() {
 	local word
 	for word in $(sed -n '1s/^!!!command: *//p' "$1" | tr '|' '\n' | awk '{ print $1 }'); do
@@ -122,7 +130,7 @@ runSuite() {
 			elif [ "$actual" != "$expected" ]; then
 				failure=$command
 				detail=$(diff -u --label expected --label actual \
-						<(printf '%s\n' "$expected") <(printf '%s\n' "$actual"))
+						<(printf '%s\n' "$expected") <(printf '%s\n' "$actual") | colorDiff)
 			fi
 		fi
 
