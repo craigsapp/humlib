@@ -1,0 +1,18 @@
+!!!command: metweight -s 2
+**kern	**text	**kern	**text	**kern
+*M4/4	*	*M4/4	*	*M4/4
+=1	=1	=1	=1	=1
+2c	a	4e	b	1g
+.	.	4f	c	.
+2d	d	2g	e	.
+==	==	==	==	==
+*-	*-	*-	*-	*-
+!!!expected:
+**kern	**text	**kern	**text	**kern
+*M4/4	*	*M4/4	*	*M4/4
+=1	=1	=1	=1	=1
+2c	a	4e	b	1g
+.	.	4f	c	.
+2d	d	2g	e	.
+==	==	==	==	==
+*-	*-	*-	*-	*-

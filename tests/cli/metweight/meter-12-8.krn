@@ -1,0 +1,32 @@
+!!!command: metweight
+**kern
+*M12/8
+=1
+4.c
+4.d
+4.e
+4.f
+=2
+8c
+8d
+8e
+4.f
+2.g
+==
+*-
+!!!expected:
+**kern	**metweight
+*M12/8	*
+=1	=1
+4.c	s
+4.d	w
+4.e	hs
+4.f	w
+=2	=2
+8c	s
+8d	u
+8e	u
+4.f	w
+2.g	hs
+==	==
+*-	*-

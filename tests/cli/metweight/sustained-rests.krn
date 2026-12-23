@@ -1,0 +1,42 @@
+!!!command: metweight --sustained
+**kern	**kern
+*M4/4	*M4/4
+=1	=1
+1c	4r
+.	4e
+.	8f
+.	8g
+.	[4a
+=2	=2
+1r	4a]
+.	4r
+.	[2g
+=3	=3
+[1c	2g]
+.	2r
+=4	=4
+2c]	1r
+2r	.
+==	==
+*-	*-
+!!!expected:
+**kern	**metweight	**kern	**metweight
+*M4/4	*	*M4/4	*
+=1	=1	=1	=1
+1c	s	4r	.
+.	w	4e	w
+.	hs	8f	hs
+.	u	8g	u
+.	w	[4a	w
+=2	=2	=2	=2
+1r	.	4a]	s
+.	.	4r	.
+.	.	[2g	hs
+=3	=3	=3	=3
+[1c	s	2g]	s
+.	hs	2r	.
+=4	=4	=4	=4
+2c]	s	1r	.
+2r	.	.	.
+==	==	==	==
+*-	*-	*-	*-

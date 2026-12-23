@@ -1,0 +1,28 @@
+!!!command: metweight
+**kern
+*M3/4
+=1
+4c
+4d
+4e
+=2
+8c
+8d
+4e
+4f
+==
+*-
+!!!expected:
+**kern	**metweight
+*M3/4	*
+=1	=1
+4c	s
+4d	w
+4e	w
+=2	=2
+8c	s
+8d	u
+4e	w
+4f	w
+==	==
+*-	*-

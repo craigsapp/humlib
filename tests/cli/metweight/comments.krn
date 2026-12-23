@@ -1,0 +1,26 @@
+!!!command: metweight
+!!!COM: Test
+**kern
+*M4/4
+!! global comment
+=1
+!LO:TX:t=local comment
+4c
+4d
+2e
+==
+*-
+!!!ONB: Test
+!!!expected:
+!!!COM: Test
+**kern	**metweight
+*M4/4	*
+!! global comment
+=1	=1
+!LO:TX:t=local comment	!
+4c	s
+4d	w
+2e	hs
+==	==
+*-	*-
+!!!ONB: Test

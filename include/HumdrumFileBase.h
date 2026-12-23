@@ -111,6 +111,8 @@ class HumFileAnalysis {
 
 			m_barlines_analyzed  = false;
 			m_barlines_different = false;
+
+			m_metweight_analyzed = false;
 		}
 
 		// m_structure_analyzed: Used to keep track of whether or not
@@ -152,6 +154,10 @@ class HumFileAnalysis {
 		// any barlines that are not all of the same at the same
 		// times.
 		bool m_barlines_different = false;
+
+		// m_metweight_analyzed: Used to keep track of whether or not
+		// metric weights have been analyzed yet.
+		bool m_metweight_analyzed = false;
 };
 
 bool sortTokenPairsByLineIndex(const TokenPair& a, const TokenPair& b);

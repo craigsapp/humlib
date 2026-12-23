@@ -1,0 +1,28 @@
+!!!command: metweight -c
+**kern
+*M4/4
+=1
+4c
+4r
+4d
+4r
+=2
+[2c
+4c]
+4r
+==
+*-
+!!!expected:
+**kern	**metweight	**color
+*M4/4	*	*
+=1	=1	=1
+4c	s	crimson
+4r	.	black
+4d	hs	orange
+4r	.	black
+=2	=2	=2
+[2c	s	crimson
+4c]	.	.
+4r	.	black
+==	==	==
+*-	*-	*-
