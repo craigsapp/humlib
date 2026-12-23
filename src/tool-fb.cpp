@@ -903,7 +903,8 @@ FiguredBassNumber::FiguredBassNumber(int num, string accid, bool showAccid, int 
 string FiguredBassNumber::toString(bool compoundQ, bool accidentalsQ, bool hideThreeQ) {
 	int num = (compoundQ) ? getNumberWithinOctave() : m_number;
 	if (m_hint) {
-		return m_intervalQuality + to_string(abs(num));
+		string sign = (num < 0) ? "~" : "";
+		return sign + m_intervalQuality + to_string(abs(num));
 	}
 	string accid = (accidentalsQ && m_showAccidentals) ? m_accidentals : "";
 	if (((num == 3) || (num == -3)) && accidentalsQ && m_showAccidentals && hideThreeQ) {
