@@ -139,11 +139,6 @@ void Tool_fb::initialize(void) {
 		m_accidentalsQ = true;
 		m_hideThreeQ = true;
 	}
-
-	if (m_hintQ) {
-		m_showNegativeQ = true;
-		// m_lowestQ = true;
-	}
 }
 
 
