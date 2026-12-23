@@ -1,0 +1,16 @@
+!!!command: mintx --split-at-rests -d
+**kern
+4c
+4e
+4r
+4g
+4cc
+*-
+!!!expected:
+**kern	**mint
+4c	[c]
+4e	+3
+4r	r
+4g	[g]
+4cc	+4
+*-	*-
