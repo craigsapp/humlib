@@ -1,0 +1,12 @@
+!!!command: fb -c -n --hint
+**kern	**kern	**kern	**kern
+*clefF4	*clefGv2	*clefG2	*clefG2
+*k[f#]	*k[f#]	*k[f#]	*k[f#]
+4B	4G	4g	4dd
+*-	*-	*-	*-
+!!!expected:
+**kern	**hint	**kern	**kern	**kern
+*clefF4	*	*clefGv2	*clefG2	*clefG2
+*k[f#]	*	*k[f#]	*k[f#]	*k[f#]
+4B	m6 m3	4G	4g	4dd
+*-	*-	*-	*-	*-
