@@ -1,0 +1,42 @@
+!!!command: metweight
+**kern
+*M6/8
+*beat:8
+=1
+8c
+8d
+8e
+8f
+8g
+8a
+=2
+*beat:4.
+8c
+8d
+8e
+8f
+8g
+8a
+==
+*-
+!!!expected:
+**kern	**metweight
+*M6/8	*
+*beat:8	*
+=1	=1
+8c	s
+8d	w
+8e	w
+8f	hs
+8g	w
+8a	w
+=2	=2
+*beat:4.	*
+8c	s
+8d	w
+8e	w
+8f	hs
+8g	w
+8a	w
+==	==
+*-	*-

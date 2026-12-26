@@ -1,0 +1,22 @@
+!!!command: metweight -f
+**kern
+*M4/4
+=1
+4c
+4d
+4e
+8f
+8g
+==
+*-
+!!!expected:
+**kern	**metweight
+*M4/4	*
+=1	=1
+4c	strong
+4d	weak
+4e	half-strong
+8f	weak
+8g	unclassified
+==	==
+*-	*-

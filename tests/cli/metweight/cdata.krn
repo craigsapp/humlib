@@ -1,0 +1,20 @@
+!!!command: metweight -x
+**kern
+*M4/4
+=1
+4c
+4d
+4e
+4f
+==
+*-
+!!!expected:
+**kern	**cdata-metweight
+*M4/4	*
+=1	=1
+4c	s
+4d	w
+4e	hs
+4f	w
+==	==
+*-	*-

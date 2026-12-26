@@ -1,0 +1,22 @@
+!!!command: metweight -c
+**kern	**kern
+*M4/4	*M4/4
+=1	=1
+4c	[2e
+8d	.
+8e	.
+4f	4e]
+4g	4r
+==	==
+*-	*-
+!!!expected:
+**kern	**metweight	**color	**kern	**metweight	**color
+*M4/4	*	*	*M4/4	*	*
+=1	=1	=1	=1	=1	=1
+4c	s	crimson	[2e	s	crimson
+8d	w	limegreen	.	.	.
+8e	u	black	.	.	.
+4f	hs	orange	4e]	.	.
+4g	w	limegreen	4r	.	black
+==	==	==	==	==	==
+*-	*-	*-	*-	*-	*-

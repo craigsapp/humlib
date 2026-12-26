@@ -1,0 +1,7 @@
+!!!command: metweight >/dev/null 2>&1; echo "status: $?"
+**kern	**kern
+4c	4g
+4d
+*-	*-
+!!!expected:
+status: 1

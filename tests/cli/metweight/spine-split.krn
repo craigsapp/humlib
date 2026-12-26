@@ -1,0 +1,46 @@
+!!!command: metweight
+**kern	**kern
+*M4/4	*M4/4
+=1	=1
+*^	*
+2c	8e	4g
+.	8f	.
+.	4g	4a
+4d	8a	2b
+.	8b	.
+8e	4cc	.
+8f	.	.
+=2	=2	=2
+2r	4c	1e
+.	4d	.
+4e	2r	.
+8f	.	.
+8g	.	.
+*v	*v	*
+=3	=3
+1c	1e
+==	==
+*-	*-
+!!!expected:
+**kern	**metweight	**kern	**metweight
+*M4/4	*	*M4/4	*
+=1	=1	=1	=1
+*^	*	*	*
+2c	8e	s	4g	s
+.	8f	u	.	.
+.	4g	w	4a	w
+4d	8a	hs	2b	hs
+.	8b	u	.	.
+8e	4cc	w	.	.
+8f	.	u	.	.
+=2	=2	=2	=2	=2
+2r	4c	s	1e	s
+.	4d	w	.	.
+4e	2r	hs	.	.
+8f	.	w	.	.
+8g	.	u	.	.
+*v	*v	*	*	*
+=3	=3	=3	=3
+1c	s	1e	s
+==	==	==	==
+*-	*-	*-	*-

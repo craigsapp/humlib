@@ -1,0 +1,18 @@
+!!!command: metweight
+**kern
+=1
+4c
+4d
+4e
+4f
+==
+*-
+!!!expected:
+**kern	**metweight
+=1	=1
+4c	u
+4d	u
+4e	u
+4f	u
+==	==
+*-	*-

@@ -1,0 +1,26 @@
+!!!command: metweight -n
+**kern
+*M4/4
+=1
+4c
+8d
+8e
+4f
+16g
+16a
+8b
+==
+*-
+!!!expected:
+**kern	**metweight
+*M4/4	*
+=1	=1
+4c	s
+8d	w
+8e	.
+4f	hs
+16g	w
+16a	.
+8b	.
+==	==
+*-	*-
