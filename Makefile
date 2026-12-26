@@ -66,9 +66,6 @@ SRCDIR = src
 # SRCDIR_MIDIFILE: Location of Midifile library files
 SRCDIR_MIDIFILE = src/midifile
 
-# SRCDIR_MIN: Location of the combined source code file (humlib.cpp) is located.
-SRCDIR_MIN = min
-
 # SRCS_MIDIFILE: List of midifile source files in include/midifile
 SRCS_MIDIFILE = $(wildcard $(SRCDIR_MIDIFILE)/*.cpp)
 
@@ -152,12 +149,14 @@ POSTFLAGS += -static
 
 NPROC ?= $(shell getconf _NPROCESSORS_ONLN 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)
 
-# COMPILER: Set the compiling program, which is usually given implicitly by the makefile.
-# The LANG=C shell variable is used to set the formatting of compiler errors/warnings.
-# Setting LANG=C during compilation ensures that the program is
-# compiled with consistent settings across different systems, and can
-# help prevent issues related to language-specific features or behavior
-# that may vary between different locales.
+# COMPILER: Set the compiling program, which is usually given implicitly
+# by the makefile.  The LANG=C shell variable is used to set the
+# formatting of compiler errors/warnings.  Setting LANG=C during
+# compilation ensures that the program is compiled with consistent
+# settings across different systems, and can help prevent issues
+# related to language-specific features or behavior that may vary
+# between different locales.
+
 COMPILER = LANG=C $(ENV) $(CXX) $(ARCH)
 ifeq ($(CXX),)
    COMPILER = LANG=C $(ENV) g++ $(ARCH)
@@ -410,8 +409,7 @@ $(LIBDIR)/$(LIBFILE): $(OBJS) | makedirs
 m: min
 min:
 	@echo [GEN] $(MINDEST)
-	@$(MINDIR)/makeMinDistribution -d $(MINDEST)
-
+	@(cd $(MINDIR) && $(MAKE))
 
 
 ##############################
@@ -1733,7 +1731,6 @@ tool-periodicity.o: tool-periodicity.cpp tool-periodicity.h \
   HumdrumToken.h HumNum.h HumAddress.h \
   HumHash.h HumParamSet.h HumdrumFileStream.h \
   Convert.h \
-  
 
 tool-phrase.o: tool-phrase.cpp tool-phrase.h \
   HumTool.h Options.h HumdrumFileSet.h \
@@ -1888,7 +1885,6 @@ tool-simat.o: tool-simat.cpp tool-simat.h HumTool.h \
   HumNum.h HumAddress.h HumHash.h \
   HumParamSet.h HumdrumFileStream.h Convert.h \
   HumRegex.h \
-  
 
 tool-slurcheck.o: tool-slurcheck.cpp tool-slurcheck.h \
   HumTool.h Options.h HumdrumFileSet.h \
