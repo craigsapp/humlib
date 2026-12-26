@@ -178,7 +178,8 @@ int main(int argc, char** argv) {                                          \
 	hum::HumdrumFileSet infiles;                                            \
 	bool status = true;                                                     \
 	while (instream.readSingleSegment(infiles)) {                           \
-		status &= interface.run(infiles);                                    \
+		bool succeeded = interface.run(infiles);                            \
+		status &= succeeded;                                                \
 		if (interface.hasWarning()) {                                       \
 			interface.getWarning(std::cerr);                                \
 		}                                                                   \
@@ -189,7 +190,7 @@ int main(int argc, char** argv) {                                          \
 			interface.getError(std::cerr);                                  \
 	        return -1;                                                      \
 		}                                                                   \
-		if (!interface.hasAnyText()) {                                      \
+		if (succeeded && !interface.hasAnyText()) {                         \
 			for (int i=0; i<infiles.getCount(); i++) {                      \
 				cout << infiles[i];                                         \
 			}                                                               \
