@@ -139,11 +139,6 @@ void Tool_fb::initialize(void) {
 		m_accidentalsQ = true;
 		m_hideThreeQ = true;
 	}
-
-	if (m_hintQ) {
-		m_showNegativeQ = true;
-		// m_lowestQ = true;
-	}
 }
 
 
@@ -609,10 +604,16 @@ string Tool_fb::formatFiguredBassNumbers(const vector<FiguredBassNumber*>& numbe
 		});
 		// sort by size
 		sort(formattedNumbers.begin(), formattedNumbers.end(), [](FiguredBassNumber* a, FiguredBassNumber* b) -> bool {
-			return a->getNumberWithinOctave() < b->getNumberWithinOctave();
+			if (a->getNumberWithinOctave() != b->getNumberWithinOctave()) {
+				return a->getNumberWithinOctave() < b->getNumberWithinOctave();
+			}
+			return a->m_hint && (a->m_intervalQuality < b->m_intervalQuality);
 		});
-		// remove duplicate numbers
+		// remove duplicate numbers (with --hint only if the interval quality matches)
 		formattedNumbers.erase(unique(formattedNumbers.begin(), formattedNumbers.end(), [](FiguredBassNumber* a, FiguredBassNumber* b) {
+			if (a->m_hint && (a->m_intervalQuality != b->m_intervalQuality)) {
+				return false;
+			}
 			return a->getNumberWithinOctave() == b->getNumberWithinOctave();
 		}), formattedNumbers.end());
 	} else {
@@ -636,7 +637,7 @@ string Tool_fb::formatFiguredBassNumbers(const vector<FiguredBassNumber*>& numbe
 	// Sort numbers by size
 	if (m_sortQ) {
 		bool cQ = m_compoundQ;
-		sort(formattedNumbers.begin(), formattedNumbers.end(), [cQ](FiguredBassNumber* a, FiguredBassNumber* b) -> bool {
+		stable_sort(formattedNumbers.begin(), formattedNumbers.end(), [cQ](FiguredBassNumber* a, FiguredBassNumber* b) -> bool {
 			// sort by getNumberWithinOctave if compoundQ is true otherwise sort by number
 			return (cQ) ? a->getNumberWithinOctave() > b->getNumberWithinOctave() : a->m_number > b->m_number;
 		});
@@ -903,7 +904,8 @@ FiguredBassNumber::FiguredBassNumber(int num, string accid, bool showAccid, int 
 string FiguredBassNumber::toString(bool compoundQ, bool accidentalsQ, bool hideThreeQ) {
 	int num = (compoundQ) ? getNumberWithinOctave() : m_number;
 	if (m_hint) {
-		return m_intervalQuality + to_string(abs(num));
+		string sign = (num < 0) ? "~" : "";
+		return sign + m_intervalQuality + to_string(abs(num));
 	}
 	string accid = (accidentalsQ && m_showAccidentals) ? m_accidentals : "";
 	if (((num == 3) || (num == -3)) && accidentalsQ && m_showAccidentals && hideThreeQ) {

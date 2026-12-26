@@ -1,0 +1,18 @@
+!!!command: fb -b 1 -k 2 --hint -m
+**kern	**kern	**kern
+*clefF4	*clefF4	*clefG2
+4c	4C	4e
+4c	4c	4e
+4c	4CC	4g
+4c	4BB	4g
+4c	4E	4cc
+*-	*-	*-
+!!!expected:
+**kern	**hint	**kern	**kern
+*clefF4	*	*clefF4	*clefG2
+4c	~P8	4C	4e
+4c	P1	4c	4e
+4c	~P15	4CC	4g
+4c	~m9	4BB	4g
+4c	~m6	4E	4cc
+*-	*-	*-	*-
