@@ -13,9 +13,13 @@
 use strict;
 use File::Copy;
 use Getopt::Long;
+use FindBin;
 
-my $TargetDirectory = "../min";
-my $SourceDirectory = "..";
+my $TargetDirectory;
+my $SourceDirectory;
+
+print "TRDIR=$TargetDirectory\n";
+
 my $HeaderOnly = 0;
 
 Getopt::Long::Configure("bundling");
@@ -25,7 +29,8 @@ GetOptions (
    'H|header-only' => \$HeaderOnly
 );
 
-$TargetDirectory = "min" if !$TargetDirectory;
+$TargetDirectory = $FindBin::Bin; if !$TargetDirectory if !-d $TargetDirectory;
+$SourceDirectory = "$FindBin::Bin/.." if !$SourceDirectory if !-d $SourceDirectory;
 
 die "Cannot find directory $TargetDirectory" if !-d $TargetDirectory;
 
@@ -73,6 +78,7 @@ sub copyFile {
 sub createIncludeFile {
 	my ($sourceDir, $targetDir, $targetName) = @_;
 	open (IFILE, ">$targetDir/$targetName") or die;
+print "SOURCE $sourceDir\n";
 
 	my $contents = "";
 	my @files = (
