@@ -74,7 +74,7 @@ class Tool_metweight : public HumTool {
 
 	private:
 		bool m_fullQ      = false; // -f option: print full text labels instead of abbreviations
-		bool m_integerQ   = false; // -i option: print integer rank labels instead of abbreviations
+		bool m_integerQ   = false; // -i option: print integer labels (3/2/1/0) instead of abbreviations
 		bool m_cdataQ     = false; // -x option: label the spine **cdata-metweight instead of **metweight
 		bool m_aboveQ     = false; // --above option: label the spine **adata-metweight (labels above the staff)
 		bool m_nullQ      = false; // -n option: always use the null token . for unclassified positions

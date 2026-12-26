@@ -31,7 +31,7 @@ namespace hum {
 
 Tool_metweight::Tool_metweight(void) {
 	define("f|full=b",         "print full text labels (strong/half-strong/weak/unclassified) instead of abbreviations");
-	define("i|integer=b",      "print integer rank labels (1/2/3/4) instead of abbreviations");
+	define("i|integer=b",      "print integer labels (3/2/1/0, a larger number is a stronger weight) instead of abbreviations");
 	define("x|cdata=b",        "label the spine **cdata-metweight instead of **metweight");
 	define("above=b",          "label the spine **adata-metweight to display the labels above the staff");
 	define("k|kern-tracks=s",  "process only the specified kern spines");
@@ -419,7 +419,7 @@ bool Tool_metweight::isTieContinuation(HTp token) {
 //
 // Tool_metweight::formatWeightClass -- Convert a weight class into one of
 //    its token representations: the abbreviations used by the **metweight
-//    spine by default, the full labels of -f, the integer ranks of -i, or
+//    spine by default, the full labels of -f, the integers of -i, or
 //    the colors of the **color spine added by -c.
 //
 
@@ -427,7 +427,12 @@ string Tool_metweight::formatWeightClass(int weightClass, int format) {
 	switch (format) {
 
 		case FORMAT_INTEGER:
-			return to_string(weightClass);
+			switch (weightClass) {
+				case WEIGHT_STRONG:      return "3";
+				case WEIGHT_HALF_STRONG: return "2";
+				case WEIGHT_WEAK:        return "1";
+				default:                 return "0";
+			}
 
 		case FORMAT_FULL:
 			switch (weightClass) {
