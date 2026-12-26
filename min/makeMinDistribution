@@ -29,10 +29,11 @@ GetOptions (
    'H|header-only' => \$HeaderOnly
 );
 
-$TargetDirectory = $FindBin::Bin; if !$TargetDirectory if !-d $TargetDirectory;
-$SourceDirectory = "$FindBin::Bin/.." if !$SourceDirectory if !-d $SourceDirectory;
+$TargetDirectory = $FindBin::Bin if !$TargetDirectory;
+$SourceDirectory = "$FindBin::Bin/.." if !$SourceDirectory;
 
-die "Cannot find directory $TargetDirectory" if !-d $TargetDirectory;
+die "Cannot find target directory $TargetDirectory\n" if !-d $TargetDirectory;
+die "Cannot find source directory $SourceDirectory\n" if !-d $SourceDirectory;
 
 my $license = getLicense("$SourceDirectory/LICENSE.txt");
 
