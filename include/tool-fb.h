@@ -102,6 +102,7 @@ class Tool_fb : public HumTool {
 		bool   m_aboveQ         = false;
 		string m_rateQ          = "";
 		bool   m_hintQ          = false;
+		bool   m_cdataQ         = false;
 
 		string m_spineTracks    = ""; // used with -s option
 		string m_kernTracks     = ""; // used with -k option
